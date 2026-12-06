@@ -1508,3 +1508,19 @@ window.addEventListener("hashchange",()=>{
   const dl=parseDeepLink();
   if(dl)openBook(dl[0],dl[1]);
 });
+
+
+/* ---- sharh layer loader: keeps the commentary layer loading even if index.html is replaced ---- */
+(function () {
+  function go() {
+    try {
+      if (document.querySelector('script[src*="sharh-patch.js"]')) return;
+      var s = document.createElement("script");
+      s.src = "sharh-patch.js?v=2";
+      s.async = false;
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})();
