@@ -734,6 +734,78 @@ img{max-width:100%;display:block}
   .foot-in{grid-template-columns:1fr;gap:20px}
   .res-txt{font-size:18px}
 }
+
+
+/* ===== إضافات: صفحات داخلية ===== */
+.crumb{font-size:13px;color:var(--soft);margin-bottom:12px}
+.crumb a{color:var(--gold-d);font-weight:700}
+.crumb a:hover{color:var(--green)}
+.page-head{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:20px 24px;
+  box-shadow:var(--shadow);
+  margin-bottom:18px;
+}
+.page-head h1{font-size:24px;color:var(--green);font-weight:800;margin-bottom:6px}
+.page-head p{font-size:14px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{
+  font-size:12.5px;
+  font-weight:700;
+  padding:5px 14px;
+  border-radius:999px;
+  background:#eef3ee;
+  color:var(--green);
+  border:1px solid transparent;
+}
+.chip.gold{background:#f6edda;color:var(--gold-d)}
+.chip.line{background:transparent;border-color:var(--line);color:var(--soft)}
+.chap-list2{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.chap-btn{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  text-align:right;
+  padding:9px 14px;
+  border-radius:10px;
+  background:var(--paper-2);
+  border:1px solid var(--line);
+  font-size:13.5px;
+  color:#2f3b34;
+}
+.chap-btn:hover{border-color:var(--gold);color:var(--gold-d)}
+.chap-btn.on{background:#eef3ee;border-color:var(--green);color:var(--green);font-weight:800}
+.chap-btn small{color:var(--soft);font-size:11.5px}
+.prog{
+  position:fixed;inset:auto 0 0 0;
+  z-index:200;
+  background:var(--green);
+  color:#fff;
+  padding:12px 18px;
+  font-size:13.5px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  box-shadow:0 -6px 20px rgba(0,0,0,.2);
+}
+.prog b{color:var(--gold-l)}
+.prog .bar{flex:1;height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+.sharh-box h4{font-size:15px;color:var(--green);margin-bottom:8px}
+.sharh-box .fb-text p{margin:0 0 10px;font-size:15px;line-height:2.05;color:#33413a}
+.sharh-box .fb-note{font-size:11.5px;color:var(--soft);margin-top:10px;line-height:1.8}
+.sharh-box .fb-note a{color:var(--gold-d);text-decoration:underline}
+[data-theme="dark"] .sharh-box .fb-text p{color:#dbe5dd}
+[data-theme="dark"] .page-head,.empty,.res-card,.chap-btn{background:var(--card)}
+[data-theme="dark"] .chip{background:#22322a;color:#cfe3d6}
+[data-theme="dark"] .chip.gold{background:#33291a;color:var(--gold-l)}
+[data-theme="dark"] .chap-btn{color:#dbe5dd;border-color:#2a3a31}
+@media(max-width:760px){
+  .page-head{padding:16px}
+  .page-head h1{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -764,14 +836,9 @@ img{max-width:100%;display:block}
       <p class="hero-hadith" id="heroHadith">كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ الْعَظِيمِ</p>
       <div class="hero-src">(رواه البخاري ومسلم)</div>
       <form class="hero-search" id="heroForm" role="search">
-        <input id="heroQ" type="search" placeholder="ابحث في الأحاديث بالكلمة أو الجملة…" aria-label="بحث في الأحاديث" autocomplete="off">
+        <input id="heroQ" type="search" placeholder="ابحث في الكتب التسعة بالكلمة أو الجملة…" aria-label="بحث في الأحاديث" autocomplete="off">
         <button type="submit">ابحث</button>
       </form>
-      <div class="hero-filters" role="group" aria-label="تصفية النتائج">
-        <button class="f-chip" data-grade="صحيح">الصحيح</button>
-        <button class="f-chip" data-grade="ضعيف">الضعيف</button>
-        <button class="f-chip on" data-grade="all">جميع الأحاديث</button>
-      </div>
     </div>
   </section>
 
@@ -789,7 +856,7 @@ img{max-width:100%;display:block}
         <span class="q-ico"><svg viewBox="0 0 24 24"><path d="M12 3v2"/><path d="M5 8h14"/><rect x="4" y="8" width="16" height="13" rx="2"/><path d="M9 13h6"/></svg></span>
         <b>حديث اليوم</b><span>حديث جديد كل يوم مع شرحه</span>
       </a>
-      <a class="q-card" href="#/about" data-scroll="sources">
+      <a class="q-card" href="#/about">
         <span class="q-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/></svg></span>
         <b>الأقوال المخرجة</b><span>تخريج كل حديث ونسبته إلى كتابه</span>
       </a>
@@ -797,9 +864,9 @@ img{max-width:100%;display:block}
         <span class="q-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.7-1.5 1.2-1.5 2.3"/><path d="M12 17h.01"/></svg></span>
         <b>أسئلة شائعة</b><span>عن المصادر والأحكام وطريقة البحث</span>
       </a>
-      <a class="q-card" href="#/home" data-scroll="search">
+      <a class="q-card" href="#/search">
         <span class="q-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/><path d="M8 11h6"/></svg></span>
-        <b>البحث المتقدم</b><span>بحث بالجملة مع تصفية بالحكم والكتاب</span>
+        <b>البحث المتقدم</b><span>بحث بالجملة في الكتب التسعة</span>
       </a>
     </div>
   </div>
@@ -808,7 +875,7 @@ img{max-width:100%;display:block}
     <div class="wrap">
       <div class="sec-head">
         <h2>حديث اليوم وشرحه</h2>
-        <a class="more" href="#/hadiths">تصفّح كل الأحاديث ←</a>
+        <a class="more" href="#/library">تصفّح الكتب ←</a>
       </div>
       <div class="two">
         <article class="panel">
@@ -816,7 +883,7 @@ img{max-width:100%;display:block}
           <div class="panel-body">
             <p class="hadith-txt" id="todayTxt">—</p>
             <div class="hadith-meta" id="todayMeta"></div>
-            <div class="btn-row"><a class="btn" id="todayRead" href="#/hadith">قراءة الحديث</a></div>
+            <div class="btn-row"><a class="btn" id="todayRead" href="#/home">قراءة الحديث</a></div>
           </div>
         </article>
         <article class="panel">
@@ -824,7 +891,7 @@ img{max-width:100%;display:block}
           <div class="panel-body">
             <p class="sharh-txt" id="todaySharh">—</p>
             <p class="sharh-src" id="todaySharhSrc"></p>
-            <div class="btn-row"><a class="btn gold" id="todayMore" href="#/hadith">قراءة المزيد</a></div>
+            <div class="btn-row"><a class="btn gold" id="todayMore" href="#/home">قراءة المزيد</a></div>
           </div>
         </article>
       </div>
@@ -836,7 +903,7 @@ img{max-width:100%;display:block}
       <div class="stat"><b>٩</b><span>كتب الحديث</span></div>
       <div class="stat"><b id="statHadith">٦٧٬٧٠٣</b><span>حديث متاح للبحث</span></div>
       <div class="stat"><b>٤٥</b><span>موضوعًا مصنّفًا</span></div>
-      <div class="stat"><b id="statSharh">٤٣١</b><span>حديثًا معه شرح</span></div>
+      <div class="stat"><b>١٢:٠٠</b><span>تنبيه الحديث اليومي</span></div>
     </div>
   </section>
 
@@ -846,13 +913,13 @@ img{max-width:100%;display:block}
       <div class="feat">
         <div class="f-card">
           <span class="q-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
-          <b>بحث سريع في الكتب التسعة</b>
+          <b>بحث في الكتب التسعة</b>
           <p>اكتب كلمة أو جملة، ويطلع لك الحديث من كل الكتب مع اسم الكتاب ورقم الحديث.</p>
         </div>
         <div class="f-card">
           <span class="q-ico"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h6v18H6a2 2 0 01-2-2z"/><path d="M20 5a2 2 0 00-2-2h-6v18h6a2 2 0 002-2z"/></svg></span>
-          <b>شرح تحت كل حديث</b>
-          <p>زر «الشرح» تحت الحديث يفتح لك الشرح كاملًا مع اسم المصدر وطبعته.</p>
+          <b>شرح تحت الحديث</b>
+          <p>زر الشرح تحت الحديث يفتح الشرح كاملًا مع اسم المصدر وطبعته.</p>
         </div>
         <div class="f-card">
           <span class="q-ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z"/></svg></span>
@@ -868,33 +935,37 @@ img{max-width:100%;display:block}
     </div>
   </section>
 </div>
-<!-- ============ نتائج البحث ============ -->
+
+<!-- ============ البحث ============ -->
 <div id="view-search" class="hidden">
   <section class="sec" style="padding-top:28px">
     <div class="wrap">
-      <div class="sec-head"><h2 id="searchTitle">نتائج البحث</h2><a class="more" href="#/home">رجوع للرئيسية ←</a></div>
-      <form class="hero-search" id="pageForm" role="search" style="box-shadow:0 6px 18px rgba(27,67,50,.1);border:1px solid var(--line);margin-bottom:16px;max-width:100%">
-        <input id="pageQ" type="search" placeholder="ابحث في الأحاديث بالكلمة أو الجملة…" aria-label="بحث في الأحاديث" autocomplete="off">
+      <div class="sec-head"><h2 id="searchTitle">البحث في الكتب التسعة</h2></div>
+      <form class="hero-search" id="pageForm" role="search" style="box-shadow:0 6px 18px rgba(27,67,50,.1);border:1px solid var(--line);margin-bottom:14px;max-width:100%">
+        <input id="pageQ" type="search" placeholder="اكتب كلمة أو جملة…" aria-label="بحث في الأحاديث" autocomplete="off">
         <button type="submit">ابحث</button>
       </form>
-      <div class="hero-filters" style="justify-content:flex-start;margin:0 0 18px">
-        <button class="f-chip" data-grade="صحيح" style="border-color:var(--line);color:var(--soft)">الصحيح</button>
-        <button class="f-chip" data-grade="ضعيف" style="border-color:var(--line);color:var(--soft)">الضعيف</button>
-        <button class="f-chip on" data-grade="all" style="border-color:var(--line)">جميع الأحاديث</button>
-      </div>
+      <p id="searchNote" style="font-size:13px;color:var(--soft);margin-bottom:14px"></p>
       <div id="results"></div>
+      <div style="text-align:center;margin-top:16px"><button class="btn line hidden" id="moreResults">عرض المزيد</button></div>
     </div>
   </section>
 </div>
 
-<!-- ============ قائمة الأحاديث ============ -->
+<!-- ============ الأحاديث ============ -->
 <div id="view-hadiths" class="hidden">
   <section class="sec" style="padding-top:28px">
     <div class="wrap">
       <div class="sec-head"><h2>الأحاديث</h2><a class="more" href="#/library">الكتب التسعة ←</a></div>
-      <p style="color:var(--soft);font-size:14.5px;margin:-8px 0 18px">مجموعة الأحاديث المختارة اللي بيتبعت منها حديث اليوم، مرتّبة على الأبواب. تقدر تبحث في الكتب التسعة كلها من خانة البحث.</p>
-      <div id="listHadiths"></div>
-      <div style="text-align:center;margin-top:18px"><button class="btn line" id="moreList">عرض المزيد</button></div>
+      <div class="page-head">
+        <h1>ابحث في ٦٧٬٧٠٣ حديثًا</h1>
+        <p>كل أحاديث الكتب التسعة في مكان واحد: ابحث بالكلمة أو الجملة، أو افتح كتابًا وتصفّحه بابًا بابًا.</p>
+        <form class="hero-search" id="hadithsForm" role="search" style="box-shadow:none;border:1px solid var(--line);margin-top:14px;max-width:100%">
+          <input id="hadithsQ" type="search" placeholder="ابحث في الكتب التسعة…" aria-label="بحث" autocomplete="off">
+          <button type="submit">ابحث</button>
+        </form>
+        <div class="chips" id="hadithsChips"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -907,19 +978,35 @@ img{max-width:100%;display:block}
       <div class="lib">
         <aside class="side">
           <div class="side-head">أقسام المكتبة</div>
-          <a href="#/library" class="on" data-sid="bukhari">صحيح البخاري <small></small></a>
-          <a href="#/library" data-sid="muslim">صحيح مسلم <small></small></a>
-          <a href="#/library" data-sid="abudawud">سنن أبي داود <small></small></a>
-          <a href="#/library" data-sid="tirmidhi">سنن الترمذي <small></small></a>
-          <a href="#/library" data-sid="nasai">سنن النسائي <small></small></a>
-          <a href="#/library" data-sid="ibnmajah">سنن ابن ماجه <small></small></a>
-          <a href="#/library" data-sid="malik">موطأ مالك <small></small></a>
-          <a href="#/library" data-sid="ahmed">مسند أحمد <small></small></a>
-          <a href="#/library" data-sid="darimi">سنن الدارمي <small></small></a>
-          <a href="../books.html">عرض جميع الكتب ←</a>
+          <div id="sideLinks"></div>
+          <a href="#/topics">كل الموضوعات ←</a>
         </aside>
         <div>
           <div class="covers" id="covers"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ كتاب ============ -->
+<div id="view-book" class="hidden">
+  <section class="sec" style="padding-top:28px">
+    <div class="wrap">
+      <div class="crumb" id="bookCrumb"></div>
+      <div class="page-head">
+        <h1 id="bookName">—</h1>
+        <p id="bookMeta">—</p>
+        <div class="chips" id="bookChips"></div>
+      </div>
+      <div class="two" style="grid-template-columns:280px 1fr">
+        <aside class="side" id="bookSide" style="position:sticky;top:92px">
+          <div class="side-head">أبواب الكتاب</div>
+          <div class="chap-list2" id="bookChaps"></div>
+        </aside>
+        <div>
+          <div id="bookList"></div>
+          <div style="text-align:center;margin-top:16px"><button class="btn line hidden" id="moreBook">عرض المزيد</button></div>
         </div>
       </div>
     </div>
@@ -930,8 +1017,25 @@ img{max-width:100%;display:block}
 <div id="view-topics" class="hidden">
   <section class="sec" style="padding-top:28px">
     <div class="wrap">
-      <div class="sec-head"><h2>الموضوعات</h2><a class="more" href="../books.html">كل الموضوعات ←</a></div>
+      <div class="sec-head"><h2>الموضوعات</h2><a class="more" href="#/library">الكتب التسعة ←</a></div>
+      <p style="color:var(--soft);font-size:14px;margin:-8px 0 16px">اختر موضوعًا، ويطلع لك ما ورد فيه من أحاديث الكتب التسعة.</p>
       <div class="topics-grid" id="topicsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ موضوع ============ -->
+<div id="view-topic" class="hidden">
+  <section class="sec" style="padding-top:28px">
+    <div class="wrap">
+      <div class="crumb" id="topicCrumb"></div>
+      <div class="page-head">
+        <h1 id="topicName">—</h1>
+        <p id="topicMeta">—</p>
+        <div class="chips" id="topicChips"></div>
+      </div>
+      <div id="topicList"></div>
+      <div style="text-align:center;margin-top:16px"><button class="btn line hidden" id="moreTopic">عرض المزيد</button></div>
     </div>
   </section>
 </div>
@@ -939,7 +1043,7 @@ img{max-width:100%;display:block}
 <!-- ============ صفحة الحديث ============ -->
 <div id="view-hadith" class="hidden">
   <section class="sec" style="padding-top:28px">
-    <div class="wrap" style="max-width:860px">
+    <div class="wrap" style="max-width:880px">
       <article class="hd-card">
         <div class="hd-crumb" id="hdCrumb"></div>
         <p class="hd-txt" id="hdTxt"></p>
@@ -947,8 +1051,7 @@ img{max-width:100%;display:block}
         <div class="btn-row" id="hdActions"></div>
         <div class="sharh-box hidden" id="hdSharhBox">
           <h3>الشرح</h3>
-          <p id="hdSharh"></p>
-          <p class="sharh-src" id="hdSharhSrc"></p>
+          <div id="hdSharhBody"></div>
         </div>
       </article>
     </div>
@@ -960,11 +1063,12 @@ img{max-width:100%;display:block}
   <section class="sec" style="padding-top:28px">
     <div class="wrap" style="max-width:860px">
       <div class="sec-head"><h2>أسئلة شائعة</h2><a class="more" href="#/home">الرئيسية ←</a></div>
-      <div class="qa"><b>من وين بيانات الأحاديث؟</b><p>من مصادر منشورة: صحيح البخاري ومسلم والسنن والموطأ من بيانات sunnah.com / دار السلام، ومسند أحمد وسنن الدارمي من طبعاتهما المذكورة في صفحة المصادر. والأحكام مكتوبة زي ما سجّلها المصدر، والموقع ما يضيف حكمًا من عنده.</p></div>
-      <div class="qa"><b>هل في شرح تحت كل حديث؟</b><p>الشرح موجود للأحاديث اللي لها شرح في المصدر المعتمد، وبيظهر تحتها زر «الشرح». الحديث اللي ما له شرح في المصدر بيظهر من غير الزر، وما بنكتبش شرح من عندنا.</p></div>
+      <div class="qa"><b>من وين بيانات الأحاديث؟</b><p>من مصادر منشورة: صحيح البخاري ومسلم والسنن والموطأ من بيانات sunnah.com / دار السلام، ومسند أحمد من «مسند أحمد — ط الرسالة» بتحقيق شعيب الأرنؤوط، وسنن الدارمي من «مسند الدارمي» بتحقيق حسين أسد.</p></div>
+      <div class="qa"><b>من وين حكم الحديث؟</b><p>الحكم بيظهر بس لما يكون مسجّلًا عند مصدر الحديث نفسه، ومعاه اسم صاحب الحكم (مثل الألباني أو محقق الطبعة). الحديث اللي ما له حكم مسجّل ما بنكتبش عليه حكم، وما بنستنتجش حكمًا من عندنا.</p></div>
+      <div class="qa"><b>هل في شرح تحت كل حديث؟</b><p>الشرح بيظهر تحت الحديث اللي له شرح في المصدر المعتمد فقط، وبيبان زر الشرح في الأحاديث اللي عندها شرح فعلًا.</p></div>
       <div class="qa"><b>إزاي أبحث بالجملة؟</b><p>اكتب كلمة أو أكتر في خانة البحث واضغط «ابحث». البحث بيتجاهل التشكيل وألف المد، فتقدر تكتب الكلمة بالطريقة اللي تعرفها.</p></div>
-      <div class="qa"><b>الموقع شغّال على الموبايل؟</b><p>أيوه، الموقع مصمّم للموبايل أولًا، وتقدر تثبّته كتطبيق من قائمة المتصفح.</p></div>
-      <div class="qa"><b>فين التنبيه اليومي؟</b><p>زر «التنبيه اليومي» في أعلى الموقع. لما تفعّله يوصلك حديث الساعة ١٢ الظهر بتوقيت مصر مع شرحه المختصر.</p></div>
+      <div class="qa"><b>الموقع شغّال على الموبايل؟</b><p>أيوه، الموقع مصمّم للموبايل أولًا.</p></div>
+      <div class="qa"><b>ليه أول بحث بياخد وقت؟</b><p>عشان الموقع بينزّل نصوص الكتب التسعة كاملة على جهازك مرة واحدة، وبعدها بيتخزن عندك ويفتح بسرعة.</p></div>
     </div>
   </section>
 </div>
@@ -974,13 +1078,15 @@ img{max-width:100%;display:block}
   <section class="sec" style="padding-top:28px">
     <div class="wrap" style="max-width:860px">
       <div class="sec-head"><h2>حول الموقع</h2><a class="more" href="#/home">الرئيسية ←</a></div>
-      <div class="qa"><b>رَوضة الحديث</b><p>موقع للبحث في الحديث النبوي الشريف في الكتب التسعة، مع حديث يومي وشرحه. الهدف إن الحديث يوصل للناس بسهولة، وكل حديث منسوب لكتابه ورقمه.</p></div>
-      <div class="qa" id="sources"><b>المصادر والتخريج</b><p>الكتب السبعة من بيانات sunnah.com / دار السلام عبر hadith-api، ومسند أحمد من «مسند أحمد — ط الرسالة» بتحقيق الأرنؤوط، وسنن الدارمي من «مسند الدارمي» بتحقيق حسين أسد، والشروح من مشروع OpenITI. وفي صفحة المصادر في الموقع الكامل تفاصيل كل مصدر وطبعته.</p></div>
-      <div class="qa"><b>حدود التغطية</b><p>الشرح متاح للأحاديث اللي لها شرح في المصدر، والتغطية بتزيد على مراحل. الموقع ما يكتبش شرحًا من عنده، وما يعرضش حديثًا بغير نسبته الصحيحة.</p></div>
+      <div class="qa"><b>رَوضة الحديث</b><p>موقع للبحث في الحديث النبوي الشريف في الكتب التسعة، مع حديث يومي وشرحه. كل حديث منسوب لكتابه ورقمه.</p></div>
+      <div class="qa" id="sources"><b>المصادر والتخريج</b><p>الكتب السبعة من بيانات sunnah.com / دار السلام عبر hadith-api، ومسند أحمد من «مسند أحمد — ط الرسالة» بتحقيق شعيب الأرنؤوط، وسنن الدارمي من «مسند الدارمي» بتحقيق حسين أسد. والشروح من مشروع mishkat-data المنشور عن نصوص المكتبة الشاملة.</p></div>
+      <div class="qa"><b>حدود التغطية</b><p>الشرح متاح للأحاديث اللي لها شرح في المصدر، والتغطية بتزيد على مراحل. والموقع ما بيكتبش شرحًا من عنده، وما بيعرضش حديثًا بغير نسبته.</p></div>
     </div>
   </section>
 </div>
 </main>
+
+<div id="prog" class="prog hidden"><b id="progBook">—</b><span class="bar"><i id="progBar"></i></span><span id="progPct">٠٪</span></div>
 
 <footer class="site-foot">
   <div class="foot-in">
@@ -1001,8 +1107,7 @@ img{max-width:100%;display:block}
       <b>الموقع</b>
       <ul>
         <li><a href="#/about">حول الموقع</a></li>
-        <li><a href="../books.html">فهرس الكتب والموضوعات</a></li>
-        <li><a href="../index.html">الموقع الكامل</a></li>
+        <li><a href="#/about">المصادر والتخريج</a></li>
       </ul>
     </div>
   </div>
@@ -1012,63 +1117,657 @@ img{max-width:100%;display:block}
   </div>
 </footer>
 <script>
-/* ==================== البيانات ==================== */
+"use strict";
+/* ==================== الثوابت ==================== */
+var ROOT="../";
+var FAWAZ="https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
+var CACHE_VER=11;
+var SRC_FAWAZ="hadith-api (بيانات sunnah.com / دار السلام)";
+var SRC_AHMAD="المكتبة الشاملة ٢٥٧٩٤ «مسند أحمد — ط الرسالة، تحقيق الأرنؤوط»";
+var SRC_DARIMI="المكتبة الشاملة ٢١٧٩٥ «مسند الدارمي — تحقيق حسين أسد»";
 var BOOKS=[
-  {id:"bukhari", name:"صحيح البخاري", n:7589},
-  {id:"muslim", name:"صحيح مسلم", n:7563},
-  {id:"abudawud", name:"سنن أبي داود", n:5274},
-  {id:"tirmidhi", name:"سنن الترمذي", n:3998},
-  {id:"nasai", name:"سنن النسائي", n:5765},
-  {id:"ibnmajah", name:"سنن ابن ماجه", n:4343},
-  {id:"malik", name:"موطأ مالك", n:1858},
-  {id:"ahmed", name:"مسند أحمد", n:27768},
-  {id:"darimi", name:"سنن الدارمي", n:3545}
+  {id:"bukhari", name:"صحيح البخاري", src:"fawaz", url:FAWAZ+"ara-bukhari.min.json", n:7589},
+  {id:"muslim", name:"صحيح مسلم", src:"fawaz", url:FAWAZ+"ara-muslim.min.json", n:7563},
+  {id:"abudawud", name:"سنن أبي داود", src:"fawaz", url:FAWAZ+"ara-abudawud.min.json", n:5274},
+  {id:"tirmidhi", name:"سنن الترمذي", src:"fawaz", url:FAWAZ+"ara-tirmidhi.min.json", n:3998},
+  {id:"nasai", name:"سنن النسائي", src:"fawaz", url:FAWAZ+"ara-nasai.min.json", n:5765},
+  {id:"ibnmajah", name:"سنن ابن ماجه", src:"fawaz", url:FAWAZ+"ara-ibnmajah.min.json", n:4343},
+  {id:"malik", name:"موطأ مالك", src:"fawaz", url:FAWAZ+"ara-malik.min.json", n:1858},
+  {id:"ahmed", name:"مسند أحمد", src:"embed-ahmad", n:27768},
+  {id:"darimi", name:"سنن الدارمي", src:"embed-darimi", n:3545}
 ];
 var TOPICS=[
-  ["أحاديث الصلاة",2017],["أحاديث الصيام",266],["أحاديث الزكاة",158],["أحاديث الحج والعمرة",1182],
-  ["أحاديث الطهارة",261],["أحاديث الإيمان",187],["أحاديث الدعاء",508],["أحاديث الأخلاق",98],
-  ["أحاديث الصدقة",943],["أحاديث الجهاد",659],["أحاديث النكاح",441],["أحاديث الجنائز",297],
-  ["أحاديث العلم",1244],["أحاديث الزهد",45],["أحاديث التوبة",121],["أحاديث القرآن",1033],
-  ["أحاديث الرزق والتجارة",145],["أحاديث بر الوالدين",50],["أحاديث الصبر",140],["أحاديث الاستغفار",216],
-  ["أحاديث النية",16],["أحاديث صلة الرحم",35],["أحاديث الكذب",196],["أحاديث الغيبة والنميمة",22],
-  ["أحاديث الربا",586],["أحاديث الحسد",34],["أحاديث الشكر",53],["أحاديث الصدق",501],
-  ["أحاديث الأمانة",48],["أحاديث التسبيح",424],["أحاديث الأذان",387],["أحاديث المساجد",1024],
-  ["أحاديث الجمعة",472],["أحاديث الحيض والنفاس",136],["أحاديث الميراث",87],["أحاديث الطلاق",115],
-  ["أحاديث العتق والرق",48],["أحاديث الحدود",37],["أحاديث الأشربة والخمر",242],["أحاديث الأطعمة",322],
-  ["أحاديث اللباس والزينة",98],["أحاديث الطب والمرض",125],["أحاديث الفتن وأشراط الساعة",1172],
-  ["أحاديث الجنة والنار",1942],["أحاديث فضل الصحابة",2244]
+ ["t1","أحاديث الصلاة",["صلاة","صلوات","يصلي","سجود","ركوع"]],
+ ["t2","أحاديث الصيام",["صيام","يصوم","صام","رمضان","صائم"]],
+ ["t3","أحاديث الزكاة",["زكاة","يزكي","نصاب"]],
+ ["t4","أحاديث الحج والعمرة",["حج","عمرة","طواف","الكعبة"]],
+ ["t5","أحاديث الطهارة",["طهارة","وضوء","يتوضا","غسل","جنب"]],
+ ["t6","أحاديث الإيمان",["إيمان","يؤمن","الاسلام"]],
+ ["t7","أحاديث الدعاء",["دعاء","يدعو","دعا","اللهم"]],
+ ["t8","أحاديث الأخلاق",["خلق","اخلاق","مكارم"]],
+ ["t9","أحاديث الصدقة",["صدقة","يتصدق","تصدق"]],
+ ["t10","أحاديث الجهاد",["جهاد","يجاهد","قتال","غزو"]],
+ ["t11","أحاديث النكاح",["نكاح","تزوج","زواج","نكح"]],
+ ["t12","أحاديث الجنائز",["جنازة","ميت","دفن","قبر"]],
+ ["t13","أحاديث العلم",["علم","تعلم","يعلم","العلماء"]],
+ ["t14","أحاديث الزهد",["زهد","الدنيا","الزاهدين"]],
+ ["t15","أحاديث التوبة",["توبة","تاب","يتوب"]],
+ ["t16","أحاديث القرآن",["قران","سورة","اية","اقرا"]],
+ ["t17","أحاديث الرزق والتجارة",["رزق","بيع","تجارة","يبيع"]],
+ ["t18","أحاديث بر الوالدين",["الوالدين","ابويه","امه","ابيه"]],
+ ["t19","أحاديث الصبر",["صبر","يصبر","الصابرين"]],
+ ["t20","أحاديث الاستغفار",["استغفار","استغفر","يستغفر","اغفر"]],
+ ["t21","أحاديث النية",["نية","ينوي","النيات"]],
+ ["t22","أحاديث صلة الرحم",["الرحم","ارحام"]],
+ ["t23","أحاديث الكذب",["كذب","يكذب","الكاذب"]],
+ ["t24","أحاديث الغيبة والنميمة",["غيبة","يغتاب","نميمة"]],
+ ["t25","أحاديث الربا",["ربا","ربوي"]],
+ ["t26","أحاديث الحسد",["حسد","يحسد","الحاسد"]],
+ ["t27","أحاديث الشكر",["شكر","يشكر","الشاكرين"]],
+ ["t28","أحاديث الصدق",["صدق","صادق","يصدق"]],
+ ["t29","أحاديث الأمانة",["امانة","خان","الخيانة"]],
+ ["t30","أحاديث التسبيح",["تسبيح","سبحان","يسبح"]],
+ ["t31","أحاديث الأذان",["اذان","الاقامة","مؤذن"]],
+ ["t32","أحاديث المساجد",["مسجد","المساجد"]],
+ ["t33","أحاديث الجمعة",["جمعة","خطبة"]],
+ ["t34","أحاديث الحيض والنفاس",["حيض","حائض","نفاس"]],
+ ["t35","أحاديث الميراث",["ميراث","ورث","الفرائض","يرث"]],
+ ["t36","أحاديث الطلاق",["طلاق","طلق","العدة"]],
+ ["t37","أحاديث العتق والرق",["عتق","رقبة","مملوك"]],
+ ["t38","أحاديث الحدود",["حدود","جلد","رجم","السرقة"]],
+ ["t39","أحاديث الأشربة والخمر",["خمر","سكر","شراب"]],
+ ["t40","أحاديث الأطعمة",["طعام","اكل","ياكل"]],
+ ["t41","أحاديث اللباس والزينة",["لباس","ثوب","الحرير","الذهب"]],
+ ["t42","أحاديث الطب والمرض",["مرض","المريض","دواء","شفاء"]],
+ ["t43","أحاديث الفتن وأشراط الساعة",["فتنة","الفتن","الدجال","اشراط"]],
+ ["t44","أحاديث الجنة والنار",["جنة","نار","جهنم"]],
+ ["t45","أحاديث فضل الصحابة",["الصحابة","ابو بكر","عثمان","علي بن ابي طالب"]]
 ];
-var AR="٠١٢٣٤٥٦٧٨٩";
-function arNum(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d];});}
+
+/* ==================== أدوات ==================== */
+var ARD="٠١٢٣٤٥٦٧٨٩";
+function arNum(n){return String(n).replace(/[0-9]/g,function(d){return ARD[+d];});}
 function fmt(n){return arNum(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬"));}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function norm(s){
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function normalize(s){
   return String(s||"").replace(/[\u064B-\u0652\u0670\u0640]/g,"")
     .replace(/[أإآٱ]/g,"ا").replace(/ء/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
     .replace(/[^\u0621-\u063A\u0641-\u064A0-9\s]/g," ").replace(/\s+/g," ").trim();
 }
-var SEED={
-  text:"لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",
-  book:"صحيح البخاري", number:13, narrator:"أنس بن مالك رضي الله عنه", grade:"صحيح", link:"bukhari:13",
-  sharh:"لا يكمل إيمان المسلم حتى يحب لأخيه من الخير ما يحبه لنفسه، ويكره له ما يكرهه لنفسه، وينصحه ويعينه."
+var SCHOLARS_AR={
+  "Al-Albani":"الألباني","Ahmad Muhammad Shakir":"أحمد محمد شاكر","Zubair Ali Zai":"زبير علي زائي",
+  "Shuaib Al Arnaut":"شعيب الأرناؤوط","Muhammad Muhyi Al-Din Abdul Hamid":"محمد محيي الدين عبد الحميد",
+  "Muhammad Fouad Abd al-Baqi":"محمد فؤاد عبد الباقي","Abu Ghuddah":"عبد الفتاح أبو غدة",
+  "Salim al-Hilali":"سليم الهلالي","Bashar Awad Maarouf":"بشار عواد معروف","Darussalam":"دار السلام"
 };
-var ALL=[];        /* كل الأحاديث المتاحة للبحث في النسخة التجريبية */
-var GRADE="all";   /* فلتر الحكم */
-var LASTQ="";
-var LISTN=12;
+function scholarAr(n){return SCHOLARS_AR[n]||n;}
+var GRADE_TOKENS=[
+  [/\bVery Daif\b/g,"شديد الضعف"],[/\bSahih\b/g,"صحيح"],[/\bHasan\b/g,"حسن"],[/\bDaif\b|\bDaeef\b/g,"ضعيف"],
+  [/\bIsnaad\b|\bSanad\b/g,"الإسناد"],[/\bLighairihi\b/g,"لغيره"],[/\bMunkar\b/g,"منكر"],
+  [/\bMaudu\b|\bMawdu\b/g,"موضوع"],[/\bBatil\b/g,"باطل"],[/\bShadh\b/g,"شاذ"],[/\bMalool\b/g,"معلول"],
+  [/\bMaqtu\b/g,"مقطوع"],[/\bMauquf\b|\bMuquf\b/g,"موقوف"],[/\bMursal\b/g,"مرسل"],[/\bVery\b/g,"شديد"],
+  [/\bAgreed Upon\b/g,"متفق عليه"],[/\bBukhari\b/g,"البخاري"],[/\bMuslim\b/g,"مسلم"],[/\bMukhtasar\b/g,"مختصر"],
+  [/\bAfter\b/g,"بعد"],[/\bAnd\b/g,"و"],[/\bMutawatir\b/g,"متواتر"],[/\bMatn\b/g,"المتن"],
+  [/\bHadith\b/g,"الحديث"],[/\bWitness\b/g,"شاهد"],[/\bThrough Last\b/g,"حتى"]
+];
+function gradeAr(g){
+  if(!g||g==="-")return"";
+  var out=g;
+  for(var i=0;i<GRADE_TOKENS.length;i++)out=out.replace(GRADE_TOKENS[i][0],GRADE_TOKENS[i][1]);
+  return out;
+}
+var WEAK_RE=/da'?i+f|daeef|batil|maudu|mawdu|munkar|malool|matruk/i;
+function isWeakGrade(g){
+  if(!g)return false;
+  if(WEAK_RE.test(g))return true;
+  if(/shadh|mursal/i.test(g)&&!/sahih|hasan/i.test(g))return true;
+  return false;
+}
+function isWeakGradeAr(g){
+  if(!g)return false;
+  if(/ضعيف|موضوع|باطل|منكر|معلول|مترك/.test(g))return true;
+  if(/شاذ|مرسل/.test(g)&&!/صحيح|حسن/.test(g))return true;
+  return false;
+}
+function bookById(id){for(var i=0;i<BOOKS.length;i++)if(BOOKS[i].id===id)return BOOKS[i];return null;}
 
-/* ==================== أدوات ==================== */
-function $(s,r){return (r||document).querySelector(s);}
-function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
-function hadithUrl(h){return "#/hadith/"+encodeURIComponent(h.link||("x:"+h.number));}
-function findHadith(link){for(var i=0;i<ALL.length;i++){if(ALL[i].link===link)return ALL[i];}return null;}
+/* ==================== طبقة البيانات ==================== */
+var state={books:{},loadP:{},cached:{},failed:{},all:false,loadAllP:null};
+function idbOpen(){
+  return new Promise(function(res,rej){
+    var req;
+    try{req=indexedDB.open("mawsua-hadith",1);}catch(e){return rej(e);}
+    req.onupgradeneeded=function(){req.result.createObjectStore("books");};
+    req.onsuccess=function(){res(req.result);};
+    req.onerror=function(){rej(req.error);};
+  });
+}
+function idbGet(key){
+  return idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var tx=db.transaction("books","readonly").objectStore("books").get(key);
+      tx.onsuccess=function(){res(tx.result);};tx.onerror=function(){rej(tx.error);};
+    });
+  }).catch(function(){return null;});
+}
+function idbSet(key,val){
+  return idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var tx=db.transaction("books","readwrite").objectStore("books").put(val,key);
+      tx.onsuccess=function(){res();};tx.onerror=function(){rej(tx.error);};
+    });
+  }).catch(function(){});
+}
+function fetchGz(url){
+  var urls=Array.isArray(url)?url:[url];
+  return Promise.all(urls.map(function(u){return fetch(u);})).then(function(rs){
+    rs.forEach(function(r){if(!r.ok)throw new Error("HTTP "+r.status);});
+    return Promise.all(rs.map(function(r){return r.blob();}));
+  }).then(function(bl){
+    if(typeof DecompressionStream==="undefined")throw new Error("nogzip");
+    var ds=new DecompressionStream("gzip");
+    return new Response(new Blob(bl).stream().pipeThrough(ds)).arrayBuffer();
+  }).then(function(buf){return new TextDecoder("utf-8").decode(buf);});
+}
+function fetchText(url,onP){
+  return fetch(url).then(function(res){
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    var total=+res.headers.get("content-length")||0;
+    if(!res.body||!total){onP&&onP(0,0);return res.text();}
+    var reader=res.body.getReader(),chunks=[],got=0;
+    function pump(){
+      return reader.read().then(function(r){
+        if(r.done){
+          var buf=new Uint8Array(got),off=0;
+          for(var i=0;i<chunks.length;i++){buf.set(chunks[i],off);off+=chunks[i].length;}
+          return new TextDecoder("utf-8").decode(buf);
+        }
+        chunks.push(r.value);got+=r.value.length;onP&&onP(got,total);
+        return pump();
+      });
+    }
+    return pump();
+  });
+}
+var SHARH_MAP=null,SPLIT_MAP=null,CHAPTERS=null,mapsPromise=null;
+function ensureMaps(){
+  if(mapsPromise)return mapsPromise;
+  mapsPromise=Promise.all([
+    fetchGz(ROOT+"d-sharhmap.gz"),fetchGz(ROOT+"d-splitmap.gz"),fetchGz(ROOT+"d-chapters.gz")
+  ]).then(function(a){
+    SHARH_MAP=JSON.parse(a[0]);SPLIT_MAP=JSON.parse(a[1]);CHAPTERS=JSON.parse(a[2]);
+  }).catch(function(){mapsPromise=null;});
+  return mapsPromise;
+}
+function applySplits(book,list){
+  var sm=SPLIT_MAP&&SPLIT_MAP[book.id];
+  if(!sm)return;
+  for(var k in sm){var it=list[+k];if(it&&typeof sm[k]==="number"&&sm[k]>=0&&sm[k]<it.t.length)it.sp=sm[k];}
+}
+function parseBook(book,json){
+  var list=[];
+  if(book.src==="embed-ahmad"){
+    var titles=json.titles;
+    json.h.forEach(function(row){
+      var n=row[0],k=row[1],t=row[2],g=row[3],r=row[4];
+      var w=isWeakGradeAr(g);
+      list.push({n:n,t:t,k:titles[k],g:g?[["شعيب الأرنؤوط (طبعة الرسالة)",g,w]]:[],weak:w,reason:r||""});
+    });
+  }else if(book.src==="embed-darimi"){
+    json.forEach(function(row){
+      var n=row[0],t=row[1],g=row[2];
+      var w=isWeakGradeAr(g);
+      list.push({n:n,t:t,g:g?[["حسين أسد (محقق الطبعة)",g,w]]:[],weak:w});
+    });
+  }else{
+    json.hadiths.forEach(function(h){
+      var grades=[],weak=false;
+      (h.grades||[]).forEach(function(g){
+        var ga=gradeAr(g.grade);
+        if(!ga)return;
+        var w=isWeakGrade(g.grade);
+        if(w)weak=true;
+        grades.push([scholarAr(g.name),ga,w]);
+      });
+      list.push({n:h.hadithnumber,t:h.text,g:grades,weak:weak});
+    });
+  }
+  list.forEach(function(h){h.norm=normalize(h.t);});
+  return list;
+}
+function loadBook(book){
+  if(state.books[book.id])return Promise.resolve(state.books[book.id]);
+  if(state.loadP[book.id])return state.loadP[book.id];
+  var p=loadBookInner(book).then(function(v){delete state.loadP[book.id];return v;},function(e){delete state.loadP[book.id];throw e;});
+  state.loadP[book.id]=p;
+  return p;
+}
+function loadBookInner(book){
+  var cached=null;
+  return ensureMaps().then(function(){
+    return idbGet(book.id);
+  }).then(function(c){
+    if(c&&c.v===CACHE_VER){cached=c.data;}
+    if(cached){
+      cached.forEach(function(h){if(!h.norm)h.norm=normalize(h.t);});
+      return cached;
+    }
+    if(book.src==="embed-ahmad"||book.src==="embed-darimi"){
+      showProg("فك ضغط "+book.name,-1);
+      var urls=book.src==="embed-ahmad"?[ROOT+"d-ahmad1.gz",ROOT+"d-ahmad2.gz",ROOT+"d-ahmad3.gz"]:[ROOT+"d-darimi.gz"];
+      return fetchGz(urls).then(function(txt){
+        var parsed=parseBook(book,JSON.parse(txt));
+        applySplits(book,parsed);
+        idbSet(book.id,{v:CACHE_VER,data:parsed});
+        return parsed;
+      });
+    }
+    return fetchText(book.url,function(got,total){
+      if(total)showProg("تحميل "+book.name,Math.round(got/total*100));
+    }).then(function(txt){
+      var parsed=parseBook(book,JSON.parse(txt));
+      applySplits(book,parsed);
+      idbSet(book.id,{v:CACHE_VER,data:parsed});
+      return parsed;
+    });
+  }).then(function(list){
+    var need=false;
+    for(var i=0;i<list.length;i++){if(!list[i].tp){need=true;break;}}
+    tagTopics(list);
+    if(need)idbSet(book.id,{v:CACHE_VER,data:list});
+    state.books[book.id]=list;
+    return list;
+  });
+}
+function loadAll(){
+  if(state.all)return Promise.resolve();
+  if(state.loadAllP)return state.loadAllP;
+  var i=0;
+  function next(){
+    if(i>=BOOKS.length){state.all=true;hideProg();return Promise.resolve();}
+    var b=BOOKS[i++];
+    if(state.books[b.id])return next();
+    showProg("تجهيز "+b.name+" ("+arNum(i)+" من "+arNum(BOOKS.length)+")",-1);
+    return loadBook(b).then(next,function(){state.failed[b.id]=true;return next();});
+  }
+  state.loadAllP=next().then(function(){state.loadAllP=null;hideProg();},function(e){state.loadAllP=null;hideProg();throw e;});
+  return state.loadAllP;
+}
+function showProg(label,pct){
+  var p=$("#prog");p.classList.remove("hidden");
+  $("#progBook").textContent=label;
+  var bar=$("#progBar");
+  if(pct>=0){bar.style.width=pct+"%";$("#progPct").textContent=arNum(pct)+"٪";}
+  else{bar.style.width="35%";$("#progPct").textContent="…";}
+}
+function hideProg(){$("#prog").classList.add("hidden");$("#progBar").style.width="0";}
 
-/* ==================== الوضع الليلي ==================== */
+/* ==================== تصنيف الموضوعات (كلمات مفتاحية واضحة) ==================== */
+var TOPIC_KEYS=null;
+function topicKeys(){
+  if(TOPIC_KEYS)return TOPIC_KEYS;
+  TOPIC_KEYS=TOPICS.map(function(t){
+    return {id:t[0],name:t[1],keys:t[2].map(function(k){return normalize(k);})};
+  });
+  return TOPIC_KEYS;
+}
+function tagTopics(list){
+  var tk=topicKeys(),i,j,k,h,hit;
+  for(i=0;i<list.length;i++){
+    h=list[i];
+    if(h.tp)continue;
+    hit=[];
+    for(j=0;j<tk.length;j++){
+      for(k=0;k<tk[j].keys.length;k++){
+        if(h.norm.indexOf(tk[j].keys[k])>=0){hit.push(tk[j].id);break;}
+      }
+      if(hit.length>=3)break;
+    }
+    h.tp=hit;
+  }
+  return list;
+}
+function topicName(id){for(var i=0;i<TOPICS.length;i++)if(TOPICS[i][0]===id)return TOPICS[i][1];return "";}
+
+/* ==================== مكوّنات ==================== */
+function gradeChips(h){
+  if(!h.g||!h.g.length)return "";
+  var out=[];
+  for(var i=0;i<h.g.length&&i<4;i++){
+    var g=h.g[i];
+    out.push('<span class="chip'+(g[2]?" gold":"")+'" title="'+esc(g[0])+'">'+esc(g[1])+' · '+esc(g[0])+'</span>');
+  }
+  return out.join("");
+}
+function topicChips(h){
+  if(!h.tp||!h.tp.length)return "";
+  return h.tp.slice(0,2).map(function(id){
+    return '<a class="chip line" href="#/topic/'+id+'">'+esc(topicName(id))+'</a>';
+  }).join("");
+}
+function sharhCfg(bookId,n){
+  try{return (window.fbOf&&window.fbOf({id:bookId},{n:+n}))||null;}catch(e){return null;}
+}
+function sharhButton(bookId,h,uid){
+  var cfg=sharhCfg(bookId,h.n);
+  if(!cfg)return "";
+  return '<button class="mini" data-sharh="'+uid+'" data-book="'+bookId+'" data-n="'+h.n+'">'+esc(cfg.btn||"الشرح")+'</button>';
+}
+function sharhBox(bookId,h,uid){
+  if(!sharhCfg(bookId,h.n))return "";
+  return '<div class="sharh-box hidden" id="'+uid+'"></div>';
+}
+function hadithCard(bookId,h,opt){
+  opt=opt||{};
+  var b=bookById(bookId);
+  var uid="sh"+(++UID);
+  var link="#/hadith/"+bookId+"/"+h.n;
+  var txt=h.t;
+  if(txt.length>420&&!opt.full)txt=txt.slice(0,420)+"…";
+  return '<article class="res-card">'+
+    '<div class="res-top"><span>'+esc(b?b.name:bookId)+' · حديث '+arNum(h.n)+(h.k?' · '+esc(h.k):'')+'</span>'+
+      '<span style="display:flex;gap:6px;flex-wrap:wrap">'+topicChips(h)+'</span></div>'+
+    '<p class="res-txt">'+esc(txt)+'</p>'+
+    '<div class="res-act" style="margin-bottom:6px">'+gradeChips(h)+'</div>'+
+    '<div class="res-act">'+
+      '<a class="mini" href="'+link+'">قراءة الحديث</a>'+
+      sharhButton(bookId,h,uid)+
+    '</div>'+
+    sharhBox(bookId,h,uid)+
+  '</article>';
+}
+var UID=0;
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-sharh]");
+  if(!b)return;
+  var box=document.getElementById(b.dataset.sharh);
+  if(!box)return;
+  try{window.toggleFB(b,{id:b.dataset.book},{n:+b.dataset.n},box);}catch(err){}
+});
+
+/* ==================== الرئيسية ==================== */
+var SEED={text:"لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",book:"صحيح البخاري",number:13,narrator:"أنس بن مالك رضي الله عنه",link:"bukhari:13",sharh:"لا يكمل إيمان المسلم حتى يحب لأخيه من الخير ما يحبه لنفسه، ويكره له ما يكرهه لنفسه، وينصحه ويعينه."};
+var DAILY=[];
+function loadDaily(){
+  return fetch(ROOT+"hadith-daily.json",{cache:"force-cache"}).then(function(r){
+    if(!r.ok)throw 0;return r.json();
+  }).then(function(d){DAILY=d.filter(function(x){return x&&x.text;});}).catch(function(){DAILY=[SEED];});
+}
+function renderToday(){
+  var pool=DAILY.filter(function(x){return x.sharh&&x.text.length<420;});
+  if(!pool.length)pool=DAILY.length?DAILY:[SEED];
+  var now=new Date(),start=new Date(now.getFullYear(),0,0);
+  var idx=Math.floor((now-start)/86400000);
+  var h=pool[idx%pool.length]||SEED;
+  $("#todayTxt").textContent=h.text;
+  $("#todayMeta").innerHTML='<span class="tag">'+esc(h.book)+'</span><span>حديث رقم '+arNum(h.number)+'</span>'+
+    (h.narrator?'<span>عن '+esc(h.narrator)+'</span>':'');
+  $("#todaySharh").textContent=h.sharh||"ما فيش شرح مسجّل لهذا الحديث في المصدر.";
+  $("#todaySharhSrc").textContent=h.sharh?"المصدر: hadeethenc.com":"";
+  var link=h.link||"";
+  var u=link&&link.indexOf(":")>0?("#/hadith/"+link.split(":")[0]+"/"+link.split(":")[1]):"#/library";
+  $("#todayRead").href=u;$("#todayMore").href=u;
+  var days=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var d=new Date();
+  $("#todayDate").textContent=days[d.getDay()]+" "+arNum(d.getDate())+"/"+arNum(d.getMonth()+1);
+  $("#statHadith").textContent=fmt(BOOKS.reduce(function(a,b){return a+b.n;},0));
+}
+
+/* ==================== المكتبة والموضوعات ==================== */
+function renderSide(){
+  $("#sideLinks").innerHTML=BOOKS.map(function(b){
+    return '<a href="#/book/'+b.id+'" data-sid="'+b.id+'">'+esc(b.name)+' <small>'+fmt(b.n)+'</small></a>';
+  }).join("");
+}
+function renderCovers(){
+  $("#covers").innerHTML=BOOKS.map(function(b){
+    return '<a class="cover" href="#/book/'+b.id+'">'+
+      '<span class="cv-top">رَوضة الحديث</span>'+
+      '<span class="cv-name">'+esc(b.name)+'</span>'+
+      '<span class="cv-cnt">'+fmt(b.n)+' حديث</span></a>';
+  }).join("");
+}
+function renderTopics(){
+  $("#topicsGrid").innerHTML=TOPICS.map(function(t){
+    return '<a class="tp" href="#/topic/'+t[0]+'"><span>'+esc(t[1])+'</span><small>›</small></a>';
+  }).join("");
+}
+function renderHadithsChips(){
+  $("#hadithsChips").innerHTML=BOOKS.map(function(b){
+    return '<a class="chip" href="#/book/'+b.id+'">'+esc(b.name)+'</a>';
+  }).join("");
+}
+
+/* ==================== البحث ==================== */
+var SR={q:"",list:[],shown:0,ready:false};
+function searchAll(q){
+  var nq=normalize(q);
+  var words=nq.split(" ").filter(Boolean);
+  var out=[];
+  BOOKS.forEach(function(b){
+    var list=state.books[b.id];
+    if(!list)return;
+    for(var i=0;i<list.length;i++){
+      var h=list[i],ok=true;
+      for(var w=0;w<words.length;w++){if(h.norm.indexOf(words[w])<0){ok=false;break;}}
+      if(ok)out.push({b:b.id,h:h});
+    }
+  });
+  return out;
+}
+function renderSearchResults(){
+  var box=$("#results");
+  if(!SR.q){box.innerHTML='<div class="empty">اكتب كلمة أو جملة في خانة البحث فوق، وابحث في ٦٧٬٧٠٣ حديثًا من الكتب التسعة.</div>';return;}
+  if(!SR.list.length){
+    box.innerHTML='<div class="empty">ما لقيناش حديث فيه «'+esc(SR.q)+'» في الكتب التسعة.<br>جرّب كلمة أقل أو صيغة تانية.</div>';
+    return;
+  }
+  var part=SR.list.slice(0,SR.shown);
+  box.innerHTML=part.map(function(x){return hadithCard(x.b,x.h);}).join("");
+  $("#moreResults").classList.toggle("hidden",SR.shown>=SR.list.length);
+}
+function runSearch(q){
+  SR.q=q;SR.shown=20;SR.list=[];
+  $("#pageQ").value=q;
+  $("#searchTitle").textContent=q?("نتائج البحث عن: «"+q+"»"):"البحث في الكتب التسعة";
+  $("#results").innerHTML='<div class="empty">جارٍ تجهيز الكتب التسعة…</div>';
+  $("#searchNote").textContent="";
+  loadAll().then(function(){
+    SR.list=searchAll(q);SR.ready=true;
+    $("#searchTitle").textContent="نتائج البحث عن: «"+q+"»  ("+arNum(SR.list.length)+" حديثًا)";
+    var miss=BOOKS.filter(function(b){return state.failed[b.id];}).map(function(b){return b.name;});
+    $("#searchNote").textContent=miss.length?("تعذّر تحميل: "+miss.join("، ")+" — أعد المحاولة."):"";
+    renderSearchResults();
+  }).catch(function(){
+    $("#results").innerHTML='<div class="empty">تعذّر تجهيز الكتب. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.</div>';
+  });
+}
+$("#moreResults").addEventListener("click",function(){SR.shown+=20;renderSearchResults();});
+$("#heroForm").addEventListener("submit",function(e){e.preventDefault();var v=$("#heroQ").value.trim();if(v)location.hash="#/search?q="+encodeURIComponent(v);});
+$("#pageForm").addEventListener("submit",function(e){e.preventDefault();var v=$("#pageQ").value.trim();location.hash="#/search?q="+encodeURIComponent(v);});
+$("#hadithsForm").addEventListener("submit",function(e){e.preventDefault();var v=$("#hadithsQ").value.trim();if(v)location.hash="#/search?q="+encodeURIComponent(v);});
+
+/* ==================== صفحة كتاب ==================== */
+var BK={id:null,shown:0,items:[],chapter:null};
+function renderBook(id){
+  var b=bookById(id);
+  if(!b){$("#bookName").textContent="كتاب غير موجود";return;}
+  BK.id=id;BK.shown=20;BK.chapter=null;BK.items=[];
+  $("#bookCrumb").innerHTML='<a href="#/home">الرئيسية</a> / <a href="#/library">المكتبة</a> / '+esc(b.name);
+  $("#bookName").textContent=b.name;
+  $("#bookMeta").textContent="جارٍ تحميل أحاديث "+b.name+"…";
+  $("#bookChips").innerHTML="";
+  $("#bookChaps").innerHTML="";
+  $("#bookList").innerHTML='<div class="empty">جارٍ التحميل…</div>';
+  loadBook(b).then(function(list){
+    var src=b.src==="embed-ahmad"?SRC_AHMAD:b.src==="embed-darimi"?SRC_DARIMI:SRC_FAWAZ;
+    $("#bookMeta").textContent=fmt(list.length)+" حديثًا · المصدر: "+src;
+    var ch=(CHAPTERS&&CHAPTERS[id])||[];
+    if(ch.length){
+      $("#bookChaps").innerHTML='<button class="chap-btn on" data-ch="-1">كل الأحاديث <small>'+fmt(list.length)+'</small></button>'+
+        ch.map(function(c,i){return '<button class="chap-btn" data-ch="'+i+'">'+esc(c[0])+' <small>'+arNum(c[2]-c[1]+1)+'</small></button>';}).join("");
+    }else{
+      $("#bookChaps").innerHTML='<div style="padding:10px 14px;font-size:12.5px;color:var(--soft)">الأبواب غير متاحة لهذا الكتاب في المصدر.</div>';
+    }
+    $("#bookChips").innerHTML='<span class="chip">'+fmt(list.length)+' حديثًا</span><span class="chip line">'+esc(src)+'</span>';
+    BK.items=list.slice();
+    renderBookList();
+  }).catch(function(){
+    $("#bookMeta").textContent="تعذّر تحميل الكتاب. تحقق من الاتصال ثم أعد المحاولة.";
+    $("#bookList").innerHTML='<div class="empty">تعذّر التحميل.</div>';
+  });
+}
+function renderBookList(){
+  var list=BK.items,part=list.slice(0,BK.shown);
+  $("#bookList").innerHTML=part.map(function(h){return hadithCard(BK.id,h);}).join("")||'<div class="empty">لا أحاديث.</div>';
+  $("#moreBook").classList.toggle("hidden",BK.shown>=list.length);
+}
+$("#moreBook").addEventListener("click",function(){BK.shown+=20;renderBookList();});
+document.addEventListener("click",function(e){
+  var btn=e.target.closest("[data-ch]");
+  if(!btn)return;
+  var b=bookById(BK.id);if(!b)return;
+  var ch=(CHAPTERS&&CHAPTERS[BK.id])||[];
+  var i=+btn.dataset.ch;
+  $$("#bookChaps .chap-btn").forEach(function(x){x.classList.toggle("on",x===btn);});
+  var list=state.books[BK.id]||[];
+  BK.items=(i<0)?list.slice():list.slice(ch[i][1],ch[i][2]+1);
+  BK.shown=20;renderBookList();
+});
+
+/* ==================== صفحة موضوع ==================== */
+var TP={id:null,shown:0,items:[]};
+function renderTopicList(){
+  var part=TP.items.slice(0,TP.shown);
+  $("#topicList").innerHTML=part.map(function(x){return hadithCard(x.b,x.h);}).join("")||'<div class="empty">لا أحاديث في هذا الموضوع.</div>';
+  $("#moreTopic").classList.toggle("hidden",TP.shown>=TP.items.length);
+}
+function renderTopic(id){
+  var name=topicName(id);
+  TP.id=id;TP.shown=20;TP.items=[];
+  $("#topicCrumb").innerHTML='<a href="#/home">الرئيسية</a> / <a href="#/topics">الموضوعات</a> / '+esc(name||id);
+  $("#topicName").textContent=name||"موضوع";
+  $("#topicMeta").textContent="جارٍ تجهيز الكتب التسعة…";
+  $("#topicChips").innerHTML="";
+  $("#topicList").innerHTML='<div class="empty">جارٍ التحميل…</div>';
+  loadAll().then(function(){
+    var items=[];
+    BOOKS.forEach(function(b){
+      var list=state.books[b.id]||[];
+      for(var i=0;i<list.length;i++){
+        var h=list[i];
+        if(h.tp&&h.tp.indexOf(id)>=0)items.push({b:b.id,h:h});
+      }
+    });
+    TP.items=items;
+    $("#topicMeta").textContent=fmt(items.length)+" حديثًا في هذا الموضوع من الكتب التسعة";
+    $("#topicChips").innerHTML=BOOKS.map(function(b){
+      var c=items.filter(function(x){return x.b===b.id;}).length;
+      return c?'<span class="chip">'+esc(b.name)+' · '+fmt(c)+'</span>':'';
+    }).join("");
+    renderTopicList();
+  }).catch(function(){
+    $("#topicMeta").textContent="تعذّر تجهيز الكتب. تحقق من الاتصال ثم أعد المحاولة.";
+    $("#topicList").innerHTML="";
+  });
+}
+$("#moreTopic").addEventListener("click",function(){TP.shown+=20;renderTopicList();});
+
+/* ==================== صفحة حديث ==================== */
+function renderHadith(bookId,n){
+  var b=bookById(bookId);
+  var card=$("#view-hadith");
+  $("#hdCrumb").innerHTML='<a href="#/home">الرئيسية</a> / <a href="#/library">المكتبة</a> / <a href="#/book/'+esc(bookId)+'">'+esc(b?b.name:bookId)+'</a> / حديث '+arNum(n);
+  $("#hdTxt").textContent="جارٍ التحميل…";
+  $("#hdMeta").innerHTML="";$("#hdActions").innerHTML="";
+  $("#hdSharhBox").classList.add("hidden");$("#hdSharhBody").innerHTML="";
+  if(!b){$("#hdTxt").textContent="كتاب غير معروف.";return;}
+  loadBook(b).then(function(list){
+    var h=null;
+    for(var i=0;i<list.length;i++){if(+list[i].n===+n){h=list[i];break;}}
+    if(!h){$("#hdTxt").textContent="ما لقيناش الحديث رقم "+arNum(n)+" في "+b.name+".";return;}
+    tagTopics([h]);
+    $("#hdTxt").textContent=h.t;
+    var src=b.src==="embed-ahmad"?SRC_AHMAD:b.src==="embed-darimi"?SRC_DARIMI:SRC_FAWAZ;
+    $("#hdMeta").innerHTML='<span class="tag">'+esc(b.name)+'</span><span>حديث رقم '+arNum(h.n)+'</span>'+
+      (h.k?'<span>'+esc(h.k)+'</span>':'')+
+      '<span class="tag gold">'+esc(src)+'</span>';
+    var cfg=sharhCfg(bookId,h.n);
+    var uid="hdsh";
+    $("#hdActions").innerHTML=
+      (cfg?'<button class="btn gold" id="hdSharhBtn">'+esc(cfg.btn)+'</button>':'')+
+      '<button class="btn line" id="hdFav">☆ حفظ الحديث</button>'+
+      '<a class="btn line" href="#/book/'+esc(bookId)+'">رجوع إلى '+esc(b.name)+'</a>';
+    var extra=gradeChips(h)+topicChips(h);
+    if(extra)$("#hdMeta").innerHTML+='<span style="display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px">'+extra+'</span>';
+    var sb=$("#hdSharhBtn"),box=$("#hdSharhBox");
+    if(sb)sb.addEventListener("click",function(){
+      try{window.toggleFB(sb,{id:bookId},{n:+h.n},box);}catch(e){}
+      if(!box.classList.contains("hidden"))box.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+    var fav=$("#hdFav"),key="rawdat_fav_"+bookId+"_"+h.n;
+    try{if(localStorage.getItem(key))fav.textContent="★ محفوظ";}catch(e){}
+    fav.addEventListener("click",function(){
+      try{
+        if(localStorage.getItem(key)){localStorage.removeItem(key);fav.textContent="☆ حفظ الحديث";}
+        else{localStorage.setItem(key,"1");fav.textContent="★ محفوظ";}
+      }catch(e){}
+    });
+  }).catch(function(){$("#hdTxt").textContent="تعذّر تحميل الحديث. تحقق من الاتصال ثم أعد المحاولة.";});
+}
+
+/* ==================== التوجيه ==================== */
+var VIEWS=["home","search","hadiths","library","book","topics","topic","hadith","faq","about"];
+function show(v){
+  VIEWS.forEach(function(x){$("#view-"+x).classList.toggle("hidden",x!==v);});
+  var nav=v==="book"||v==="hadith"?"library":(v==="topic"?"topics":v);
+  $$("[data-nav]").forEach(function(a){a.classList.toggle("on",a.dataset.nav===nav);});
+  $("#headNav").classList.remove("open");
+}
+function route(){
+  var hash=location.hash||"#/home";
+  var path=hash.replace(/^#\/?/,"");
+  var q="",qi=path.indexOf("?");
+  if(qi>=0){q=path.slice(qi+1);path=path.slice(0,qi);}
+  var parts=path.split("/").filter(Boolean);
+  var v=parts[0]||"home";
+  if(v==="search"){
+    show("search");
+    var m=/q=([^&]*)/.exec(q);
+    var qq=m?decodeURIComponent(m[1].replace(/\+/g," ")):"";
+    if(qq)runSearch(qq);
+    else{$("#pageQ").value="";SR.q="";SR.list=[];renderSearchResults();}
+  }
+  else if(v==="hadiths"){show("hadiths");}
+  else if(v==="library"){show("library");}
+  else if(v==="book"&&parts[1]){show("book");renderBook(parts[1]);}
+  else if(v==="topics"){show("topics");}
+  else if(v==="topic"&&parts[1]){show("topic");renderTopic(parts[1]);}
+  else if(v==="hadith"&&parts[1]&&parts[2]){show("hadith");renderHadith(parts[1],parts[2]);}
+  else if(v==="faq"){show("faq");}
+  else if(v==="about"){show("about");}
+  else {show("home");}
+  window.scrollTo({top:0,behavior:"auto"});
+}
+window.addEventListener("hashchange",route);
+document.addEventListener("click",function(e){
+  var a=e.target.closest("[data-scroll]");
+  if(!a)return;
+  e.preventDefault();
+  show("home");
+  var t=document.getElementById(a.dataset.scroll);
+  if(t)setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"});},60);
+});
+$("#burger").addEventListener("click",function(){
+  var n=$("#headNav"),open=n.classList.toggle("open");
+  this.setAttribute("aria-expanded",open?"true":"false");
+});
 (function(){
   var saved=null;try{saved=localStorage.getItem("rawdat_theme");}catch(e){}
   if(saved==="dark")document.documentElement.setAttribute("data-theme","dark");
-  function sync(){var d=document.documentElement.getAttribute("data-theme")==="dark";
-    $("#themeBtn").textContent=d?"☀️":"🌙";}
+  function sync(){$("#themeBtn").textContent=document.documentElement.getAttribute("data-theme")==="dark"?"☀️":"🌙";}
   sync();
   $("#themeBtn").addEventListener("click",function(){
     var d=document.documentElement.getAttribute("data-theme")==="dark";
@@ -1078,236 +1777,26 @@ function findHadith(link){for(var i=0;i<ALL.length;i++){if(ALL[i].link===link)re
   });
 })();
 
-/* ==================== القائمة على الموبايل ==================== */
-$("#burger").addEventListener("click",function(){
-  var n=$("#headNav"),open=n.classList.toggle("open");
-  this.setAttribute("aria-expanded",open?"true":"false");
-});
-
-/* ==================== تحميل البيانات ==================== */
-function loadData(){
-  return fetch("../hadith-daily.json",{cache:"force-cache"})
-    .then(function(r){if(!r.ok)throw 0;return r.json();})
-    .then(function(d){ALL=d.filter(function(x){return x&&x.text;});})
-    .catch(function(){ALL=[SEED];});
-}
-
-/* ==================== حديث اليوم ==================== */
-function todayIndex(){
-  var now=new Date(), start=new Date(now.getFullYear(),0,0);
-  return Math.floor((now-start)/86400000);
-}
-function renderToday(){
-  var withSharh=ALL.filter(function(x){return x.sharh && x.text.length<420;});
-  var pool=withSharh.length?withSharh:ALL;
-  var h=pool[todayIndex()%pool.length]||SEED;
-  $("#todayTxt").textContent=h.text;
-  $("#todayMeta").innerHTML=
-    '<span class="tag">'+esc(h.book)+'</span>'+
-    '<span>حديث رقم '+arNum(h.number)+'</span>'+
-    (h.narrator?'<span>عن '+esc(h.narrator)+'</span>':'')+
-    (h.grade?'<span class="tag gold">'+esc(h.grade)+'</span>':'');
-  $("#todaySharh").textContent=h.sharh||"ما فيش شرح مسجّل لهذا الحديث في المصدر.";
-  $("#todaySharhSrc").textContent=h.sharh?"المصدر: hadeethenc.com":"";
-  var u=hadithUrl(h);
-  $("#todayRead").href=u;$("#todayMore").href=u;
-  var days=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-  var d=new Date();
-  $("#todayDate").textContent=days[d.getDay()]+" "+arNum(d.getDate())+"/"+arNum(d.getMonth()+1);
-  $("#statSharh").textContent=fmt(ALL.filter(function(x){return x.sharh;}).length);
-}
-
-/* ==================== البحث ==================== */
-function gradeOk(h){
-  if(GRADE==="all")return true;
-  var g=String(h.grade||"");
-  if(GRADE==="صحيح")return /صحيح/.test(g);
-  if(GRADE==="ضعيف")return /ضعيف/.test(g);
-  return true;
-}
-function search(q){
-  var nq=norm(q);
-  if(!nq)return [];
-  var words=nq.split(" ").filter(Boolean);
-  var out=[];
-  for(var i=0;i<ALL.length;i++){
-    var h=ALL[i];
-    if(!gradeOk(h))continue;
-    var t=norm(h.text);
-    var ok=true;
-    for(var w=0;w<words.length;w++){if(t.indexOf(words[w])<0){ok=false;break;}}
-    if(ok)out.push(h);
-    if(out.length>=120)break;
-  }
-  return out;
-}
-function hadithCard(h){
-  var id="s"+Math.random().toString(36).slice(2,8);
-  var html='<article class="res-card">'+
-    '<div class="res-top"><span>'+esc(h.book)+' · حديث '+arNum(h.number)+'</span>'+
-    (h.grade?'<span class="tag gold">'+esc(h.grade)+'</span>':'')+'</div>'+
-    '<p class="res-txt">'+esc(h.text)+'</p>'+
-    '<div class="res-act">'+
-      '<a class="mini" href="'+hadithUrl(h)+'">قراءة الحديث</a>'+
-      (h.sharh?'<button class="mini" data-sharh="'+id+'">الشرح</button>':'')+
-      (h.narrator?'<span class="mini" style="border-style:dashed;color:var(--soft)">'+esc(h.narrator)+'</span>':'')+
-    '</div>'+
-    (h.sharh?'<div class="sharh-box hidden" id="'+id+'"><h3>الشرح</h3><p>'+esc(h.sharh)+'</p><p class="sharh-src">المصدر: hadeethenc.com</p></div>':'')+
-  '</article>';
-  return html;
-}
-function renderResults(q){
-  LASTQ=q;
-  var res=search(q);
-  $("#searchTitle").textContent=q?('نتائج البحث عن: «'+q+'»  ('+arNum(res.length)+')'):"نتائج البحث";
-  var box=$("#results");
-  if(!res.length){
-    box.innerHTML='<div class="empty">ما لقيناش حديث فيه «'+esc(q)+'» في مجموعة النسخة التجريبية.<br>'+
-      'المجموعة دي فيها '+fmt(ALL.length)+' حديث، والبحث الكامل في الكتب التسعة شغّال في الموقع الأصلي.</div>';
-    return;
-  }
-  box.innerHTML=res.map(hadithCard).join("");
-}
-$$(".f-chip").forEach(function(b){
-  b.addEventListener("click",function(){
-    GRADE=b.dataset.grade;
-    $$(".f-chip").forEach(function(x){x.classList.toggle("on",x.dataset.grade===GRADE);});
-    if(LASTQ)renderResults(LASTQ);
-  });
-});
-function goSearch(q){
-  location.hash="#/search?q="+encodeURIComponent(q);
-}
-$("#heroForm").addEventListener("submit",function(e){e.preventDefault();goSearch($("#heroQ").value.trim());});
-$("#pageForm").addEventListener("submit",function(e){e.preventDefault();goSearch($("#pageQ").value.trim());});
-document.addEventListener("click",function(e){
-  var b=e.target.closest("[data-sharh]");
-  if(b){var box=document.getElementById(b.dataset.sharh);if(box)box.classList.toggle("hidden");}
-});
-
-/* ==================== الكتب والموضوعات ==================== */
-function renderCovers(){
-  $("#covers").innerHTML=BOOKS.map(function(b){
-    return '<a class="cover" href="../book-'+b.id+'.html">'+
-      '<span class="cv-top">رَوضة الحديث</span>'+
-      '<span class="cv-name">'+esc(b.name)+'</span>'+
-      '<span class="cv-cnt">'+fmt(b.n)+' حديث</span></a>';
-  }).join("");
-}
-function renderSide(){
-  BOOKS.forEach(function(b){
-    var a=document.querySelector('[data-sid="'+b.id+'"] small');
-    if(a)a.textContent=fmt(b.n);
-  });
-}
-function renderTopics(){
-  $("#topicsGrid").innerHTML=TOPICS.map(function(t,i){
-    return '<a class="tp" href="../topic-t'+(i+1)+'.html"><span>'+esc(t[0])+'</span><small>'+fmt(t[1])+'</small></a>';
-  }).join("");
-}
-
-/* ==================== قائمة الأحاديث ==================== */
-function renderList(reset){
-  if(reset)LISTN=12;
-  var box=$("#listHadiths");
-  var pool=ALL.slice(0,200);
-  box.innerHTML=pool.slice(0,LISTN).map(hadithCard).join("");
-  $("#moreList").classList.toggle("hidden",LISTN>=pool.length);
-}
-$("#moreList").addEventListener("click",function(){LISTN+=12;renderList(false);});
-
-/* ==================== صفحة الحديث ==================== */
-function renderHadith(link){
-  var h=findHadith(link);
-  var card=$("#view-hadith");
-  if(!h){
-    $("#hdCrumb").innerHTML='<a href="#/home">الرئيسية</a> / حديث غير موجود';
-    $("#hdTxt").textContent="ما لقيناش الحديث ده في مجموعة النسخة التجريبية.";
-    $("#hdMeta").innerHTML="";$("#hdActions").innerHTML="";
-    $("#hdSharhBox").classList.add("hidden");
-    return;
-  }
-  $("#hdCrumb").innerHTML='<a href="#/home">الرئيسية</a> / <a href="#/library">'+esc(h.book)+'</a> / حديث '+arNum(h.number);
-  $("#hdTxt").textContent=h.text;
-  $("#hdMeta").innerHTML='<span class="tag">'+esc(h.book)+'</span>'+
-    '<span>حديث رقم '+arNum(h.number)+'</span>'+
-    (h.narrator?'<span>عن '+esc(h.narrator)+'</span>':'')+
-    (h.grade?'<span class="tag gold">'+esc(h.grade)+'</span>':'');
-  $("#hdActions").innerHTML=
-    (h.sharh?'<button class="btn gold" id="hdSharhBtn">الشرح</button>':'')+
-    '<button class="btn line" id="hdFav">☆ حفظ الحديث</button>'+
-    '<a class="btn line" href="../index.html#'+encodeURIComponent(h.link||"")+'">افتح في الموقع الكامل</a>';
-  $("#hdSharh").textContent=h.sharh||"";
-  $("#hdSharhSrc").textContent=h.sharh?"المصدر: hadeethenc.com":"";
-  $("#hdSharhBox").classList.toggle("hidden",!h.sharh);
-  var sb=$("#hdSharhBtn");
-  if(sb)sb.addEventListener("click",function(){
-    $("#hdSharhBox").classList.remove("hidden");
-    $("#hdSharhBox").scrollIntoView({behavior:"smooth",block:"center"});
-  });
-  var fav=$("#hdFav");
-  var key="rawdat_fav_"+(h.link||h.number);
-  try{if(localStorage.getItem(key))fav.textContent="★ محفوظ";}catch(e){}
-  fav.addEventListener("click",function(){
-    try{
-      if(localStorage.getItem(key)){localStorage.removeItem(key);fav.textContent="☆ حفظ الحديث";}
-      else{localStorage.setItem(key,"1");fav.textContent="★ محفوظ";}
-    }catch(e){}
-  });
-}
-
-/* ==================== التوجيه ==================== */
-var VIEWS=["home","search","hadiths","library","topics","hadith","faq","about"];
-function show(v){
-  VIEWS.forEach(function(x){$("#view-"+x).classList.toggle("hidden",x!==v);});
-  $$("[data-nav]").forEach(function(a){
-    a.classList.toggle("on",a.dataset.nav===v||(v==="hadith"&&a.dataset.nav==="hadiths"));
-  });
-  $("#headNav").classList.remove("open");
-}
-function route(){
-  var hash=location.hash||"#/home";
-  var path=hash.replace(/^#\/?/,"");
-  var q="";
-  var qi=path.indexOf("?");
-  if(qi>=0){q=path.slice(qi+1);path=path.slice(0,qi);}
-  var parts=path.split("/").filter(Boolean);
-  var v=parts[0]||"home";
-  if(v==="hadith"&&parts[1]){show("hadith");renderHadith(decodeURIComponent(parts[1]));}
-  else if(v==="search"){
-    show("search");
-    var m=/q=([^&]*)/.exec(q);var qq=m?decodeURIComponent(m[1].replace(/\+/g," ")):"";
-    $("#pageQ").value=qq;renderResults(qq);
-  }
-  else if(v==="hadiths"){show("hadiths");renderList(true);}
-  else if(v==="library"){show("library");}
-  else if(v==="topics"){show("topics");}
-  else if(v==="faq"){show("faq");}
-  else if(v==="about"){show("about");}
-  else {show("home");}
-  window.scrollTo({top:0,behavior:"auto"});
-}
-window.addEventListener("hashchange",route);
-
-/* كروت الرئيسية اللي بتعمل تمرير */
-document.addEventListener("click",function(e){
-  var a=e.target.closest("[data-scroll]");
-  if(!a)return;
-  e.preventDefault();
-  show("home");
-  var t=document.getElementById(a.dataset.scroll);
-  if(t)setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"});},60);
-});
-
 /* ==================== البداية ==================== */
-renderCovers();
-renderSide();
-renderTopics();
-loadData().then(function(){
-  renderToday();
-  if(!location.hash||location.hash==="#/home"){renderList(true);}
-  route();
-});
+window.fbOf=function(){return null;};
+window.__nl={state:state,BOOKS:BOOKS,TOPICS:TOPICS};
+window.toggleFB=function(){};
+renderSide();renderCovers();renderTopics();renderHadithsChips();
+loadDaily().then(renderToday);
+route();
+</script>
+<script src="sharh-patch.js"></script>
+<script>
+(function(){
+  function kill(){
+    var kids=document.body.children;
+    for(var i=0;i<kids.length;i++){
+      var el=kids[i];
+      if(el.tagName==="DIV"&&el.style&&el.style.zIndex==="9999"&&/نسخة\s*تجريبية/.test(el.textContent||"")){el.remove();return;}
+    }
+  }
+  setTimeout(kill,0);setTimeout(kill,400);setTimeout(kill,1500);
+})();
 </script>
 </body>
 </html>
