@@ -199,6 +199,9 @@
       .replace(/\s*#\s*\|\s*/g, "\n")
       .replace(/(^|\n)\s*#\s*/g, "$1")
       .replace(/[ \t]{2,}/g, " ")
+      .replace(/^[\s\u0660-\u06690-9]{1,5}\s*\(\s*([^)]{0,120})\)\s*/, "$1 ")
+      .replace(/^[\s\u0660-\u06690-9]{1,5}[)\]]?[\s.\-\u2013\u2014:]*/, "")
+      .replace(/^[\(\)\[\]\s]+/, "")
       .trim();
   }
   function renderMish(box, m, txt) {
