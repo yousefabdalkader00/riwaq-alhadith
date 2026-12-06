@@ -470,10 +470,7 @@
       if (sjOf(m)[h.n]) return toggleSj(btn, book, h, box, m);
       return toggleMish(btn, book, h, box, m);
     };
-    var bar = document.createElement("div");
-    bar.textContent = "\u0646\u0633\u062e\u0629 \u062a\u062c\u0631\u064a\u0628\u064a\u0629 \u2014 \u0627\u0644\u0634\u0631\u062d \u0645\u0646 \u0645\u0635\u062f\u0631 \u062c\u062f\u064a\u062f (\u0641\u062a\u062d \u0627\u0644\u0628\u0627\u0631\u064a\u060c \u0627\u0644\u0632\u0631\u0642\u0627\u0646\u064a\u060c \u0639\u0648\u0646 \u0627\u0644\u0645\u0639\u0628\u0648\u062f\u060c \u062a\u062d\u0641\u0629 \u0627\u0644\u0623\u062d\u0648\u0630\u064a\u060c \u0627\u0644\u0633\u0646\u062f\u064a\u060c \u0627\u0644\u0646\u0648\u0648\u064a)";
-    bar.style.cssText = "position:sticky;top:0;z-index:9999;background:#1d1d1f;color:#fff;font:600 12px/1.7 Tahoma,Arial,sans-serif;padding:6px 10px;text-align:center";
-    if (document.body) document.body.insertBefore(bar, document.body.firstChild);
+    
     window.__mishDebug = { has: hasMish, MISH: MISH };
     // إعادة رسم الحديث المفتوح مباشرةً، لأن التطبيق يرسمه قبل تحميل هذه الطبقة
     setTimeout(function () {
