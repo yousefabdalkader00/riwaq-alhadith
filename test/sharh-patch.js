@@ -308,12 +308,16 @@
     if (document.body) document.body.insertBefore(bar, document.body.firstChild);
     window.__mishDebug = { has: hasMish, MISH: MISH };
     // إعادة رسم الحديث المفتوح مباشرةً، لأن التطبيق يرسمه قبل تحميل هذه الطبقة
-    try {
-      var T = window.__test;
-      if (T && T.state && T.state.currentBook && T.state.direct != null && typeof T.openBook === "function") {
-        T.openBook(T.state.currentBook, T.state.direct);
-      }
-    } catch (e) {}
+    setTimeout(function () {
+      try {
+        var T = window.__test;
+        if (!T || !T.state || !T.state.currentBook || T.state.direct == null) return;
+        var bid = T.state.currentBook.id, n = +T.state.direct;
+        if (!hasMish(bid, n)) return;
+        if (document.querySelector("[data-fb]")) return;
+        if (typeof T.openBook === "function") T.openBook(bid, n);
+      } catch (e) {}
+    }, 1200);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install);
   else install();
