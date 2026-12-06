@@ -20,7 +20,7 @@ const BOOKS = [
   {id:"ahmed",    name:"مسند أحمد",     src:"embed-ahmad", srcLabel:SRC_AHMAD},
   {id:"darimi",   name:"سنن الدارمي",   src:"embed-darimi", srcLabel:SRC_DARIMI},
 ];
-const CACHE_VER = 11;
+const CACHE_VER = 12;
 
 /* ==================== التطبيع (يُحسب مرة واحدة عند التحميل) ==================== */
 const DIACRITICS = /[ً-ْٰـ]/g;
@@ -270,6 +270,8 @@ async function loadBookInner(book,force,quiet){
     }else{
       for(const h of parsed)h.norm=normalize(h.t);
     }
+    /* استبعاد الأرقام التي لا نص لها في المصدر: لا تُعرض ولا تُعدّ ولا تُربط */
+    parsed=parsed.filter(h=>h.t&&String(h.t).trim());
     if(!Array.isArray(parsed)||!parsed.length)throw new Error("empty book");
     delete state.failedBooks[book.id];state.books[book.id]=parsed;delete state.loading[book.id];updateCards();
     if(!quiet)hideOverlay();
@@ -755,7 +757,7 @@ function refreshList(){
 
 function emptyState(raw,res){
   const book=state.currentBook;
-  if(state.direct!==null)return`<div class="empty">لم يُعثر على هذا الرقم في هذا الكتاب.</div>`;
+  if(state.direct!==null)return`<div class="empty">هذا الرقم غير موجود في الكتاب أو بلا نص في المصدر.</div>`;
   if(state.fGrade&&raw&&raw.length){
     if(!raw.some(x=>x.h.g&&x.h.g.length))
       return`<div class="empty">لا تتضمن بيانات هذه النتائج أحكامًا مسجلة من المحدثين في المصادر التي تحققنا منها، فلا يمكن التصفية بالحكم دون اجتهاد غير موثق. اضغط «مسح التصفية» لرؤية النتائج.</div>`;
