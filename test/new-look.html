@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -119,28 +119,16 @@ img{max-width:100%;display:block}
   background:rgba(255,255,255,.1);
   color:var(--gold-l);
 }
-.theme-btn{
-  width:42px;
-  height:42px;
-  border-radius:11px;
-  border:1px solid rgba(255,255,255,.28);
-  display:grid;
-  place-items:center;
-  font-size:17px;
-  color:var(--gold-l);
-  flex-shrink:0;
-}
-.theme-btn:hover{background:rgba(255,255,255,.1)}
 .burger{display:none;width:42px;height:42px;border-radius:11px;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:20px}
 
 /* ===== الهيرو ===== */
 .hero{
   position:relative;
   background-color:#14342a;
-  background-image:url("hero.jpg"),url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Blue_Mosque_2017.jpg/1280px-Blue_Mosque_2017.jpg");
-  background-position:center 42%,center 42%;
-  background-size:cover,cover;
-  background-repeat:no-repeat,no-repeat;
+  background-image:url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Blue_Mosque_2017.jpg/1280px-Blue_Mosque_2017.jpg");
+  background-position:center 42%;
+  background-size:cover;
+  background-repeat:no-repeat;
   color:#fff;
   padding:54px 20px 46px;
   text-align:center;
@@ -179,6 +167,7 @@ img{max-width:100%;display:block}
   text-shadow:0 2px 14px rgba(0,0,0,.45);
   margin:0 0 14px;
 }
+.kicker .salawat{font-family:var(--body);font-size:.72em;opacity:.92;letter-spacing:0}
 .hero-src{
   font-size:15px;
   text-shadow:0 2px 10px rgba(0,0,0,.5);
@@ -642,31 +631,6 @@ img{max-width:100%;display:block}
 .book-layout{display:grid;grid-template-columns:280px 1fr;gap:22px;align-items:start}
 #bookChaps{max-height:none;overflow:visible}
 
-/* ===== الوضع الليلي ===== */
-[data-theme="dark"]{
-  --paper:#121a16;
-  --paper-2:#0f1613;
-  --card:#1a2620;
-  --ink:#eef2ee;
-  --soft:#9fb3a6;
-  --line:#2a3a31;
-  --shadow:0 6px 24px rgba(0,0,0,.4);
-}
-[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
-[data-theme="dark"] .q-ico{background:#22322a}
-[data-theme="dark"] .tag{background:#22322a;color:#cfe3d6}
-[data-theme="dark"] .tag.gold{background:#33291a;color:var(--gold-l)}
-[data-theme="dark"] .sharh-txt,
-[data-theme="dark"] .qa p,
-[data-theme="dark"] .sharh-box p{color:#dbe5dd}
-[data-theme="dark"] .sharh-box{background:#20302a}
-[data-theme="dark"] .side a{border-bottom-color:#22322a;color:#dbe5dd}
-[data-theme="dark"] .side a:hover{background:#22322a}
-[data-theme="dark"] .side a.on{background:#22322a;color:var(--gold-l)}
-[data-theme="dark"] .tp{color:#dbe5dd}
-[data-theme="dark"] .empty{background:#1a2620;color:var(--soft)}
-[data-theme="dark"] .hero::before{background:linear-gradient(180deg,rgba(9,18,14,.9),rgba(9,18,14,.78) 45%,rgba(9,18,14,.95))}
-
 /* ===== الموبايل ===== */
 @media(max-width:1000px){
   .quick{grid-template-columns:repeat(3,1fr)}
@@ -702,8 +666,7 @@ img{max-width:100%;display:block}
   }
   .head-nav.open{display:flex}
   .head-nav a{padding:10px 12px;font-size:15px}
-  .theme-btn{margin-inline-start:auto}
-  .hero{padding:38px 16px 40px;background-image:url("hero-mobile.jpg"),url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Blue_Mosque_2017.jpg/1280px-Blue_Mosque_2017.jpg");background-position:center 30%,center 30%}
+  .hero{padding:38px 16px 40px;background-position:center 30%}
   .hero-hadith{font-size:26px;line-height:1.95}
   .hero-search{padding:5px}
   .hero-search button{padding:11px 18px;font-size:14px}
@@ -788,11 +751,6 @@ img{max-width:100%;display:block}
 .sharh-box .fb-text p{margin:0 0 10px;font-size:15px;line-height:2.05;color:#33413a}
 .sharh-box .fb-note{font-size:11.5px;color:var(--soft);margin-top:10px;line-height:1.8}
 .sharh-box .fb-note a{color:var(--gold-d);text-decoration:underline}
-[data-theme="dark"] .sharh-box .fb-text p{color:#dbe5dd}
-[data-theme="dark"] .page-head,.empty,.res-card,.chap-btn{background:var(--card)}
-[data-theme="dark"] .chip{background:#22322a;color:#cfe3d6}
-[data-theme="dark"] .chip.gold{background:#33291a;color:var(--gold-l)}
-[data-theme="dark"] .chap-btn{color:#dbe5dd;border-color:#2a3a31}
 @media(max-width:760px){
   .page-head{padding:16px}
   .page-head h1{font-size:20px}
@@ -814,7 +772,6 @@ img{max-width:100%;display:block}
             <a href="#/faq" data-nav="faq">أسئلة شائعة</a>
       <a href="#/about" data-nav="about">حول الموقع</a>
     </nav>
-    <button class="theme-btn" id="themeBtn" aria-label="الوضع الليلي" title="الوضع الليلي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>
 </header>
 
@@ -823,7 +780,7 @@ img{max-width:100%;display:block}
 <div id="view-home">
   <section class="hero">
     <div class="hero-in">
-      <span class="kicker">قال رسول الله ﷺ</span>
+      <span class="kicker">قال رسول الله <span class="salawat">صلى الله عليه وسلم</span></span>
       <p class="hero-hadith" id="heroHadith">كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ الْعَظِيمِ</p>
       <div class="hero-src">(رواه البخاري ومسلم)</div>
       <form class="hero-search" id="heroForm" role="search">
@@ -1221,6 +1178,11 @@ function applySplits(book,list){
   if(!sm)return;
   for(var k in sm){var it=list[+k];if(it&&typeof sm[k]==="number"&&sm[k]>=0&&sm[k]<it.t.length)it.sp=sm[k];}
 }
+function addNorm(h){
+  if(Object.prototype.hasOwnProperty.call(h,"norm"))return;
+  Object.defineProperty(h,"norm",{configurable:true,enumerable:false,
+    get:function(){var v=normalize(this.t);Object.defineProperty(this,"norm",{value:v,writable:true,configurable:true,enumerable:false});return v;}});
+}
 function parseBook(book,json){
   var list=[];
   if(book.src==="embed-ahmad"){
@@ -1250,7 +1212,7 @@ function parseBook(book,json){
       list.push({n:h.hadithnumber,t:ht,g:grades,weak:weak,e:ht.trim()?0:1});
     });
   }
-  list.forEach(function(h){h.norm=normalize(h.t);});
+  list.forEach(addNorm);
   return list;
 }
 function loadBook(book){
@@ -1267,7 +1229,7 @@ function loadBookInner(book){
   }).then(function(c){
     if(c&&c.v===CACHE_VER){cached=c.data;}
     if(cached){
-      cached.forEach(function(h){if(!h.norm)h.norm=normalize(h.t);});
+      cached.forEach(addNorm);
       return cached;
     }
     if(book.src==="embed-ahmad"||book.src==="embed-darimi"){
@@ -1293,18 +1255,29 @@ function loadBookInner(book){
     return list;
   });
 }
-function loadAll(){
+function loadAll(onBook){
   if(state.all)return Promise.resolve();
   if(state.loadAllP)return state.loadAllP;
-  var i=0;
-  function next(){
-    if(i>=BOOKS.length){state.all=true;hideProg();return Promise.resolve();}
-    var b=BOOKS[i++];
-    if(state.books[b.id])return next();
-    showProg("تجهيز "+b.name+" ("+arNum(i)+" من "+arNum(BOOKS.length)+")",-1);
-    return loadBook(b).then(next,function(){state.failed[b.id]=true;return next();});
-  }
-  state.loadAllP=next().then(function(){state.loadAllP=null;hideProg();},function(e){state.loadAllP=null;hideProg();throw e;});
+  var queue=BOOKS.slice().sort(function(a,b){return a.n-b.n;}),active=0,done=0,LIMIT=3;
+  state.loadAllP=new Promise(function(resolve){
+    function pump(){
+      if(!queue.length&&active===0){state.all=true;hideProg();resolve();return;}
+      while(active<LIMIT&&queue.length){
+        var b=queue.shift();
+        if(state.books[b.id]){done++;continue;}
+        active++;
+        (function(bb){
+          showProg("تجهيز "+bb.name+" ("+arNum(done+active)+" من "+arNum(BOOKS.length)+")",-1);
+          loadBook(bb).catch(function(){state.failed[bb.id]=true;}).then(function(){
+            active--;done++;
+            if(onBook){try{onBook(bb,done);}catch(e){}}
+            pump();
+          });
+        })(b);
+      }
+    }
+    pump();
+  }).then(function(){state.loadAllP=null;},function(e){state.loadAllP=null;throw e;});
   return state.loadAllP;
 }
 function showProg(label,pct){
@@ -1448,9 +1421,20 @@ function runSearch(q){
   SR.q=q;SR.shown=20;SR.list=[];
   $("#pageQ").value=q;
   $("#searchTitle").textContent=q?("نتائج البحث عن: «"+q+"»"):"البحث في الكتب التسعة";
-  $("#results").innerHTML='<div class="empty">جارٍ تجهيز الكتب التسعة…</div>';
+  $("#results").innerHTML='<div class="empty">جارٍ البحث في الكتب التسعة…</div>';
   $("#searchNote").textContent="";
-  loadAll().then(function(){
+  SR.ready=false;
+  loadAll(function(b,done){
+    if(SR.ready)return;
+    SR.list=searchAll(q);
+    if(!SR.list.length&&done<BOOKS.length){
+      $("#searchNote").textContent="جارٍ البحث… ("+arNum(done)+" من "+arNum(BOOKS.length)+" كتب)";
+      return;
+    }
+    $("#searchTitle").textContent="نتائج البحث عن: «"+q+"»  ("+arNum(SR.list.length)+" حديثًا حتى الآن)";
+    $("#searchNote").textContent="جارٍ البحث في بقية الكتب… ("+arNum(done)+" من "+arNum(BOOKS.length)+")";
+    renderSearchResults();
+  }).then(function(){
     SR.list=searchAll(q);SR.ready=true;
     $("#searchTitle").textContent="نتائج البحث عن: «"+q+"»  ("+arNum(SR.list.length)+" حديثًا)";
     var miss=BOOKS.filter(function(b){return state.failed[b.id];}).map(function(b){return b.name;});
@@ -1477,6 +1461,14 @@ function renderBook(id){
   $("#bookChips").innerHTML="";
   $("#bookChaps").innerHTML="";
   $("#bookList").innerHTML='<div class="empty">جارٍ التحميل…</div>';
+  ensureMaps().then(function(){
+    if(BK.id!==id)return;
+    var ch0=(CHAPTERS&&CHAPTERS[id])||[];
+    if(!ch0.length)return;
+    $("#bookChaps").innerHTML='<button class="chap-btn on" data-ch="-1">كل الأحاديث <small>'+fmt(b.n)+'</small></button>'+
+      ch0.map(function(c,i){return '<button class="chap-btn" data-ch="'+i+'">'+esc(c[0])+' <small>'+arNum(c[2]-c[1]+1)+'</small></button>';}).join("");
+    $("#bookMeta").textContent=fmt(b.n)+" حديثًا · "+arNum(ch0.length)+" بابًا";
+  });
   loadBook(b).then(function(list){
     var src=b.src==="embed-ahmad"?SRC_AHMAD:b.src==="embed-darimi"?SRC_DARIMI:SRC_FAWAZ;
     var ch=(CHAPTERS&&CHAPTERS[id])||[];
@@ -1586,7 +1578,7 @@ function route(){
   else if(v==="hadith"&&parts[1]&&parts[2]){show("hadith");renderHadith(parts[1],parts[2]);}
   else if(v==="faq"){show("faq");}
   else if(v==="about"){show("about");}
-  else {show("home");}
+  else {show("home");if(!DAILY.length)loadDaily().then(renderToday);}
   window.scrollTo({top:0,behavior:"auto"});
 }
 window.addEventListener("hashchange",route);
@@ -1602,27 +1594,12 @@ $("#burger").addEventListener("click",function(){
   var n=$("#headNav"),open=n.classList.toggle("open");
   this.setAttribute("aria-expanded",open?"true":"false");
 });
-(function(){
-  var saved=null;try{saved=localStorage.getItem("rawdat_theme");}catch(e){}
-  if(saved==="dark")document.documentElement.setAttribute("data-theme","dark");
-  var MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-  var SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19"/></svg>';
-  function sync(){$("#themeBtn").innerHTML=document.documentElement.getAttribute("data-theme")==="dark"?SUN:MOON;}
-  sync();
-  $("#themeBtn").addEventListener("click",function(){
-    var d=document.documentElement.getAttribute("data-theme")==="dark";
-    document.documentElement.setAttribute("data-theme",d?"light":"dark");
-    try{localStorage.setItem("rawdat_theme",d?"light":"dark");}catch(e){}
-    sync();
-  });
-})();
-
 /* ==================== البداية ==================== */
 window.fbOf=function(){return null;};
 window.__nl={state:state,BOOKS:BOOKS};
 window.toggleFB=function(){};
 renderSide();renderCovers();renderHadithsChips();
-renderToday();loadDaily().then(renderToday);
+renderToday();
 route();
 </script>
 <script src="sharh-patch.js"></script>
