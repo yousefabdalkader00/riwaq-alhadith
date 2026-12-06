@@ -289,6 +289,13 @@
     bar.style.cssText = "position:sticky;top:0;z-index:9999;background:#1d1d1f;color:#fff;font:600 12px/1.7 Tahoma,Arial,sans-serif;padding:6px 10px;text-align:center";
     if (document.body) document.body.insertBefore(bar, document.body.firstChild);
     window.__mishDebug = { has: hasMish, MISH: MISH };
+    // إعادة رسم الحديث المفتوح مباشرةً، لأن التطبيق يرسمه قبل تحميل هذه الطبقة
+    try {
+      var T = window.__test;
+      if (T && T.state && T.state.currentBook && T.state.direct != null && typeof T.openBook === "function") {
+        T.openBook(T.state.currentBook, T.state.direct);
+      }
+    } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install);
   else install();
