@@ -304,6 +304,7 @@ body.has-h #fontDec,body.has-h #fontInc{display:inline-block}
 #list>.h-card:only-child .isnad-btn{margin-top:6px}
 #statsCard,.stats-card{display:none!important}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="naskh-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap">
 <style id="skin">
 /* ================== الجلد الجديد — رَوضة الحديث ================== */
 :root{
@@ -682,6 +683,14 @@ footer{background:var(--paper);color:var(--ink)}
 @media(min-width:900px){.app-title{font-size:36px!important;padding-inline-start:86px!important}}
 @media(min-width:1200px){.app-title{font-size:40px!important;padding-inline-start:96px!important}}
 
+/* ---- إصلاح تشكيل النص: Amiri بيبعت الحركات في صف مفصول فوق الحروف عند التقاء شدّة+حركة
+       (مثال: مسلم ٤ «كَذَبَ عَلَىَّ مُتَعَمِّدًا») — Noto Naskh بيركّب الحركات صح ---- */
+.h-text,.isnad-text,.h-excerpt,.hl-t{
+  font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif!important;
+  font-feature-settings:normal;font-kerning:normal;letter-spacing:0;word-spacing:normal;
+  text-rendering:optimizeLegibility;
+}
+
 </style>
 </head>
 <body>
@@ -716,7 +725,6 @@ footer{background:var(--paper);color:var(--ink)}
 </div>
 
 <script src="next-app.js"></script>
-<script src="sharh-patch.js?v=2"></script>
 <script>
 (function(){
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
