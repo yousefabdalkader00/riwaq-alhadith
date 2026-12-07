@@ -908,7 +908,11 @@ function matnOf(h){
     while(k<w.length&&!normalize(w[k]).trim())k++;
     m=w.slice(k).join(" ");
   }
-  return m.trim();
+  m=m.trim();
+  const ISN=new Set(["حدثنا","حدثني","أخبرنا","أخبرني","ثنا","أنبأنا","عن","ابن","بن","أبي"]);
+  const head=m.split(/\s+/).slice(0,4).map(w=>normalize(w).replace(/[،.]/g,""));
+  for(const w of head){ if(ISN.has(w)) return ""; }
+  return m;
 }
 function hadithCard(book,h,q,qudsiNum){
   const el=document.createElement("article");
@@ -1616,9 +1620,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=30"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=31"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=30";
+      s.src = "sharh-patch.js?v=31";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
