@@ -724,7 +724,7 @@ footer{background:var(--paper);color:var(--ink)}
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=26"></script>
+<script src="next-app.js?v=27"></script>
 <script>
 (function(){
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
@@ -749,7 +749,14 @@ footer{background:var(--paper);color:var(--ink)}
 <script>
 (function(){
   var b=document.getElementById('notifBtn');
-  if(!b||!('serviceWorker' in navigator)||!('Notification' in window)||!('PushManager' in window)||location.protocol!=='https:')return;
+  if(!b)return;
+  if(!('serviceWorker' in navigator)||!('Notification' in window)||!('PushManager' in window)||location.protocol!=='https:'){
+    b.classList.remove('hidden');
+    b.addEventListener('click',function(){
+      alert('التنبيه اليومي غير مدعوم في هذا المتصفح. على الآيفون لازم تضيف التطبيق إلى الشاشة الرئيسية أولًا، وعلى الكمبيوتر لازم يكون الموقع على https.');
+    });
+    return;
+  }
   b.classList.remove('hidden');
   var OS=null,loading=null,ON='إيقاف التنبيه',OFF='التنبيه اليومي';
   function setLabel(on){b.textContent=on?ON:OFF;b.setAttribute('data-on',on?'1':'0');}
@@ -778,8 +785,15 @@ footer{background:var(--paper);color:var(--ink)}
     b.disabled=true;
     load().then(async function(O){
       var wasOn=isOn(O);
-      if(wasOn){await O.User.PushSubscription.optOut();setLabel(false);}
-      else{await O.Notifications.requestPermission();if(O.Notifications.permission){await O.User.PushSubscription.optIn();}setLabel(isOn(O));}
+      if(wasOn){await O.User.PushSubscription.optOut();setLabel(false);alert('تم إيقاف التنبيه اليومي.');}
+      else{
+        await O.Notifications.requestPermission();
+        if(O.Notifications.permission){await O.User.PushSubscription.optIn();}
+        setLabel(isOn(O));
+        if(isOn(O))alert('تم تفعيل التنبيه اليومي.');
+        else if(O.Notifications.permission==='denied')alert('الإشعارات محظورة لهذا الموقع في إعدادات المتصفح. فعّلها من إعدادات الموقع ثم أعد المحاولة.');
+        else alert('لم يتم تفعيل التنبيه: الإذن لم يُمنح. جرّب تاني واضغط «السماح».');
+      }
     }).catch(function(){alert('تعذّر تفعيل التنبيه الآن. حاول مرة أخرى لاحقًا.');}).then(function(){b.disabled=false;});
   });
 })();
