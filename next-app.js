@@ -393,7 +393,7 @@ function renderHome(){
     <div class="books-grid" id="grid"></div>`;
   const grid=document.getElementById("grid");
   for(const b of BOOKS){
-    const el=document.createElement("button");
+    const el=document.createElement("div");
     el.className="book-card";el.dataset.id=b.id;
     el.innerHTML=`<button type="button" class="b-open"><div class="b-name">${b.name}</div>
       <div class="b-state"></div><div class="b-bar hidden"><i></i></div>
@@ -1423,8 +1423,11 @@ function openChapters(book){
       const c=ch[+b.dataset.ch];
       state.chapter={name:c[0],from:c[1],to:c[2]};
       state.browse=false;state.resumeFrom=null;state.query="";state.tab="all";
+      state.direct=null;
       const inp=document.getElementById("q");if(inp)inp.value="";
-      closeModal();refreshList();
+      closeModal();
+      try{history.replaceState({sh:1},"",location.pathname);}catch(e){}
+      refreshList();
       setTimeout(()=>{const l=document.getElementById("list");if(l)l.scrollIntoView({behavior:"smooth",block:"start"});},200);
     });
   }
@@ -1574,9 +1577,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=26"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=27"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=26";
+      s.src = "sharh-patch.js?v=27";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
