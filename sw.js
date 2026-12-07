@@ -1,5 +1,5 @@
 /* روضة الحديث — عامل خدمة: كاش أولًا لملفات البيانات، وشبكة أولًا لواجهة التطبيق */
-const CACHE = "rawda-v1";
+const CACHE = "rawda-v2";
 const SHELL = ["./", "./index.html"];
 
 self.addEventListener("install", (e) => {
@@ -43,15 +43,18 @@ self.addEventListener("fetch", (e) => {
   }
 
   if (u.origin === self.location.origin) {
-    // شبكة أولًا لواجهة التطبيق، ومع غياب الشبكة نخدم من الكاش
+    // كاش أولًا للواجهة الثابتة + تحديث في الخلفية (stale-while-revalidate)
     e.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.ok && res.status !== 206) {
-          const cl = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, cl)).catch(() => {});
-        }
-        return res;
-      }).catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
+      caches.match(req).then((hit) => {
+        const net = fetch(req).then((res) => {
+          if (res && res.ok && res.status !== 206) {
+            const cl = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, cl)).catch(() => {});
+          }
+          return res;
+        }).catch(() => hit || caches.match("./index.html"));
+        return hit || net;
+      })
     );
   }
 });
