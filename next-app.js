@@ -878,10 +878,10 @@ function parseDeepLink(){
 const sharhKey=book=>book.id==="ahmed"?"ahmad":book.id;
 function hasSharh(book,h){return !!(SHARH_MAP&&SHARH_MAP[sharhKey(book)]&&SHARH_MAP[sharhKey(book)][String(h.n)]);}
 let toastT=null;
-function toast(msg){
+function toast(msg,ms){
   let t=document.getElementById("toast");
   if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.appendChild(t);}
-  t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600);
+  t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),ms||2600);
 }
 function hideToast(){clearTimeout(toastT);const t=document.getElementById("toast");if(t){t.classList.remove("show");t.textContent="";}}
 async function copyText(txt){
@@ -1562,7 +1562,7 @@ if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);appl
 
 window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;}};
 const DEEP=parseDeepLink();
-if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود");}
+if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
 window.addEventListener("load",()=>{
   const dl=parseDeepLink();
   if(dl&&!(state.currentBook&&state.direct!==null))openBook(dl[0],dl[1]);
@@ -1577,9 +1577,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=27"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=28"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=27";
+      s.src = "sharh-patch.js?v=28";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
