@@ -1516,9 +1516,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=7"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=8"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=7";
+      s.src = "sharh-patch.js?v=8";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
