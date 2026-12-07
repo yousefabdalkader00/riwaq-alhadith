@@ -832,9 +832,9 @@ function hadithLink(book,h){return location.origin+location.pathname+"?h="+book.
 function parseDeepLink(){
   let v=null;
   try{const sp=new URLSearchParams(location.search);v=sp.get("h")||sp.get("hadith");}catch(e){}
-  if(!v){const hm=/^#h=([a-z]+):(\d+)$/.exec(location.hash||"");if(hm)v=hm[1]+":"+hm[2];}
+  if(!v){const hm=/^#h=([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(location.hash||"");if(hm)v=hm[1]+":"+hm[2];}
   if(!v)return null;
-  const m=/^([a-z]+):(\d+)$/.exec(String(v).trim());
+  const m=/^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(String(v).trim());
   if(!m)return null;
   if(!BOOKS.some(b=>b.id===m[1]))return null;
   return [m[1],m[2]];
@@ -1520,9 +1520,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=20"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=21"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=20";
+      s.src = "sharh-patch.js?v=21";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
