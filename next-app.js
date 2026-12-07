@@ -405,9 +405,11 @@ async function openBook(id,directN){
   state.currentBook=book;state.tab="all";state.query="";state.scope="book";state.browse=false;state.chapter=null;state.resumeFrom=null;state.topic=null;state.direct=directN==null?null:String(directN);hideToast();
   try{
     const u=state.direct!=null?("?h="+book.id+":"+state.direct):location.pathname;
-    if(!navInit){ history.replaceState({sh:1},"",u); navInit=true; }
-    else if(navPop){ history.replaceState({sh:1},"",u); }
+    const hadDeep=/[?&]h=/.test(location.search);
+    if(navPop){ history.replaceState({sh:1},"",u); }
+    else if(!navInit && hadDeep){ history.replaceState({sh:1},"",u); }
     else { history.pushState({sh:1},"",u); navDepth++; }
+    navInit=true;
   }catch(e){}
   renderBookView();
 }
@@ -1534,9 +1536,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=22"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=23"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=22";
+      s.src = "sharh-patch.js?v=23";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
