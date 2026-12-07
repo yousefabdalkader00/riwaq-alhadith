@@ -864,14 +864,15 @@ function srcInfo(book){
   return book.src==="fawaz"?SRC_LINKS.fawaz:SRC_LINKS.ab;
 }
 function hadithLink(book,h){return location.origin+location.pathname+"?h="+book.id+":"+h.n;}
+var BAD_DEEP=false;
 function parseDeepLink(){
   let v=null;
   try{const sp=new URLSearchParams(location.search);v=sp.get("h")||sp.get("hadith");}catch(e){}
   if(!v){const hm=/^#h=([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(location.hash||"");if(hm)v=hm[1]+":"+hm[2];}
   if(!v)return null;
   const m=/^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(String(v).trim());
-  if(!m)return null;
-  if(!BOOKS.some(b=>b.id===m[1]))return null;
+  if(!m){BAD_DEEP=true;return null;}
+  if(!BOOKS.some(b=>b.id===m[1])){BAD_DEEP=true;return null;}
   return [m[1],m[2]];
 }
 const sharhKey=book=>book.id==="ahmed"?"ahmad":book.id;
@@ -1558,7 +1559,7 @@ if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);appl
 
 window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;}};
 const DEEP=parseDeepLink();
-if(DEEP)openBook(DEEP[0],DEEP[1]);else renderHome();
+if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود");}
 window.addEventListener("load",()=>{
   const dl=parseDeepLink();
   if(dl&&!(state.currentBook&&state.direct!==null))openBook(dl[0],dl[1]);
@@ -1573,9 +1574,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=25"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=26"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=25";
+      s.src = "sharh-patch.js?v=26";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
