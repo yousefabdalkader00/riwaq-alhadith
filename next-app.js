@@ -896,36 +896,8 @@ function shareBody(book,h){
   return h.t.trim()+"\n\n— "+book.name+"، حديث رقم "+arNum(h.n)+"\nالمصدر: "+sn;
 }
 
-function matnOf(h){
-  if(!h||!h.sp)return "";
-  let m=h.t.slice(h.sp);
-  const SAL0=new Set(["صلي","الله","عليه","وسلم","وبارك","علي","اله","وصحبه","اجمعين","ﷺ","صلى"]);
-  const VERB0=new Set(["قال","يقول","قالت","تقول","فقال","وقال","ويقول"]);
-  const w=m.trim().split(/\s+/); let k=0;
-  while(k<w.length&&(SAL0.has(normalize(w[k]).replace(/[،.]/g,""))||!normalize(w[k]).trim()))k++;
-  if(k>0){
-    if(k<w.length&&VERB0.has(normalize(w[k]).replace(/[،.]/g,"")))k++;
-    while(k<w.length&&!normalize(w[k]).trim())k++;
-    m=w.slice(k).join(" ");
-  }
-  m=m.trim();
-  const ISN=new Set(["حدثنا","حدثني","أخبرنا","أخبرني","ثنا","أنبأنا","عن","ابن","بن","أبي"]);
-  const head=m.split(/\s+/).slice(0,4).map(w=>normalize(w).replace(/[،.]/g,""));
-  for(const w of head){ if(ISN.has(w)) return ""; }
-  return m;
-}
 function hadithCard(book,h,q,qudsiNum){
   const el=document.createElement("article");
-  if(state.matnOnly){
-    const mt=matnOf(h);
-    el.className="h-card matn-only";
-    el.innerHTML=`<div class="h-top"><span class="h-num">حديث ${arNum(h.n)}</span></div>`+
-      (mt?`<div class="matn-t">${esc(mt)}</div><button type="button" class="mini-btn" data-copy-matn>نسخ المتن</button>`
-         :`<div class="src-line">لا يوجد متن منفصل متحقق لهذا الحديث — النص كامل في العرض العادي.</div>`);
-    const c0=el.querySelector("[data-copy-matn]");
-    if(c0)c0.onclick=async()=>{toast(await copyText(mt)?"تم نسخ المتن":"تعذّر النسخ",3000);};
-    return el;
-  }
   el.className="h-card";
   const [srcName,srcUrl]=srcInfo(book);
   let gradesHTML="";
@@ -1036,18 +1008,6 @@ function hadithCard(book,h,q,qudsiNum){
   const im=el.querySelector("[data-img]");
   if(im)im.onclick=ev=>shareImage(book,h,ev.currentTarget);
   if(!emptyRec)observeCard(el,book,h);
-  if(h.sp){
-    const mt=matnOf(h);
-    if(mt&&mt.length>=40){
-      const d=document.createElement("div");
-      d.className="matn-block";
-      d.innerHTML=`<div class="matn-h">المتن</div><div class="matn-t">${esc(mt)}</div><button type="button" class="mini-btn" data-copy-matn>نسخ المتن</button>`;
-      const an=el.querySelector(".h-text")||el.querySelector(".h-excerpt");
-      if(an&&an.parentNode)an.parentNode.insertBefore(d,an.nextSibling); else el.appendChild(d);
-      const c2=d.querySelector("[data-copy-matn]");
-      if(c2)c2.onclick=async()=>{toast(await copyText(mt)?"تم نسخ المتن":"تعذّر النسخ",3000);};
-    }
-  }
   const cb=el.querySelector("[data-copy]");
   if(cb)cb.onclick=async()=>{toast(await copyText(shareBody(book,h)+"\n"+hadithLink(book,h))?"تم نسخ الحديث ورابطه":"تعذّر النسخ، انسخ النص يدويًا");};
   const lb=el.querySelector("[data-link]");
@@ -1601,11 +1561,8 @@ if(fIn)fIn.onclick=()=>{if(fontIdx<FONT_STEPS.length-1){fontIdx++;store.set(FONT
 if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);applyFont();fontSample();toast("حجم الخط: "+FONT_NAMES[fontIdx]);}};
 
 window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;}};
-const MM=/[?&]m=([a-z]+)/.exec(location.search);
 const DEEP=parseDeepLink();
-if(MM){const mbk=BOOKS.find(b=>b.id===MM[1]);if(mbk){state.matnOnly=true;}}
-if(MM&&BOOKS.some(b=>b.id===MM[1]))openBook(MM[1]);
-else if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
+if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
 window.addEventListener("load",()=>{
   const dl=parseDeepLink();
   if(dl&&!(state.currentBook&&state.direct!==null))openBook(dl[0],dl[1]);
@@ -1620,9 +1577,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=31"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=32"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=31";
+      s.src = "sharh-patch.js?v=32";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
