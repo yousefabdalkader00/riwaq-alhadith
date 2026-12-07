@@ -5,8 +5,8 @@
 (function () {
   "use strict";
   var CDN = [
-    "https://cdn.jsdelivr.net/gh/msh3ban74/mishkat-data@f59558c1cff63e84a08d2b9a860931b71c6d81b5/",
-    "https://raw.githubusercontent.com/msh3ban74/mishkat-data/f59558c1cff63e84a08d2b9a860931b71c6d81b5/"
+    "https://raw.githubusercontent.com/msh3ban74/mishkat-data/f59558c1cff63e84a08d2b9a860931b71c6d81b5/",
+    "https://cdn.jsdelivr.net/gh/msh3ban74/mishkat-data@f59558c1cff63e84a08d2b9a860931b71c6d81b5/"
   ];
   var MISH = {
  "bukhari": {
@@ -285,6 +285,13 @@
     if (pending[key]) return pending[key];
     var p = fetch(CDN[0] + m.f, { cache: "force-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
+      return r;
+    }).catch(function () {
+      return fetch(CDN[1] + m.f, { cache: "force-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r;
+      });
+    }).then(function (r) {
       if (typeof DecompressionStream === "undefined") throw new Error("nogzip");
       var stream = r.body.pipeThrough(new DecompressionStream("gzip"));
       var reader = stream.getReader(), dec = new TextDecoder("utf-8");
