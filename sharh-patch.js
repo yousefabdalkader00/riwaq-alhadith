@@ -78,7 +78,8 @@
   }
   function has(b,n){ var L=LAYERS[b]; if(!L||!n) return false; return !!decode(L)[n]; }
   function cleanTxt(t){
-    return String(t).replace(/\r/g,"").replace(/\n~~/g," ").replace(/~~/g," ")
+    return String(t).replace(/<[^>]{1,200}>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&")
+      .replace(/\r/g,"").replace(/\n~~/g," ").replace(/~~/g," ")
       .replace(/PageV\d+P\d+/g," ").replace(/\bms\d{3,}\b/g," ")
       .replace(/\s*#\s*\|\s*/g,"\n").replace(/(^|\n)\s*#\s*/g,"$1")
       .replace(/[ \t]{2,}/g," ")
