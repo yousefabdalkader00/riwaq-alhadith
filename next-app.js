@@ -67,6 +67,25 @@ const GRADE_TOKENS=[
   [/\bAfter\b/g,"بعد"],[/\bAnd\b/g,"و"],[/\bMutawatir\b/g,"متواتر"],[/\bMatn\b/g,"المتن"],
   [/\bHadith\b/g,"الحديث"],[/\bWitness\b/g,"شاهد"],[/\bThrough Last\b/g,"حتى"]
 ];
+const GRADE_GLOSS={
+ "شاذ":"حديث يخالف فيه الراوي الثقة من هو أوثق منه، فيُردّ المخالف.",
+ "منكر":"حديث يخالف فيه الراوي الضعيف الثقات، أو ينفرد به من لا يُحتمل تفرّده.",
+ "متروك":"حديث شديد الضعف، لاتهام راويه بالكذب أو كثرة غلطه.",
+ "موضوع":"مكذوب على النبي ﷺ، وهو شرّ الضعيف.",
+ "ضعيف":"لم تجتمع فيه شروط الصحة ولا الحسن.",
+ "حسن لغيره":"ضعيف قويّ بكثرة الطرق، فيُعمل به.",
+ "صحيح لغيره":"حسن لذاته يرقى إلى الصحة بكثرة الطرق.",
+ "إسناد صحيح":"صحّة السند لا تستلزم صحّة المتن عند غيره.",
+ "إسناد حسن":"السند حسن، والحكم على المتن يبقى موضع نظر.",
+ "حسن صحيح":"ثبت من طريق حسن ومن طريق صحيح.",
+ "صحيح":"اتصل سنده بعدول ضابطين بلا شذوذ ولا علة."
+};
+function gradeGloss(g){
+  const key=String(g||"").replace(/\s+/g," ").trim();
+  if(GRADE_GLOSS[key])return GRADE_GLOSS[key];
+  for(const k in GRADE_GLOSS){ if(key.includes(k)) return GRADE_GLOSS[k]; }
+  return "";
+}
 function gradeAr(g){
   if(!g||g==="-")return"";
   let out=g;
@@ -882,9 +901,14 @@ function hadithCard(book,h,q,qudsiNum){
   const [srcName,srcUrl]=srcInfo(book);
   let gradesHTML="";
   if(h.g&&h.g.length){
-    gradesHTML=`<div class="grades">`+h.g.map(([s,g,w])=>
-      `<span class="grade-chip${w?" weak":""}">${esc(s)}: ${esc(g)}</span>`).join("")+`</div>
-      <div class="src-line">التخريج: أحكام المحدثين كما وردت في المصدر (${book.srcLabel||(book.src==="fawaz"?SRC_FAWAZ:SRC_AB)})</div>`;
+    const seen={};
+    gradesHTML=`<div class="grades">`+h.g.map(([s,g,w])=>{
+      const gl=gradeGloss(g); if(gl)seen[String(g).trim()]=gl;
+      return `<span class="grade-chip${w?" weak":""}"${gl?` title="${esc(gl)}"`:""}>${esc(s)}: ${esc(g)}</span>`;
+    }).join("")+`</div>`+
+    (Object.keys(seen).length?`<div class="grade-gloss" style="font-size:12px;line-height:1.7;color:#6b7280;padding:2px 2px 6px">`+
+      Object.keys(seen).map(k=>`<b>${esc(k)}</b>: ${esc(seen[k])}`).join(" · ")+`</div>`:"")+
+    `<div class="src-line">التخريج: أحكام المحدثين كما وردت في المصدر (${book.srcLabel||(book.src==="fawaz"?SRC_FAWAZ:SRC_AB)}) — الحكم على السند عند من سمّاه، وقد يختلف العلماء في الحديث الواحد.</div>`;
   }
   let weakHTML="";
   if(state.tab==="weak"){
@@ -1536,9 +1560,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=23"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=24"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=23";
+      s.src = "sharh-patch.js?v=24";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
