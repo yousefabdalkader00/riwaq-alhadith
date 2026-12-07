@@ -140,14 +140,17 @@
       return toggle(btn,book,h,box);
     };
     window.__sharhDebug={ has:has, LAYERS:LAYERS };
+    // إعادة رسم الحديث المفتوح، لأن التطبيق يرسمه قبل تحميل هذه الطبقة
     setTimeout(function(){
       try{
         var T=window.__test;
         if(!T||!T.state||!T.state.currentBook||T.state.direct==null) return;
         var bid=T.state.currentBook.id, n=+T.state.direct;
-        if(window.fbOf(T.state.currentBook,{n:n})) { /* re-render hook */ }
+        if(!has(bid,n)) return;
+        if(document.querySelector("[data-fb]")) return;
+        if(typeof T.openBook==="function") T.openBook(bid,n);
       }catch(e){}
-    },600);
+    },1200);
   }
   if (document.readyState==="loading") document.addEventListener("DOMContentLoaded", install);
   else install();
