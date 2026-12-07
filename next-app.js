@@ -825,7 +825,7 @@ function renderPage(){
   if(!mw)return;
   const left=state.list.length-state.page*PAGE;
   if(left>0){
-    mw.innerHTML=`<button type="button" class="more-btn" id="moreBtn">تحميل المزيد (${arNum(Math.min(PAGE,left))} من ${arNum(left)} متبقية)</button>`;
+    mw.innerHTML=`<button type="button" class="more-btn" id="moreBtn">تحميل المزيد (${arNum(left)} متبقية)</button>`;
     document.getElementById("moreBtn").onclick=renderPage;
   }else mw.innerHTML="";
 }
@@ -1577,9 +1577,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=28"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=29"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=28";
+      s.src = "sharh-patch.js?v=29";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
