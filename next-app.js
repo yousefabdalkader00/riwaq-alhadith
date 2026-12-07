@@ -928,7 +928,20 @@ function hadithCard(book,h,q,qudsiNum){
     textHTML=`<div class="h-text${longTxt?" clamp":""}" data-clamp>${highlightHTML(h,q)}</div>`;
   }else{
     const isnad=h.t.slice(0,h.sp).trim();
-    const matn=h.t.slice(h.sp);
+    let matn=h.t.slice(h.sp);
+    /* تنضيف بداية المتن: لو التقسيم ساب ذيل السند (صلاة/سلام/فعل قول) نزيله */
+    {
+      const SAL0=new Set(["صلي","الله","عليه","وسلم","وبارك","علي","اله","وصحبه","اجمعين","ﷺ","صلى","وسلم","وسلم،"]);
+      const VERB0=new Set(["قال","يقول","قالت","تقول","فقال","وقال","ويقول"]);
+      const w=matn.trim().split(/\s+/);
+      let k=0;
+      while(k<w.length&&(SAL0.has(normalize(w[k]).replace(/[،.]/g,""))||!normalize(w[k]).trim()))k++;
+      if(k>0){
+        if(k<w.length&&VERB0.has(normalize(w[k]).replace(/[،.]/g,"")))k++;
+        while(k<w.length&&!normalize(w[k]).trim())k++;
+        matn=w.slice(k).join(" ");
+      }
+    }
     const SAL=new Set(["صلي","الله","عليه","وسلم","وبارك","علي","اله","وصحبه","اجمعين","ﷺ","صلى","وسلم"]);
     const VERB=new Set(["قال","يقول","قالت","تقول","فقال","وقال","ويقول"]);
     let mw=matn.trim().split(/\s+/);
@@ -1560,9 +1573,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=24"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=25"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=24";
+      s.src = "sharh-patch.js?v=25";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
