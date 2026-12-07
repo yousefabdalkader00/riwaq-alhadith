@@ -724,7 +724,7 @@ footer{background:var(--paper);color:var(--ink)}
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=28"></script>
+<script src="next-app.js?v=29"></script>
 <script>
 (function(){
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
@@ -971,6 +971,10 @@ dress();
 })();
 
 </script>
+<style>
+.toast{background:#14532d !important;color:#fff !important;opacity:0;box-shadow:0 10px 28px rgba(0,0,0,.38)}
+.toast.show{opacity:1 !important}
+</style>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
