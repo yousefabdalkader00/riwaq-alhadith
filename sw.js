@@ -1,5 +1,5 @@
 /* روضة الحديث — عامل خدمة: كاش أولًا لملفات البيانات، وشبكة أولًا لواجهة التطبيق */
-const CACHE = "rawda-v2";
+const CACHE = "rawda-v3";
 const SHELL = ["./", "./index.html"];
 
 self.addEventListener("install", (e) => {
@@ -38,6 +38,20 @@ self.addEventListener("fetch", (e) => {
           return res;
         });
       })
+    );
+    return;
+  }
+
+  if (u.origin === self.location.origin && req.mode === "navigate") {
+    // التنقل: الشبكة أولًا كي يظهر أي نشر جديد فورًا، والكاش عند غياب الشبكة
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const cl = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, cl)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
     );
     return;
   }
