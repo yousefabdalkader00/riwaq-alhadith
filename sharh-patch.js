@@ -5,8 +5,8 @@
 (function () {
   "use strict";
   var CDN = [
-    "https://cdn.jsdelivr.net/gh/msh3ban74/mishkat-data@main/",
-    "https://raw.githubusercontent.com/msh3ban74/mishkat-data/main/"
+    "https://cdn.jsdelivr.net/gh/msh3ban74/mishkat-data@f59558c1cff63e84a08d2b9a860931b71c6d81b5/",
+    "https://raw.githubusercontent.com/msh3ban74/mishkat-data/f59558c1cff63e84a08d2b9a860931b71c6d81b5/"
   ];
   var MISH = {
  "bukhari": {
