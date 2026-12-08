@@ -20,7 +20,9 @@ const BOOKS = [
   {id:"ahmed",    name:"مسند أحمد",     src:"embed-ahmad", srcLabel:SRC_AHMAD},
   {id:"darimi",   name:"سنن الدارمي",   src:"embed-darimi", srcLabel:SRC_DARIMI},
 ];
-const CACHE_VER = 12;
+const CACHE_VER = 15;
+const BASE=(typeof window!=="undefined"&&window.__RAWDA_BASE)||"";
+const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
 
 /* ==================== التطبيع (يُحسب مرة واحدة عند التحميل) ==================== */
 const DIACRITICS = /[ً-ْٰـ]/g;
@@ -142,7 +144,7 @@ async function idbClear(){
 
 /* ==================== الجلب مع نسبة التقدم ==================== */
 async function fetchWithProgress(url,onP){
-  const res=await fetch(url);
+  const res=await fetch(/^https?:/.test(url)?url:BASE+url);
   if(!res.ok)throw new Error("HTTP "+res.status);
   const total=+res.headers.get("content-length")||0;
   if(!res.body||!total){
@@ -164,7 +166,7 @@ async function fetchWithProgress(url,onP){
 
 /* ==================== نماذج البيانات ==================== */
 /* النموذج الموحد: {n:رقم, t:نص, norm:مُطبَّع, g:[[عالم,حكم_عربي,ضعيف?]], weak:هل ضعّفه أحد} */
-const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null};
+const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null};
 
 /* تضعيف بالأحكام العربية (طبعة الرسالة / تحقيق حسين أسد) */
 function isWeakGradeAr(g){
@@ -188,7 +190,7 @@ async function gunzipB64(b64){
 
 async function fetchGz(url){
   const urls=Array.isArray(url)?url:[url];
-  const rs=await Promise.all(urls.map(u=>fetch(u)));
+  const rs=await Promise.all(urls.map(u=>fetch(BASE+u)));
   for(const r of rs)if(!r.ok)throw new Error("HTTP "+r.status);
   const bl=await Promise.all(rs.map(r=>r.blob()));
   const ds=new DecompressionStream("gzip");
@@ -200,10 +202,18 @@ function ensureMaps(){
   if(mapsPromise)return mapsPromise;
   mapsPromise=(async()=>{
     const [a,c,d]=await Promise.all([
-      fetchGz("d-sharhmap.gz"),fetchGz("d-splitmap.gz"),fetchGz("d-chapters.gz")]);
-    SHARH_MAP=JSON.parse(a);SPLIT_MAP=JSON.parse(c);CHAPTERS=JSON.parse(d);
+      fetchGz("d-sharhmap.gz"),loadMatn(),fetchGz("d-chapters.gz")]);
+    SHARH_MAP=JSON.parse(a);SPLIT_MAP=c;CHAPTERS=JSON.parse(d);
   })();
   return mapsPromise;
+}
+async function loadMatn(){
+  for(let i=1;i<=4;i++){
+    await new Promise((res,rej)=>{const s=document.createElement("script");s.src="d-matn-"+i+".js?v=3";s.onload=res;s.onerror=()=>rej(new Error("matn data "+i));document.head.appendChild(s);});
+  }
+  const raw=window.MATN||{},out={};
+  for(const b in raw){const o={};for(const p of raw[b].split(",")){if(!p)continue;const q=p.split(":");o[q[0]]=+q[1];}out[b]=o;}
+  return out;
 }
 function applySplits(book,list){
   const sm=SPLIT_MAP&&SPLIT_MAP[book.id];
@@ -443,13 +453,18 @@ function renderBookView(){
     ${book.src==="embed-ahmad"?`<div class="src-line" style="text-align:center">استخراج آلي من ملف الشاملة، فُحص ذاتيًا ولم يُقابَل بعد بشاهد مستقل؛ ١٠ أرقام مطبوعة غير مكتوبة في ملف الشاملة نفسه نصُّها مدموج في الأحاديث المجاورة، و٩١ حديث «الملحق المستدرك» مرقمة «ملحق N».</div>`:""}
     ${book.note?`<div class="notice"><b>تنبيه عن اكتمال المصدر:</b> ${book.note}</div>`:""}
     ${searchBoxHTML("ابحث بالكلمة أو الجملة…")}
-    <div class="book-tools"><button type="button" class="mini-btn" id="chaptersBtn">الأبواب</button><span id="resumeWrap" class="resume-chip"></span></div>
+    <div class="book-tools"><button type="button" class="mini-btn" id="chaptersBtn">الأبواب</button><button type="button" class="mini-btn${state.matnOnly?" on":""}" id="matnBtn">${state.matnOnly?"العرض الكامل":"وضع المتون"}</button><span id="resumeWrap" class="resume-chip"></span>${state.matnOnly?`<span class="style-pick" role="group" aria-label="شكل وضع المتون"><button type="button" class="mini-btn${state.matnStyle===1?" on":""}" data-ms="1">شكل ١</button><button type="button" class="mini-btn${state.matnStyle===2?" on":""}" data-ms="2">شكل ٢</button></span>`:""}</div>
     <div id="filters"></div>
     <div class="results-meta" id="rmeta" aria-live="polite"></div>
     <div id="list"></div>
     <div id="moreWrap"></div>`;
   bindSearch(document.getElementById("q"),"book");
   document.getElementById("chaptersBtn").onclick=()=>openChapters(book);
+  const mbtn=document.getElementById("matnBtn");
+  if(mbtn)mbtn.onclick=()=>{state.matnOnly=!state.matnOnly;state.browse=true;
+    try{history.replaceState(null,"",state.matnOnly?("?m="+book.id+"&style="+state.matnStyle):location.pathname);}catch(e){}
+    renderBookView();};
+  document.querySelectorAll("[data-ms]").forEach(b=>{b.onclick=()=>{state.matnStyle=+b.dataset.ms;try{history.replaceState(null,"","?m="+book.id+"&style="+state.matnStyle);}catch(e){}renderBookView();};});
   refreshList();
 }
 
@@ -896,8 +911,54 @@ function shareBody(book,h){
   return h.t.trim()+"\n\n— "+book.name+"، حديث رقم "+arNum(h.n)+"\nالمصدر: "+sn;
 }
 
+function matnOf(h){
+  if(!h||!h.sp)return "";
+  let m=h.t.slice(h.sp);
+  const nm=normalizeWithMap(m);
+  if(/^(علي|في|من|عند|بعد|قبل)\s/.test(nm.norm)){
+    const pi=nm.norm.search(/رسول الله|النبي|نبي الله/);
+    if(pi>0&&pi<170){
+      const vi=nm.norm.slice(pi).search(/قال|يقول|قالت|تقول/);
+      if(vi>=0){
+        let cut=nm.map[pi+vi];
+        m=m.slice(cut);
+        m=m.replace(/^\s*(قَالَ|يَقُولُ|قَالَتْ|تَقُولُ|قال|يقول|قالت|تقول)\s*:?\s*/,"");
+      }
+    }
+  }
+  m=m.replace(/^[\s\u200f"«]+/,"").replace(/[»"]+\s*$/,"").trim();
+  return m;
+}
 function hadithCard(book,h,q,qudsiNum){
   const el=document.createElement("article");
+  if(state.matnOnly){
+    const mt=matnOf(h);
+    const ok=!!(mt&&mt.length>=25);
+    const st=state.matnStyle===2?2:1;
+    el.className="h-card matn-only mo"+st;
+    const bookName=(state.scope==="all"||!state.currentBook)?book.name:"";
+    const link=hadithLink(book,h);
+    const babTxt=h.k?esc(h.k):"";
+    const isnadTxt=(h.sp&&h.sp>0)?h.t.slice(0,h.sp).trim():"";
+    const isnadHTML=isnadTxt?`<div class="isnad-text hidden">${esc(isnadTxt)}</div>`:"";
+    const isnadBtn=isnadTxt?`<button type="button" class="mini-btn" data-isnad-toggle>السند</button>`:"";
+    if(st===1){
+      const meta=`<div class="mo1-top"><span class="h-num">حديث ${arNum(h.n)}</span>${bookName?`<span class="mo1-book">${esc(bookName)}</span>`:""}${babTxt?`<span class="mo1-bab">· ${babTxt}</span>`:""}</div>`;
+      el.innerHTML=meta+isnadHTML+(ok
+        ?`<div class="mo1-box"><div class="mo1-t">${esc(mt)}</div></div><div class="mo1-bar"><button type="button" class="mini-btn" data-copy-matn>نسخ المتن</button>${isnadBtn}<a class="mini-btn" href="${link}" data-full>الحديث كاملًا</a></div>`
+        :`<div class="matn-none">لا يوجد متن منفصل لهذا الحديث. <a href="${link}">اعرض نصه كاملًا</a></div>`);
+    }else{
+      const meta=`<div class="mo2-meta">${bookName?esc(bookName)+" · ":""}${babTxt?babTxt+" · ":""}حديث ${arNum(h.n)}</div>`;
+      el.innerHTML=`<div class="mo2-side"><span class="mo2-n">${arNum(h.n)}</span></div><div class="mo2-body">${meta}${isnadHTML}`+(ok
+        ?`<div class="mo2-t">${esc(mt)}</div><div class="mo2-bar"><button type="button" class="mini-btn" data-copy-matn>نسخ المتن</button>${isnadBtn}<a class="mini-btn" href="${link}" data-full>الحديث كاملًا</a></div>`
+        :`<div class="matn-none">لا يوجد متن منفصل لهذا الحديث. <a href="${link}">اعرض نصه كاملًا</a></div>`)+`</div>`;
+    }
+    const c0=el.querySelector("[data-copy-matn]");
+    if(c0)c0.onclick=async()=>{toast(await copyText(mt)?"تم نسخ المتن":"تعذّر النسخ",3000);};
+    const ib=el.querySelector("[data-isnad-toggle]");
+    if(ib)ib.onclick=()=>{const d=el.querySelector(".isnad-text");if(!d)return;const nowHidden=d.classList.toggle("hidden");ib.textContent=nowHidden?"السند":"إخفاء السند";};
+    return el;
+  }
   el.className="h-card";
   const [srcName,srcUrl]=srcInfo(book);
   let gradesHTML="";
@@ -956,11 +1017,15 @@ function hadithCard(book,h,q,qudsiNum){
     const isnadHit=!!q&&normalize(isnad).includes(q)&&!normalize(matn).includes(q);
     textHTML=`
     <div class="h-excerpt">${esc(ex)}</div>
-    <button class="mini-btn isnad-btn" data-isnad>${isnadHit?"إخفاء الإسناد":"إظهار الإسناد"}</button>
+    <button class="mini-btn isnad-btn" data-isnad>${isnadHit?"إخفاء السند":"السند"}</button>
     <div class="isnad-text${isnadHit?"":" hidden"}">${q?highlightHTML({t:isnad},q):esc(isnad)}</div>
     <div class="h-text${matn.length>450?" clamp":""}" data-clamp>${q?highlightHTML({t:matn},q):esc(matn)}</div>`;
   }
   const emptyRec=!h.t||!h.t.trim();
+  const mt=emptyRec?"":matnOf(h);
+  const matnHTML=(mt&&mt.length>=25)
+    ?`<div class="matn-block"><div class="matn-h">المتن${MATN_REF.test(mt)?" (إحالة على حديث آخر)":""}</div><div class="matn-t">${esc(mt)}</div><button type="button" class="mini-btn" data-copy-matn>نسخ المتن</button></div>`
+    :"";
   if(emptyRec)textHTML=`<div class="src-line" style="padding:6px 0">هذا الرقم سجل فارغ في مصدر البيانات (لا نص مسجلًا له) — يُعرض كما هو دون تكميل من عندنا.</div>`;
   const sharh=!emptyRec&&hasSharh(book,h);
   const fbc=!emptyRec?fbOf(book,h):null,fbOK=!!fbc;
@@ -972,6 +1037,7 @@ function hadithCard(book,h,q,qudsiNum){
     </div>
     ${h.k?`<div class="h-bab">${esc(h.k)}</div>`:""}
     ${textHTML}
+    ${matnHTML}
     <button class="mini-btn hidden" data-more style="margin-top:6px">عرض النص كاملًا</button>
     ${qudsiHTML}${gradesHTML}${weakHTML}
     <div class="src-links">المصدر: ${esc(srcName)} · ${esc(book.name)} · حديث رقم ${arNum(h.n)} · <a href="${srcUrl}" target="_blank" rel="noopener">رابط المصدر ↗</a></div>
@@ -988,6 +1054,8 @@ function hadithCard(book,h,q,qudsiNum){
     </div>
     ${sharh?`<div class="sharh-box hidden"></div>`:""}
     ${fbOK?`<div class="sharh-box fb-box hidden"></div>`:""}`}`;
+  const cmb=el.querySelector("[data-copy-matn]");
+  if(cmb)cmb.onclick=async()=>{toast(await copyText(mt)?"تم نسخ المتن":"تعذّر النسخ",3000);};
   const ib=el.querySelector("[data-isnad]");
   if(ib)ib.onclick=()=>{
     const box=el.querySelector(".isnad-text");
@@ -1562,7 +1630,11 @@ if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);appl
 
 window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;}};
 const DEEP=parseDeepLink();
-if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
+const MS=/[?&]style=([12])/.exec(location.search);
+if(MS)state.matnStyle=+MS[1];
+const MM=/[?&]m=([a-z]+)/.exec(location.search);
+if(MM&&BOOKS.some(b=>b.id===MM[1])){state.matnOnly=true;state.browse=true;openBook(MM[1]);}
+else if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
 window.addEventListener("load",()=>{
   const dl=parseDeepLink();
   if(dl&&!(state.currentBook&&state.direct!==null))openBook(dl[0],dl[1]);
@@ -1577,9 +1649,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=32"]')) return;
+      if (document.querySelector('script[src*="../sharh-patch.js?v=33"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=32";
+      s.src = "../sharh-patch.js?v=33";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
