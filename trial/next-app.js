@@ -1038,9 +1038,6 @@ function hadithCard(book,h,q,qudsiNum){
   }
   const emptyRec=!h.t||!h.t.trim();
   const mt=emptyRec?"":matnOf(h);
-  const matnHTML=(mt&&mt.length>=25)
-    ?`<div class="matn-block"><div class="matn-h">المتن${MATN_REF.test(mt)?" (إحالة على حديث آخر)":""}</div><div class="matn-t">${esc(mt)}</div><button type="button" class="mini-btn" data-copy-matn>نسخ المتن</button></div>`
-    :"";
   if(emptyRec)textHTML=`<div class="src-line" style="padding:6px 0">هذا الرقم سجل فارغ في مصدر البيانات (لا نص مسجلًا له) — يُعرض كما هو دون تكميل من عندنا.</div>`;
   const sharh=!emptyRec&&hasSharh(book,h);
   const fbc=!emptyRec?fbOf(book,h):null,fbOK=!!fbc;
@@ -1530,22 +1527,22 @@ const TOPICS=[
 ["النكاح",["النكاح","الزواج","تزوج"]],
 ["الجنائز",["الجنازة","الجنائز","الميت"]],
 ["العلم",["العلم","العالم"]],
-["الزهد",["الزهد","الرقائق"]],
+["الزهد",["الزهد","زهد","زاهد","الرقائق"]],
 ["التوبة",["التوبة","تاب"]],
 ["القرآن",["القرآن","سورة","آية"]],
 ["الرزق والتجارة",["الرزق","رزق","التجارة","البيوع","البيع"]],
 ["بر الوالدين",["الوالدين","أبيه","أمه"]],
-["الصبر",["الصبر"]],
+["الصبر",["الصبر","صبر","يصبر","صابر"]],
 ["الاستغفار",["الاستغفار","أستغفر"]],
 ["النية",["النية","نوى","النيات"]],
 ["صلة الرحم",["الرحم","صلة الرحم"]],
 ["الكذب",["الكذب","كذب","يكذب"]],
-["الغيبة والنميمة",["الغيبة","النميمة","اغتاب"]],
+["الغيبة والنميمة",["الغيبة","غيبة","النميمة","نميمة","اغتاب"]],
 ["الربا",["الربا","ربا"]],
-["الحسد",["الحسد","حسد","يحسد"]],
+["الحسد",["الحسد","حسد","يحسد","حاسد"]],
 ["الشكر",["الشكر","شكر"]],
 ["الصدق",["الصدق","صدق","يصدق"]],
-["الأمانة",["الأمانة","أمانة","الخيانة"]],
+["الأمانة",["الأمانة","أمانة","الخيانة","خيانة"]],
 ["التسبيح",["التسبيح","سبحان","يسبح"]],
 ["الأذان",["الأذان","أذان"]],
 ["المساجد",["المسجد","المساجد"]],
@@ -1557,7 +1554,7 @@ const TOPICS=[
 ["الحدود",["الحدود","الحد","الزنا","السرقة"]],
 ["الأشربة والخمر",["الخمر","الأشربة","النبيذ"]],
 ["الأطعمة",["الأطعمة","الطعام","الذبائح"]],
-["اللباس والزينة",["اللباس","الزينة"]],
+["اللباس والزينة",["اللباس","لباس","الزينة","زينة"]],
 ["الطب والمرض",["الطب","المرض","الرقية","الدواء"]],
 ["الفتن وأشراط الساعة",["الفتن","الساعة","الفتنة"]],
 ["الجنة والنار",["الجنة","النار"]],
@@ -1570,8 +1567,51 @@ const TOPICS=[
 ["السفر",["السفر","المسافر"]],
 ["الرؤيا والمنام",["الرؤيا","المنام","الحلم"]]
 ];
+/* ==================== تصميم قسم «تصفح بالموضوعات» (نسخة قابلة للمعاينة) ==================== */
+const TP_ICONS=[
+ '<path d="M4 21V11l8-7 8 7v10"/><path d="M10 21v-6h4v6"/>',
+ '<path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4z"/><path d="M20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/>',
+ '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
+ '<path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z"/>',
+ '<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-2.7L7 19l1-6-4-4 5.5-.5z"/>',
+ '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ '<path d="M6 3h12v18l-6-4-6 4z"/>',
+ '<path d="M12 4l7 4v5c0 4-3 6.5-7 7-4-.5-7-3-7-7V8z"/>',
+ '<rect x="4" y="6" width="16" height="13" rx="3"/><path d="M8 6V4h8v2"/>',
+ '<path d="M5 19l6-6 4 3 5-7"/>',
+ '<path d="M4 12h16"/><path d="M12 4v16"/>',
+ '<circle cx="12" cy="12" r="7"/><path d="M9 12h6"/>'
+];
+const TP_ICO_S="0,5,8,0,3,4,3,3,8,6,3,5,1,3,3,1,9,3,3,3,1,3,7,7,8,7,3,7,7,3,0,0,0,2,8,7,8,6,8,8,8,2,4,4,4,5,4,3,3,6,9,5";
+const TOPIC_COUNTS={"0":5980,"1":463,"2":414,"3":2190,"4":639,"5":381,"6":1997,"7":172,"8":1515,"9":300,"10":703,"11":487,"12":1303,"13":93,"14":2491,"15":4624,"16":620,"17":15720,"18":511,"19":281,"20":124,"21":10113,"22":902,"23":80,"24":1109,"25":110,"26":155,"27":2900,"28":79,"29":696,"30":470,"31":1831,"32":1000,"33":236,"34":194,"35":1754,"36":951,"37":4496,"38":533,"39":422,"40":197,"41":137,"42":829,"43":4106,"44":776,"45":897,"46":42,"47":1411,"48":1294,"49":213,"50":484,"51":302};
+const tpDesign=()=>{try{return new URLSearchParams(location.search).get("tpd")||"";}catch(e){return "";}};
+const arCount=n=>arNum(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬"));
+const tpCount=i=>TOPIC_COUNTS[i]||0;
+const tpSorted=()=>TOPICS.map((t,i)=>({t,i})).sort((a,b)=>tpCount(b.i)-tpCount(a.i));
+const tpIco=n=>{const k=TOPICS.findIndex(t=>t[0]===n);const v=+((TP_ICO_S.split(",")[k])||1);return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(TP_ICONS[v]||TP_ICONS[1])+'</svg>';};
+function tpCardsHTML(list,attr,design){
+  if(design==="b"){
+    return '<div class="tpb-grid">'+list.map(({t,i})=>{
+      const c=tpCount(i);
+      return `<button type="button" class="tpb-card" ${attr}="${i}"><span class="tpb-ring">${tpIco(t[0])}</span><span class="tpb-txt"><span class="tpb-n">${esc(t[0])}</span><span class="tpb-c">${arCount(c)} حديثًا</span></span></button>`;
+    }).join("")+'</div>';
+  }
+  return '<div class="tp-grid">'+list.map(({t,i})=>{
+    const c=tpCount(i);
+    return `<button type="button" class="tp-card" ${attr}="${i}"><span class="tp-ico">${tpIco(t[0])}</span><span class="tp-txt"><span class="tp-n">${esc(t[0])}</span><span class="tp-c">${arCount(c)} حديثًا</span></span></button>`;
+  }).join("")+'</div>';
+}
 function renderTopics(){
   const el=document.getElementById("topics");if(!el)return;
+  const d=tpDesign();
+  if(d==="a"||d==="b"){
+    const top=tpSorted().slice(0,8);
+    el.innerHTML=`<span class="f-lab">تصفح بالموضوعات</span>`+tpCardsHTML(top,"data-tp",d)+
+      `<button type="button" class="chip" id="tpAll" style="margin-top:10px">كل المواضيع (${arNum(TOPICS.length)})</button>`;
+    el.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>runTopic(TOPICS[+b.dataset.tp]));
+    const all=document.getElementById("tpAll");if(all)all.onclick=openAllTopics;
+    return;
+  }
   el.innerHTML=`<span class="f-lab">تصفح بالموضوعات</span><div class="topics-seg">`+
     TOPICS.slice(0,8).map((t,i)=>`<button type="button" class="chip" data-tp="${i}">${esc(t[0])}</button>`).join("")+
     `<button type="button" class="chip" id="tpAll">كل المواضيع (${arNum(TOPICS.length)})</button></div>`;
@@ -1581,9 +1621,15 @@ function renderTopics(){
 function openAllTopics(){
   const mb=document.getElementById("modalBody");
   lastFocus=document.activeElement;
-  mb.innerHTML=`<h3>تصفح بالموضوعات</h3><p class="src-line" style="margin:8px 0 12px">اختر موضوعًا للبحث عنه في الكتب التسعة.</p><div class="topics-seg">`+
-    TOPICS.map((t,i)=>`<button type="button" class="chip" data-alltp="${i}">${esc(t[0])}</button>`).join("")+
-    `</div><button type="button" class="mini-btn" id="tpClose" style="margin-top:14px">إغلاق</button>`;
+  const d=tpDesign();
+  if(d==="a"||d==="b"){
+    mb.innerHTML=`<h3>تصفح بالموضوعات</h3><p class="src-line" style="margin:8px 0 12px">${arNum(TOPICS.length)} موضوعًا — الأكبر عددًا أولًا.</p>`+tpCardsHTML(tpSorted(),"data-alltp",d)+
+      `<button type="button" class="mini-btn" id="tpClose" style="margin-top:14px">إغلاق</button>`;
+  }else{
+    mb.innerHTML=`<h3>تصفح بالموضوعات</h3><p class="src-line" style="margin:8px 0 12px">اختر موضوعًا للبحث عنه في الكتب التسعة.</p><div class="topics-seg">`+
+      TOPICS.map((t,i)=>`<button type="button" class="chip" data-alltp="${i}">${esc(t[0])}</button>`).join("")+
+      `</div><button type="button" class="mini-btn" id="tpClose" style="margin-top:14px">إغلاق</button>`;
+  }
   mb.querySelectorAll("[data-alltp]").forEach(b=>b.onclick=()=>{closeModal();runTopic(TOPICS[+b.dataset.alltp]);});
   const c=mb.querySelector("#tpClose");if(c)c.onclick=closeModal;
   modalBack.classList.remove("hidden");
