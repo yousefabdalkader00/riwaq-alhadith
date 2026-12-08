@@ -724,7 +724,7 @@ footer{background:var(--paper);color:var(--ink)}
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=39"></script>
+<script src="next-app.js?v=40"></script>
 <script>
 (function(){
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
@@ -815,7 +815,7 @@ var bar=document.createElement('nav');bar.className='tabbar';bar.setAttribute('a
 bar.innerHTML='<div class="tabbar-in">'+T.map(function(t){return '<button type="button" class="tab" data-t="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+I[t[0]]+'</svg><span>'+t[1]+'</span></button>';}).join('')+'</div>';
 document.body.appendChild(bar);
 var $=function(s){return document.querySelector(s)};
-function home(){var b=$('#backBtn');if(b&&!b.classList.contains('hidden')){b.click();return;}if(window.__test&&window.__test.renderHome){try{window.__test.renderHome();}catch(e){}}}
+function home(){try{var st=window.__test&&window.__test.state;if(st){st.query='';st.topic=null;st.direct=null;st.browse=false;st.chapter=null;st.resumeFrom=null;}}catch(e){}var b=$('#backBtn');if(b)b.classList.add('hidden');if(window.__test&&window.__test.renderHome){try{window.__test.renderHome();}catch(e){}}var q=$('#q');if(q)q.value='';}
 function scrollTo_(el){if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
 function mark(n){bar.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.dataset.t===n);});}
 bar.addEventListener('click',function(e){
