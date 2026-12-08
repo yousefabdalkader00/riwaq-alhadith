@@ -366,6 +366,7 @@ def main():
         raise SystemExit(1)
 
     body, link = build_message(book, num, text)
+    print("image_url:", IMAGE_URL or "(none)")
     print("---- message ----")
     print(body)
     print("-----------------")
@@ -373,6 +374,10 @@ def main():
     if os.environ.get("DRY_RUN", "").strip() == "1":
         print("DRY_RUN: not sending. position:", book["id"], idx, num)
         return
+
+    if not IMAGE_URL:
+        print("رفض: مفيش رابط صورة للإشعار (PUSH_IMAGE_URL فاضي) — الإرسال من غير صورة ممنوع.", file=sys.stderr)
+        raise SystemExit(3)
 
     status, resp = send(body, link, test_id)
     print("onesignal status", status, resp[:400])
