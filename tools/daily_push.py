@@ -22,6 +22,8 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Africa/Cairo")
 STATE_PATH = "daily-push-state.json"
 SITE = "https://yousefabdalkader00.github.io/rawdat-alhadith/"
+IMAGE_URL = os.environ.get("PUSH_IMAGE_URL", "").strip()
+RAW = "https://raw.githubusercontent.com/yousefabdalkader00/rawdat-alhadith/main/"
 APP_ID = "7a4e9513-4c4a-4083-a565-8f9540d21cb7"
 FAWAZ = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/"
 MAX_TEXT = 280
@@ -274,7 +276,7 @@ def build_message(book, num, text):
     limit = MAX_TEXT if split else FULL_TEXT
     body = "«" + shorten(matn, limit) + "»\n" + book["name"] + " · حديث رقم " + ar_num
     link = SITE + "?h=" + book["id"] + ":" + str(num)
-    return body + "\n" + link, link
+    return body, link
 
 
 def send(body, link, test_id):
@@ -290,8 +292,11 @@ def send(body, link, test_id):
         "url": link,
         "chrome_web_icon": SITE + "favicon-192.png",
         "chrome_web_badge": SITE + "favicon-96.png",
+        "large_icon": SITE + "favicon-192.png",
         "ttl": 43200,
     }
+    if IMAGE_URL:
+        payload["chrome_web_image"] = IMAGE_URL
     if test_id:
         payload["include_subscription_ids"] = [test_id]
     else:
@@ -312,7 +317,35 @@ def send(body, link, test_id):
         return r.status, r.read().decode()
 
 
+def prepare_image(today):
+    """يولّد صورة الإشعار (الورقي) للحديث الجاي ويكتب مسارها ورابطها."""
+    import make_push_image as mpi
+
+    st = read_state()
+    book, idx, num, text = advance(st)
+    if book is None:
+        print("sequence finished: no more hadiths.", file=sys.stderr)
+        raise SystemExit(1)
+    matn, split = matn_of(book["id"], num, text)
+    matn = shorten(matn, MAX_TEXT if split else FULL_TEXT)
+    os.makedirs("push", exist_ok=True)
+    name = "push/%s-%s-%s.png" % (today, book["id"], num)
+    img = mpi.variant_paper(" ".join(matn.split()), book["name"], num)
+    img.save(name, "PNG", optimize=True)
+    url = RAW + name
+    print("image:", name)
+    print("image_url:", url)
+    gh_out = os.environ.get("GITHUB_OUTPUT", "").strip()
+    if gh_out:
+        with open(gh_out, "a", encoding="utf-8") as f:
+            f.write("image_path=%s\nimage_url=%s\n" % (name, url))
+    return url
+
+
 def main():
+    if "--prepare-image" in sys.argv:
+        prepare_image(datetime.datetime.now(TZ).date().isoformat())
+        return
     now = datetime.datetime.now(TZ)
     today = now.date().isoformat()
     test_id = os.environ.get("TEST_ID", "").strip()
