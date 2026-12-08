@@ -431,6 +431,16 @@ function renderHome(){
 var navInit=false, navPop=false, navDepth=0;
 window.addEventListener("popstate",function(){
   navPop=true; navDepth=Math.max(0,navDepth-1);
+  var deep=null,matnM=null;
+  try{
+    var sp=new URLSearchParams(location.search);
+    var hv=sp.get("h"), si=sp.get("i"), mv=sp.get("m");
+    if(hv){var mm=/^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(hv);
+      if(mm)deep={bid:(mm[1]==="ahmad"?"ahmed":mm[1]),num:mm[2],idx:(si!=null&&/^[0-9]+$/.test(si))?+si:null};}
+    else if(mv)matnM=mv;
+  }catch(e){}
+  if(deep){ setTimeout(function(){navPop=false;},2500); openBook(deep.bid,deep.num,deep.idx); return; }
+  if(matnM && !state.currentBook){ setTimeout(function(){navPop=false;},2500); state.matnOnly=true; openBook(matnM); return; }
   try{
     if(state.chapter){ state.chapter=null; state.browse=false; refreshList(); return; }
     if(state.currentBook){ state.currentBook=null; state.query=""; state.direct=null;state.directIdx=null; state.browse=false; state.chapter=null; hideToast(); renderHome(); return; }
@@ -445,7 +455,6 @@ async function openBook(id,directN,directI){
     const u=state.direct!=null?("?h="+book.id+":"+state.direct+(state.directIdx?"&i="+state.directIdx:"")):(state.matnOnly?("?m="+book.id+"&style="+state.matnStyle):location.pathname);
     const hadDeep=/[?&]h=/.test(location.search);
     if(navPop){ history.replaceState({sh:1},"",u); }
-    else if(!navInit && hadDeep){ history.replaceState({sh:1},"",u); }
     else { history.pushState({sh:1},"",u); navDepth++; }
     navInit=true;
   }catch(e){}
@@ -1583,7 +1592,7 @@ const TP_ICONS=[
  '<circle cx="12" cy="12" r="7"/><path d="M9 12h6"/>'
 ];
 const TP_ICO_S="0,5,8,0,3,4,3,3,8,6,3,5,1,3,3,1,9,3,3,3,1,3,7,7,8,7,3,7,7,3,0,0,0,2,8,7,8,6,8,8,8,2,4,4,4,5,4,3,3,6,9,5";
-const TOPIC_COUNTS={"0":5980,"1":463,"2":414,"3":2190,"4":639,"5":381,"6":1997,"7":172,"8":1515,"9":300,"10":703,"11":487,"12":1303,"13":93,"14":2491,"15":4624,"16":620,"17":15720,"18":511,"19":281,"20":124,"21":10113,"22":902,"23":80,"24":1109,"25":110,"26":155,"27":2900,"28":79,"29":696,"30":470,"31":1831,"32":1000,"33":236,"34":194,"35":1754,"36":951,"37":4496,"38":533,"39":422,"40":197,"41":137,"42":829,"43":4106,"44":776,"45":897,"46":42,"47":1411,"48":1294,"49":213,"50":484,"51":302};
+const TOPIC_COUNTS={0:2017,1:266,2:158,3:1182,4:261,5:187,6:508,7:98,8:943,9:659,10:441,11:297,12:1244,13:45,14:121,15:1033,16:145,17:50,18:140,19:216,20:16,21:35,22:196,23:22,24:586,25:34,26:53,27:501,28:48,29:424,30:387,31:1024,32:472,33:136,34:87,35:115,36:48,37:37,38:242,39:322,40:98,41:125,42:1172,43:1942,44:2244,45:897,46:42,47:1411,48:1294,49:213,50:484,51:302};
 const tpDesign=()=>{try{return new URLSearchParams(location.search).get("tpd")||"a";}catch(e){return "a";}};
 const arCount=n=>arNum(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬"));
 const tpCount=i=>TOPIC_COUNTS[i]||0;
