@@ -20,7 +20,7 @@ const BOOKS = [
   {id:"ahmed",    name:"مسند أحمد",     src:"embed-ahmad", srcLabel:SRC_AHMAD},
   {id:"darimi",   name:"سنن الدارمي",   src:"embed-darimi", srcLabel:SRC_DARIMI},
 ];
-const CACHE_VER = 15;
+const CACHE_VER = 16;
 const BASE=(typeof window!=="undefined"&&window.__RAWDA_BASE)||"";
 const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
 
@@ -166,7 +166,7 @@ async function fetchWithProgress(url,onP){
 
 /* ==================== نماذج البيانات ==================== */
 /* النموذج الموحد: {n:رقم, t:نص, norm:مُطبَّع, g:[[عالم,حكم_عربي,ضعيف?]], weak:هل ضعّفه أحد} */
-const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"b",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null};
+const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"a",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null};
 
 /* تضعيف بالأحكام العربية (طبعة الرسالة / تحقيق حسين أسد) */
 function isWeakGradeAr(g){
@@ -212,7 +212,12 @@ async function loadMatn(){
     await new Promise((res,rej)=>{const s=document.createElement("script");s.src="d-matn-"+i+".js?v=3";s.onload=res;s.onerror=()=>rej(new Error("matn data "+i));document.head.appendChild(s);});
   }
   const raw=window.MATN||{},out={};
-  for(const b in raw){const o={};for(const p of raw[b].split(",")){if(!p)continue;const q=p.split(":");o[q[0]]=+q[1];}out[b]=o;}
+  for(const b in raw){
+    const key=b.split("#")[0]==="ahmad"?"ahmed":b.split("#")[0];
+    const o=out[key]||(out[key]={});
+    for(const p of raw[b].split(",")){if(!p)continue;const q=p.split(":");o[q[0]]=+q[1];}
+    out[key]=o;
+  }
   return out;
 }
 function applySplits(book,list){
@@ -297,10 +302,12 @@ async function loadBookInner(book,force,quiet){
       applySplits(book,parsed);
       idbSet(book.id,{v:CACHE_VER,data:parsed});
     }else{
-      for(const h of parsed)h.norm=normalize(h.t);
+      for(const h of parsed){if(typeof h.t==="string")h.t=h.t.replace(/[\u200e\u200f]+$/,"");}
+    for(const h of parsed){if(!h.norm)h.norm=normalize(h.t);}
     }
     /* استبعاد الأرقام التي لا نص لها في المصدر: لا تُعرض ولا تُعدّ ولا تُربط */
     parsed=parsed.filter(h=>h.t&&String(h.t).trim());
+    if(book.id==="malik")parsed=parsed.filter(h=>String(h.n)!=="1856");
     if(!Array.isArray(parsed)||!parsed.length)throw new Error("empty book");
     delete state.failedBooks[book.id];state.books[book.id]=parsed;delete state.loading[book.id];updateCards();
     if(!quiet)hideOverlay();
@@ -335,7 +342,7 @@ function showOverlayError(msg,retry){
 function hideOverlay(){overlay.classList.add("hidden");}
 
 const backBtn=document.getElementById("backBtn");
-backBtn.onclick=()=>{ if((state.currentBook||state.chapter)&&navDepth>0){ try{history.back();}catch(e){} return; } state.currentBook=null;state.query="";state.direct=null;state.browse=false;state.chapter=null;hideToast();history.replaceState({sh:1},"",location.pathname);renderHome(); };
+backBtn.onclick=()=>{ if((state.currentBook||state.chapter)&&navDepth>0){ try{history.back();}catch(e){} return; } state.currentBook=null;state.query="";state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;hideToast();history.replaceState({sh:1},"",location.pathname);renderHome(); };
 
 function bookStateInfo(b){
   const n=state.books[b.id];
@@ -369,7 +376,7 @@ async function checkCached(){
     }catch(e){}
   }
   updateCards();
-  setTimeout(async()=>{for(const b of BOOKS){if(state.cached[b.id]&&!state.books[b.id]){try{await loadBook(b,false,true);}catch(e){}await tick();}}},600);
+  (function(){if(/[?&]h=/.test(location.search))return;var idle=window.requestIdleCallback||function(f){return setTimeout(function(){f({timeRemaining:function(){return 8}});},250);};var q=BOOKS.filter(function(b){return state.cached[b.id]&&!state.books[b.id];});var i=0;function step(){if(i>=q.length)return;var b=q[i++];loadBook(b,false,true).catch(function(){}).then(function(){idle(step,{timeout:2000});});}idle(step,{timeout:4000});})();
 }
 function searchBoxHTML(ph){
   return `<div class="sb-wrap">
@@ -384,7 +391,7 @@ function searchBoxHTML(ph){
 }
 function renderHome(){
   backBtn.classList.add("hidden");
-  state.currentBook=null;state.scope="all";state.direct=null;state.chapter=null;state.resumeFrom=null;state.topic=null;
+  state.currentBook=null;state.scope="all";state.direct=null;state.directIdx=null;state.chapter=null;state.resumeFrom=null;state.topic=null;
   app.innerHTML=`
     <section class="hero">
       <div class="kicker">الكتب التسعة · بحث فيها جميعًا</div>
@@ -424,16 +431,16 @@ window.addEventListener("popstate",function(){
   navPop=true; navDepth=Math.max(0,navDepth-1);
   try{
     if(state.chapter){ state.chapter=null; state.browse=false; refreshList(); return; }
-    if(state.currentBook){ state.currentBook=null; state.query=""; state.direct=null; state.browse=false; state.chapter=null; hideToast(); renderHome(); return; }
+    if(state.currentBook){ state.currentBook=null; state.query=""; state.direct=null;state.directIdx=null; state.browse=false; state.chapter=null; hideToast(); renderHome(); return; }
   }finally{ setTimeout(function(){navPop=false;},0); }
 });
-async function openBook(id,directN){
+async function openBook(id,directN,directI){
   const book=BOOKS.find(b=>b.id===id);state.pendingDirect=directN;
   let list;
   try{list=await loadBook(book);}catch(e){updateCards();if(directN==null)renderHome();return;}
-  state.currentBook=book;state.tab="all";state.query="";state.scope="book";state.browse=false;state.chapter=null;state.resumeFrom=null;state.topic=null;state.direct=directN==null?null:String(directN);hideToast();
+  state.currentBook=book;state.tab="all";state.query="";state.scope="book";state.browse=false;state.chapter=null;state.resumeFrom=null;state.topic=null;state.direct=directN==null?null:String(directN);state.directIdx=(directN!=null&&directI!=null&&directI!=="")?+directI:null;hideToast();
   try{
-    const u=state.direct!=null?("?h="+book.id+":"+state.direct):location.pathname;
+    const u=state.direct!=null?("?h="+book.id+":"+state.direct+(state.directIdx?"&i="+state.directIdx:"")):location.pathname;
     const hadDeep=/[?&]h=/.test(location.search);
     if(navPop){ history.replaceState({sh:1},"",u); }
     else if(!navInit && hadDeep){ history.replaceState({sh:1},"",u); }
@@ -482,7 +489,7 @@ function bindSearch(input,defaultScope){
     }
     if(msg)msg.classList.add("hidden");
     hideSuggest();
-    state.query=val;state.direct=null;state.browse=false;state.chapter=null;state.resumeFrom=null;state.topic=null;
+    state.query=val;state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;state.resumeFrom=null;state.topic=null;
     if(state.currentBook)history.replaceState(null,"",location.pathname);
     rememberSearch(val);
     input.blur();runSearch(true);
@@ -548,7 +555,7 @@ function suggestFor(raw){
           const cc={name:c[0],from:c[1],to:c[2]};
           out.push({kind:"باب",label:c[0],sub:b.name,run:()=>{
             openBook(b.id).then(()=>{
-              state.chapter=cc;state.browse=false;state.resumeFrom=null;state.query="";state.tab="all";state.direct=null;
+              state.chapter=cc;state.browse=false;state.resumeFrom=null;state.query="";state.tab="all";state.direct=null;state.directIdx=null;
               try{history.pushState({sh:1},"",location.pathname+location.search);navDepth++;}catch(e){}
               const inp=document.getElementById("q");if(inp)inp.value="";
               refreshList();
@@ -568,7 +575,7 @@ function suggestFor(raw){
       if(!h.norm||!h.norm.includes(q))continue;
       out.push({kind:"حديث "+arNum(h.n),label:sugSnippet(h.t,q),sub:b.name,run:()=>{
         if(state.currentBook&&state.currentBook.id===b.id){
-          state.direct=String(h.n);state.query="";state.browse=false;state.chapter=null;state.topic=null;
+          state.direct=String(h.n);state.directIdx=null;state.query="";state.browse=false;state.chapter=null;state.topic=null;
           const inp=document.getElementById("q");if(inp)inp.value="";
           refreshList();
         }else{openBook(b.id,h.n);}
@@ -659,7 +666,11 @@ function baseResults(){
   }
   const l=state.books[book.id]||[];
   if(state.direct!==null){
-    for(const h of l)if(String(h.n)===state.direct)pool.push({book,h});
+    const cand=[];
+    for(const h of l)if(String(h.n)===state.direct)cand.push({book,h});
+    const ix=state.directIdx;
+    if(ix!=null&&cand[ix])pool.push(cand[ix]);
+    else for(const c of cand)pool.push(c);
     return pool;
   }
   if(state.tab==="qudsi"){
@@ -770,7 +781,7 @@ function refreshList(){
   let base="";
   if(state.direct!==null){
     meta.innerHTML=`<div class="direct-bar"><span>حديث واحد من «${esc(book.name)}» عبر رابط مباشر</span><button class="mini-btn" id="showAll">عرض كل الكتاب</button></div><div class="cnt" id="cnt"></div>`;
-    document.getElementById("showAll").onclick=()=>{state.direct=null;state.browse=false;history.replaceState(null,"",location.pathname);refreshList();};
+    document.getElementById("showAll").onclick=()=>{state.direct=null;state.directIdx=null;state.browse=false;history.replaceState(null,"",location.pathname);refreshList();};
   }else{
     if(state.tab==="qudsi")base="أحاديث قدسية مطابقة · المصدر: الأربعون القدسية (hadith-api). التغطية بحسب المصدر وقد لا تكون شاملة.";
     else if(state.tab==="weak")base="أحاديث حكم عليها أحد المحدثين بالضعف في المصدر.";
@@ -882,14 +893,15 @@ function srcInfo(book){
 function hadithLink(book,h){return location.origin+location.pathname+"?h="+book.id+":"+h.n;}
 var BAD_DEEP=false;
 function parseDeepLink(){
-  let v=null;
-  try{const sp=new URLSearchParams(location.search);v=sp.get("h")||sp.get("hadith");}catch(e){}
+  let v=null,ix=null;
+  try{const sp=new URLSearchParams(location.search);v=sp.get("h")||sp.get("hadith");const si=sp.get("i");if(si!=null&&/^[0-9]+$/.test(si))ix=+si;}catch(e){}
   if(!v){const hm=/^#h=([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(location.hash||"");if(hm)v=hm[1]+":"+hm[2];}
   if(!v)return null;
   const m=/^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(String(v).trim());
   if(!m){BAD_DEEP=true;return null;}
-  if(!BOOKS.some(b=>b.id===m[1])){BAD_DEEP=true;return null;}
-  return [m[1],m[2]];
+  const bid=(m[1]==="ahmad")?"ahmed":m[1];
+  if(!BOOKS.some(b=>b.id===bid)){BAD_DEEP=true;return null;}
+  return [bid,m[2],ix];
 }
 const sharhKey=book=>book.id==="ahmed"?"ahmad":book.id;
 function hasSharh(book,h){return !!(SHARH_MAP&&SHARH_MAP[sharhKey(book)]&&SHARH_MAP[sharhKey(book)][String(h.n)]);}
@@ -1492,7 +1504,7 @@ function openChapters(book){
       const c=ch[+b.dataset.ch];
       state.chapter={name:c[0],from:c[1],to:c[2]};
       state.browse=false;state.resumeFrom=null;state.query="";state.tab="all";
-      state.direct=null;
+      state.direct=null;state.directIdx=null;
       const inp=document.getElementById("q");if(inp)inp.value="";
       closeModal();
       try{history.replaceState({sh:1},"",location.pathname);}catch(e){}
@@ -1560,7 +1572,7 @@ function openAllTopics(){
   modalBack.classList.remove("hidden");
 }
 async function runTopic(t){
-  state.topic=t;state.query="";state.direct=null;state.browse=false;state.chapter=null;state.resumeFrom=null;state.scope="all";state.tab="all";
+  state.topic=t;state.query="";state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;state.resumeFrom=null;state.scope="all";state.tab="all";
   const inp=document.getElementById("q");if(inp)inp.value="";
   await ensureAllBooks();
   if(!state.topic)return;
@@ -1642,15 +1654,16 @@ const MS=/[?&]style=([12])/.exec(location.search);
 if(MS)state.matnStyle=+MS[1];
 applyColorStyle();
 const MM=/[?&]m=([a-z]+)/.exec(location.search);
-if(MM&&BOOKS.some(b=>b.id===MM[1])){state.matnOnly=true;state.browse=true;openBook(MM[1]);}
-else if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
+const MBID=MM?(MM[1]==="ahmad"?"ahmed":MM[1]):null;
+if(MM&&BOOKS.some(b=>b.id===MBID)){state.matnOnly=true;state.browse=true;openBook(MBID);}
+else if(DEEP)openBook(DEEP[0],DEEP[1],DEEP[2]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
 window.addEventListener("load",()=>{
   const dl=parseDeepLink();
-  if(dl&&!(state.currentBook&&state.direct!==null))openBook(dl[0],dl[1]);
+  if(dl&&!(state.currentBook&&state.direct!==null))openBook(dl[0],dl[1],dl[2]);
 });
 window.addEventListener("hashchange",()=>{
   const dl=parseDeepLink();
-  if(dl)openBook(dl[0],dl[1]);
+  if(dl)openBook(dl[0],dl[1],dl[2]);
 });
 
 
@@ -1658,9 +1671,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="../sharh-patch.js?v=33"]')) return;
+      if (document.querySelector('script[src*="sharh-patch.js?v=33"]')) return;
       var s = document.createElement("script");
-      s.src = "../sharh-patch.js?v=33";
+      s.src = "sharh-patch.js?v=33";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
