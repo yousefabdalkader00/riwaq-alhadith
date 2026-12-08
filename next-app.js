@@ -893,8 +893,9 @@ function parseDeepLink(){
   if(!v)return null;
   const m=/^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(String(v).trim());
   if(!m){BAD_DEEP=true;return null;}
-  if(!BOOKS.some(b=>b.id===m[1])){BAD_DEEP=true;return null;}
-  return [m[1],m[2]];
+  const bid=(m[1]==="ahmad")?"ahmed":m[1];
+  if(!BOOKS.some(b=>b.id===bid)){BAD_DEEP=true;return null;}
+  return [bid,m[2]];
 }
 const sharhKey=book=>book.id==="ahmed"?"ahmad":book.id;
 function hasSharh(book,h){return !!(SHARH_MAP&&SHARH_MAP[sharhKey(book)]&&SHARH_MAP[sharhKey(book)][String(h.n)]);}
@@ -1647,7 +1648,8 @@ const MS=/[?&]style=([12])/.exec(location.search);
 if(MS)state.matnStyle=+MS[1];
 applyColorStyle();
 const MM=/[?&]m=([a-z]+)/.exec(location.search);
-if(MM&&BOOKS.some(b=>b.id===MM[1])){state.matnOnly=true;state.browse=true;openBook(MM[1]);}
+const MBID=MM?(MM[1]==="ahmad"?"ahmed":MM[1]):null;
+if(MM&&BOOKS.some(b=>b.id===MBID)){state.matnOnly=true;state.browse=true;openBook(MBID);}
 else if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
 window.addEventListener("load",()=>{
   const dl=parseDeepLink();
