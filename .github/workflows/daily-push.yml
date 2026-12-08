@@ -42,6 +42,11 @@ jobs:
           curl -sSL -o fonts/NotoKufiArabic.ttf "https://github.com/google/fonts/raw/main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf"
           ls -l fonts
 
+      - name: تثبيت Pillow
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          python3 -c "import PIL, PIL.features as f; print('Pillow', PIL.__version__, 'raqm', f.check('raqm'))"
+
       - name: حساب معاد الإرسال
         id: sched
         env:
