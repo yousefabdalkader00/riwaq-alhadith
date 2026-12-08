@@ -913,6 +913,15 @@ function shareBody(book,h){
 function matnOf(h){
   if(!h||!h.sp)return "";
   let m=h.t.slice(h.sp);
+  const PRE=/^(عَلَى|على|فِي|في|مِنْ|من|عِنْدَ|عند|بَعْدَ|بعد|قَبْلَ|قبل)\s/;
+  if(PRE.test(m)){
+    const pi=m.search(/رَسُولُ\s+اللَّهِ|رسول\s+الله|النَّبِيِّ|النَّبِيُّ|النبي/);
+    if(pi>0&&pi<170){
+      const tail=m.slice(pi);
+      const vi=tail.search(/قَالَ|يَقُولُ|قَالَتْ|تَقُولُ/);
+      if(vi>=0)m=tail.slice(vi).replace(/^(قَالَ|يَقُولُ|قَالَتْ|تَقُولُ)\s*:?\s*/,"");
+    }
+  }
   m=m.replace(/^[\s\u200f"«]+/,"").replace(/[»"]+\s*$/,"").trim();
   return m;
 }
