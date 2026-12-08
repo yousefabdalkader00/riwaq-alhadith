@@ -20,7 +20,7 @@ const BOOKS = [
   {id:"ahmed",    name:"مسند أحمد",     src:"embed-ahmad", srcLabel:SRC_AHMAD},
   {id:"darimi",   name:"سنن الدارمي",   src:"embed-darimi", srcLabel:SRC_DARIMI},
 ];
-const CACHE_VER = 15;
+const CACHE_VER = 16;
 const BASE=(typeof window!=="undefined"&&window.__RAWDA_BASE)||"";
 const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
 
@@ -166,7 +166,7 @@ async function fetchWithProgress(url,onP){
 
 /* ==================== نماذج البيانات ==================== */
 /* النموذج الموحد: {n:رقم, t:نص, norm:مُطبَّع, g:[[عالم,حكم_عربي,ضعيف?]], weak:هل ضعّفه أحد} */
-const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null};
+const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"a",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null};
 
 /* تضعيف بالأحكام العربية (طبعة الرسالة / تحقيق حسين أسد) */
 function isWeakGradeAr(g){
@@ -212,7 +212,12 @@ async function loadMatn(){
     await new Promise((res,rej)=>{const s=document.createElement("script");s.src="d-matn-"+i+".js?v=3";s.onload=res;s.onerror=()=>rej(new Error("matn data "+i));document.head.appendChild(s);});
   }
   const raw=window.MATN||{},out={};
-  for(const b in raw){const o={};for(const p of raw[b].split(",")){if(!p)continue;const q=p.split(":");o[q[0]]=+q[1];}out[b]=o;}
+  for(const b in raw){
+    const key=b.split("#")[0]==="ahmad"?"ahmed":b.split("#")[0];
+    const o=out[key]||(out[key]={});
+    for(const p of raw[b].split(",")){if(!p)continue;const q=p.split(":");o[q[0]]=+q[1];}
+    out[key]=o;
+  }
   return out;
 }
 function applySplits(book,list){
@@ -453,7 +458,7 @@ function renderBookView(){
     ${book.src==="embed-ahmad"?`<div class="src-line" style="text-align:center">استخراج آلي من ملف الشاملة، فُحص ذاتيًا ولم يُقابَل بعد بشاهد مستقل؛ ١٠ أرقام مطبوعة غير مكتوبة في ملف الشاملة نفسه نصُّها مدموج في الأحاديث المجاورة، و٩١ حديث «الملحق المستدرك» مرقمة «ملحق N».</div>`:""}
     ${book.note?`<div class="notice"><b>تنبيه عن اكتمال المصدر:</b> ${book.note}</div>`:""}
     ${searchBoxHTML("ابحث بالكلمة أو الجملة…")}
-    <div class="book-tools"><button type="button" class="mini-btn" id="chaptersBtn">الأبواب</button><button type="button" class="mini-btn${state.matnOnly?" on":""}" id="matnBtn">${state.matnOnly?"العرض الكامل":"وضع المتون"}</button><span id="resumeWrap" class="resume-chip"></span>${state.matnOnly?`<span class="style-pick" role="group" aria-label="شكل وضع المتون"><button type="button" class="mini-btn${state.matnStyle===1?" on":""}" data-ms="1">شكل ١</button><button type="button" class="mini-btn${state.matnStyle===2?" on":""}" data-ms="2">شكل ٢</button></span>`:""}</div>
+    <div class="book-tools"><button type="button" class="mini-btn" id="chaptersBtn">الأبواب</button><button type="button" class="mini-btn${state.matnOnly?" on":""}" id="matnBtn">${state.matnOnly?"العرض الكامل":"وضع المتون"}</button><span id="resumeWrap" class="resume-chip"></span>${state.matnOnly?`<span class="style-pick" role="group" aria-label="شكل وضع المتون"><button type="button" class="mini-btn${state.matnStyle===1?" on":""}" data-ms="1">شكل ١</button><button type="button" class="mini-btn${state.matnStyle===2?" on":""}" data-ms="2">شكل ٢</button><span class="style-sep"></span><button type="button" class="mini-btn${state.colorStyle==="a"?" on":""}" data-cs="a">ألوان أ</button><button type="button" class="mini-btn${state.colorStyle==="b"?" on":""}" data-cs="b">ألوان ب</button></span>`:""}</div>
     <div id="filters"></div>
     <div class="results-meta" id="rmeta" aria-live="polite"></div>
     <div id="list"></div>
@@ -464,6 +469,7 @@ function renderBookView(){
   if(mbtn)mbtn.onclick=()=>{state.matnOnly=!state.matnOnly;state.browse=true;
     try{history.replaceState(null,"",state.matnOnly?("?m="+book.id+"&style="+state.matnStyle):location.pathname);}catch(e){}
     renderBookView();};
+  document.querySelectorAll("[data-cs]").forEach(b=>{b.onclick=()=>{state.colorStyle=b.dataset.cs;applyColorStyle();try{history.replaceState(null,"","?m="+book.id+"&style="+state.matnStyle+"&c="+state.colorStyle);}catch(e){}renderBookView();};});
   document.querySelectorAll("[data-ms]").forEach(b=>{b.onclick=()=>{state.matnStyle=+b.dataset.ms;try{history.replaceState(null,"","?m="+book.id+"&style="+state.matnStyle);}catch(e){}renderBookView();};});
   refreshList();
 }
@@ -1630,8 +1636,16 @@ if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);appl
 
 window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;}};
 const DEEP=parseDeepLink();
+const MC=/[?&]c=([ab])/.exec(location.search);
+if(MC)state.colorStyle=MC[1];
+function applyColorStyle(){
+  const r=document.documentElement;
+  r.classList.toggle("cc-a",state.colorStyle==="a");
+  r.classList.toggle("cc-b",state.colorStyle!=="a");
+}
 const MS=/[?&]style=([12])/.exec(location.search);
 if(MS)state.matnStyle=+MS[1];
+applyColorStyle();
 const MM=/[?&]m=([a-z]+)/.exec(location.search);
 if(MM&&BOOKS.some(b=>b.id===MM[1])){state.matnOnly=true;state.browse=true;openBook(MM[1]);}
 else if(DEEP)openBook(DEEP[0],DEEP[1]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
