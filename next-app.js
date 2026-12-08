@@ -302,7 +302,7 @@ async function loadBookInner(book,force,quiet){
       applySplits(book,parsed);
       idbSet(book.id,{v:CACHE_VER,data:parsed});
     }else{
-      for(const h of parsed)h.norm=normalize(h.t);
+      for(const h of parsed){if(!h.norm)h.norm=normalize(h.t);}
     }
     /* استبعاد الأرقام التي لا نص لها في المصدر: لا تُعرض ولا تُعدّ ولا تُربط */
     parsed=parsed.filter(h=>h.t&&String(h.t).trim());
@@ -374,7 +374,7 @@ async function checkCached(){
     }catch(e){}
   }
   updateCards();
-  setTimeout(async()=>{for(const b of BOOKS){if(state.cached[b.id]&&!state.books[b.id]){try{await loadBook(b,false,true);}catch(e){}await tick();}}},600);
+  (function(){if(/[?&]h=/.test(location.search))return;var idle=window.requestIdleCallback||function(f){return setTimeout(function(){f({timeRemaining:function(){return 8}});},250);};var q=BOOKS.filter(function(b){return state.cached[b.id]&&!state.books[b.id];});var i=0;function step(){if(i>=q.length)return;var b=q[i++];loadBook(b,false,true).catch(function(){}).then(function(){idle(step,{timeout:2000});});}idle(step,{timeout:4000});})();
 }
 function searchBoxHTML(ph){
   return `<div class="sb-wrap">
