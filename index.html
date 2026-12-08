@@ -727,9 +727,6 @@ footer{background:var(--paper);color:var(--ink)}
 <script src="next-app.js?v=40"></script>
 <script>
 (function(){
-  if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-    addEventListener('load',function(){navigator.serviceWorker.getRegistration('./').then(function(r){if(!r)return navigator.serviceWorker.register('OneSignalSDKWorker.js',{scope:'./'});}).catch(function(){});});
-  }
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
   if(standalone)return;
   var btn=document.getElementById('installBtn'),dp=null;
@@ -767,7 +764,7 @@ footer{background:var(--paper);color:var(--ink)}
       var dir=location.pathname.replace(/[^\/]*$/,'');
       OneSignalDeferred.push(async function(O){
         try{
-          await O.init({appId:'7a4e9513-4c4a-4083-a565-8f9540d21cb7',safari_web_id:'web.onesignal.auto.18f55e14-9585-4855-a0ee-ea6515e10e22',serviceWorkerPath:dir.replace(/^\//,'')+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:dir},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}});
+          await O.init({appId:'7a4e9513-4c4a-4083-a565-8f9540d21cb7',safari_web_id:'web.onesignal.auto.18f55e14-9585-4855-a0ee-ea6515e10e22',serviceWorkerPath:dir.replace(/^\//,'')+'sw.js',serviceWorkerParam:{scope:dir},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}});
           OS=O;O.User.PushSubscription.addEventListener('change',function(){setLabel(isOn(O));});O.Notifications.addEventListener('permissionChange',function(){setLabel(isOn(O));});res(O);
         }catch(e){rej(e);}
       });
@@ -778,17 +775,17 @@ footer{background:var(--paper);color:var(--ink)}
   }
   function isOn(O){return !!(O.Notifications.permission&&O.User.PushSubscription.optedIn);}
   ['pointerenter','touchstart','focus'].forEach(function(ev){b.addEventListener(ev,function(){load().catch(function(){});},{once:true,passive:true});});
-  if(Notification.permission==='granted'){b.disabled=true;load().then(function(O){setLabel(isOn(O));[500,1500,3500,7000].forEach(function(ms){setTimeout(function(){setLabel(isOn(O));},ms);});b.disabled=false;}).catch(function(){b.disabled=false;});}
+  if(Notification.permission==='granted'){b.disabled=true;load().then(function(O){try{if(!O.User.PushSubscription.optedIn&&O.Notifications.permission){var _off=false;try{_off=localStorage.getItem('rawdat_notif_off')==='1';}catch(e){}if(!_off){O.User.PushSubscription.optIn().catch(function(){});}}}catch(e){}setLabel(isOn(O));[500,1500,3500,7000].forEach(function(ms){setTimeout(function(){setLabel(isOn(O));},ms);});b.disabled=false;}).catch(function(){b.disabled=false;});}
   else setLabel(false);
   b.addEventListener('click',function(){
     if(Notification.permission==='denied'){alert('الإشعارات محظورة لهذا الموقع في إعدادات المتصفح. فعّلها من إعدادات الموقع ثم أعد المحاولة.');return;}
     b.disabled=true;
     load().then(async function(O){
       var wasOn=isOn(O);
-      if(wasOn){await O.User.PushSubscription.optOut();setLabel(false);alert('تم إيقاف التنبيه اليومي.');}
+      if(wasOn){await O.User.PushSubscription.optOut();try{localStorage.setItem('rawdat_notif_off','1');}catch(e){}setLabel(false);alert('تم إيقاف التنبيه اليومي.');}
       else{
         await O.Notifications.requestPermission();
-        if(O.Notifications.permission){await O.User.PushSubscription.optIn();}
+        if(O.Notifications.permission){await O.User.PushSubscription.optIn();try{localStorage.removeItem('rawdat_notif_off');}catch(e){}}
         setLabel(isOn(O));
         if(isOn(O))alert('تم تفعيل التنبيه اليومي.');
         else if(O.Notifications.permission==='denied')alert('الإشعارات محظورة لهذا الموقع في إعدادات المتصفح. فعّلها من إعدادات الموقع ثم أعد المحاولة.');
