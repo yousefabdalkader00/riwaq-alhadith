@@ -221,6 +221,11 @@ def main():
     now = datetime.datetime.now(TZ)
     today = now.date().isoformat()
     test_id = os.environ.get("TEST_ID", "").strip()
+    event = os.environ.get("EVENT", "").strip()
+    dry = os.environ.get("DRY_RUN", "").strip() == "1"
+    if not test_id and not dry and event != "schedule":
+        print("رفض: تشغيل يدوي بدون test_subscription_id — الإرسال لكل المشتركين ممنوع من هنا.", file=sys.stderr)
+        raise SystemExit(2)
     st = read_state()
 
     if not test_id and st.get("last_sent") == today:
