@@ -87,6 +87,7 @@ jobs:
           TEST_ID: ${{ github.event.inputs.test_subscription_id }}
           SEND_AFTER: ${{ steps.sched.outputs.send_after }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
+          EVENT: ${{ github.event_name }}
         run: python3 tools/daily_push.py
 
       - name: حفظ الحالة في الريبو
