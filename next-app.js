@@ -289,6 +289,7 @@ async function loadBookInner(book,force,quiet){
       await tick();
       parsed=parseBook(book,JSON.parse(txt));
       applySplits(book,parsed);
+      for(const h of parsed){if(typeof h.t==="string")h.t=h.t.replace(/[\u200e\u200f]+$/,"");}
       idbSet(book.id,{v:CACHE_VER,data:parsed});
     }
     if(!parsed){
@@ -300,6 +301,7 @@ async function loadBookInner(book,force,quiet){
       await tick();
       parsed=parseBook(book,JSON.parse(txt));
       applySplits(book,parsed);
+      for(const h of parsed){if(typeof h.t==="string")h.t=h.t.replace(/[\u200e\u200f]+$/,"");}
       idbSet(book.id,{v:CACHE_VER,data:parsed});
     }else{
       for(const h of parsed){if(typeof h.t==="string")h.t=h.t.replace(/[\u200e\u200f]+$/,"");}
