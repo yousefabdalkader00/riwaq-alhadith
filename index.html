@@ -724,7 +724,7 @@ footer{background:var(--paper);color:var(--ink)}
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=36"></script>
+<script src="next-app.js?v=38"></script>
 <script>
 (function(){
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
@@ -815,7 +815,7 @@ var bar=document.createElement('nav');bar.className='tabbar';bar.setAttribute('a
 bar.innerHTML='<div class="tabbar-in">'+T.map(function(t){return '<button type="button" class="tab" data-t="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+I[t[0]]+'</svg><span>'+t[1]+'</span></button>';}).join('')+'</div>';
 document.body.appendChild(bar);
 var $=function(s){return document.querySelector(s)};
-function home(){var b=$('#backBtn');if(b&&!b.classList.contains('hidden'))b.click();}
+function home(){var b=$('#backBtn');if(b&&!b.classList.contains('hidden')){b.click();return;}if(window.__test&&window.__test.renderHome){try{window.__test.renderHome();}catch(e){}}}
 function scrollTo_(el){if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
 function mark(n){bar.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.dataset.t===n);});}
 bar.addEventListener('click',function(e){
@@ -938,6 +938,15 @@ dress();
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
       .then(function (items) {
         if (!items || !items.length) throw new Error('empty');
+        /* الكتب التسعة فقط — أي عنصر من مصدر خارجها يتشال قبل العرض */
+        var NINE = ['bukhari','muslim','abudawud','tirmidhi','nasai','ibnmajah','malik','ahmed','darimi'];
+        items = items.filter(function (x) {
+          var m = /^([a-z]+):/.exec(String(x.link || ''));
+          var id = m ? m[1] : '';
+          if (id === 'ahmad') id = 'ahmed';
+          return !!id && NINE.indexOf(id) >= 0;
+        });
+        if (!items.length) throw new Error('empty');
         var ymd = today.split('-').map(Number);
         var days = Math.round((Date.UTC(ymd[0], ymd[1] - 1, ymd[2]) - START) / DAY);
         var idx = ((days % items.length) + items.length) % items.length;
