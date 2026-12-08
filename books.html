@@ -61,5 +61,40 @@ footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-si
 <p>الصفحة جزء من <a href="https://yousefabdalkader00.github.io/rawdat-alhadith/">رَوضة الحديث</a>: بحث في الكتب السبعة. <a href="https://yousefabdalkader00.github.io/rawdat-alhadith/books.html">كل الكتب والموضوعات</a>.</p>
 </footer>
 </div>
+<script>
+(function(){
+  if(!('indexedDB' in window))return;
+  var ORDER=['bukhari','muslim','abudawud','tirmidhi','nasai','ibnmajah','malik','ahmed','darimi'];
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(n){return String(n).replace(/\d/g,function(d){return AR[+d];});}
+  var req;try{req=indexedDB.open('mawsua-hadith',1);}catch(e){return;}
+  req.onupgradeneeded=function(){try{req.result.createObjectStore('books');}catch(e){}};
+  req.onerror=function(){};
+  req.onsuccess=function(){
+    var db=req.result,counts={},left=ORDER.length;
+    try{
+      var st=db.transaction('books','readonly').objectStore('books');
+      ORDER.forEach(function(k){
+        var r=st.get(k);
+        r.onsuccess=function(){var rec=r.result,n=0;
+          if(rec&&rec.data){for(var i=0;i<rec.data.length;i++){var h=rec.data[i];if(h&&h.t&&String(h.t).trim())n++;}}
+          counts[k]=n;if(--left===0)apply(counts);};
+        r.onerror=function(){if(--left===0)apply(counts);};
+      });
+    }catch(e){}
+  };
+  function apply(c){
+    var total=0;ORDER.forEach(function(k){total+=c[k]||0;});
+    if(total<1000)return;
+    var rows=document.querySelectorAll('table tbody tr');
+    if(rows.length===ORDER.length){
+      for(var i=0;i<rows.length;i++){var td=rows[i].querySelectorAll('td')[1];
+        if(td&&c[ORDER[i]]!=null&&c[ORDER[i]]>0)td.textContent=ar(c[ORDER[i]]);}
+    }
+    var lead=document.querySelector('p.lead');
+    if(lead){lead.innerHTML=lead.innerHTML.replace(/٦٧٢٨٤/ ,ar(total));}
+  }
+})();
+</script>
 </body>
 </html>
