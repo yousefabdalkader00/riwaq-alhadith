@@ -209,7 +209,7 @@ function ensureMaps(){
 }
 async function loadMatn(){
   for(let i=1;i<=4;i++){
-    await new Promise((res,rej)=>{const s=document.createElement("script");s.src="d-matn-"+i+".js?v=1";s.onload=res;s.onerror=()=>rej(new Error("matn data "+i));document.head.appendChild(s);});
+    await new Promise((res,rej)=>{const s=document.createElement("script");s.src="d-matn-"+i+".js?v=2";s.onload=res;s.onerror=()=>rej(new Error("matn data "+i));document.head.appendChild(s);});
   }
   const raw=window.MATN||{},out={};
   for(const b in raw){const o={};for(const p of raw[b].split(",")){if(!p)continue;const q=p.split(":");o[q[0]]=+q[1];}out[b]=o;}
