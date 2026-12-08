@@ -431,17 +431,20 @@ function renderHome(){
 var navInit=false, navPop=false, navDepth=0;
 window.addEventListener("popstate",function(){
   navPop=true; navDepth=Math.max(0,navDepth-1);
-  var deep=null,matnM=null;
+  var deep=null,matnM=null,topicV=null;
   try{
     var sp=new URLSearchParams(location.search);
-    var hv=sp.get("h"), si=sp.get("i"), mv=sp.get("m");
+    var hv=sp.get("h"), si=sp.get("i"), mv=sp.get("m"), tv=sp.get("t");
+    if(tv!=null&&/^[0-9]+$/.test(tv))topicV=+tv-1;
     if(hv){var mm=/^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(hv);
       if(mm)deep={bid:(mm[1]==="ahmad"?"ahmed":mm[1]),num:mm[2],idx:(si!=null&&/^[0-9]+$/.test(si))?+si:null};}
     else if(mv)matnM=mv;
   }catch(e){}
   if(deep){ setTimeout(function(){navPop=false;},2500); openBook(deep.bid,deep.num,deep.idx); return; }
   if(matnM && !state.currentBook){ setTimeout(function(){navPop=false;},2500); state.matnOnly=true; openBook(matnM); return; }
+  if(topicV!=null && TOPICS[topicV]){ setTimeout(function(){navPop=false;},2500); state.currentBook=null; state.chapter=null; state.browse=false; state.direct=null; state.directIdx=null; state.query=""; runTopic(TOPICS[topicV],true); return; }
   try{
+    if(state.topic){ state.topic=null; state.query=""; refreshList(); return; }
     if(state.chapter){ state.chapter=null; state.browse=false; refreshList(); return; }
     if(state.currentBook){ state.currentBook=null; state.query=""; state.direct=null;state.directIdx=null; state.browse=false; state.chapter=null; hideToast(); renderHome(); return; }
   }finally{ setTimeout(function(){navPop=false;},0); }
@@ -1643,8 +1646,9 @@ function openAllTopics(){
   const c=mb.querySelector("#tpClose");if(c)c.onclick=closeModal;
   modalBack.classList.remove("hidden");
 }
-async function runTopic(t){
+async function runTopic(t,nopush){
   state.topic=t;state.query="";state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;state.resumeFrom=null;state.scope="all";state.tab="all";
+  try{ if(!nopush&&!navPop){ var _ti=TOPICS.indexOf(t); if(_ti>=0){ history.pushState({sh:1,tp:_ti},"","?t="+(_ti+1)); navDepth++; } } }catch(e){}
   const inp=document.getElementById("q");if(inp)inp.value="";
   await ensureAllBooks();
   if(!state.topic)return;
@@ -1728,7 +1732,7 @@ applyColorStyle();
 const MM=/[?&]m=([a-z]+)/.exec(location.search);
 const MBID=MM?(MM[1]==="ahmad"?"ahmed":MM[1]):null;
 if(MM&&BOOKS.some(b=>b.id===MBID)){state.matnOnly=true;state.browse=true;openBook(MBID);}
-else if(DEEP)openBook(DEEP[0],DEEP[1],DEEP[2]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);}
+else if(DEEP)openBook(DEEP[0],DEEP[1],DEEP[2]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح أو الحديث غير موجود",7000);const TT=/[?&]t=([0-9]+)/.exec(location.search);if(TT&&TOPICS[+TT[1]-1]){setTimeout(function(){runTopic(TOPICS[+TT[1]-1],true);},60);}}
 window.addEventListener("load",()=>{
   const dl=parseDeepLink();
   if(dl&&!(state.currentBook&&state.direct!==null))openBook(dl[0],dl[1],dl[2]);
