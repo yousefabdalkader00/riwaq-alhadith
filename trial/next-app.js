@@ -203,7 +203,7 @@ function ensureMaps(){
   mapsPromise=(async()=>{
     const [a,c,d]=await Promise.all([
       fetchGz("d-sharhmap.gz"),loadMatn(),fetchGz("d-chapters.gz")]);
-    SHARH_MAP=JSON.parse(a);SPLIT_MAP=JSON.parse(c);CHAPTERS=JSON.parse(d);
+    SHARH_MAP=JSON.parse(a);SPLIT_MAP=c;CHAPTERS=JSON.parse(d);
   })();
   return mapsPromise;
 }
