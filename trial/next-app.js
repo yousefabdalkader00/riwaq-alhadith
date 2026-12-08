@@ -202,10 +202,18 @@ function ensureMaps(){
   if(mapsPromise)return mapsPromise;
   mapsPromise=(async()=>{
     const [a,c,d]=await Promise.all([
-      fetchGz("d-sharhmap.gz"),fetch("./d-matn.gz").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text();}),fetchGz("d-chapters.gz")]);
+      fetchGz("d-sharhmap.gz"),loadMatn(),fetchGz("d-chapters.gz")]);
     SHARH_MAP=JSON.parse(a);SPLIT_MAP=JSON.parse(c);CHAPTERS=JSON.parse(d);
   })();
   return mapsPromise;
+}
+async function loadMatn(){
+  for(let i=1;i<=4;i++){
+    await new Promise((res,rej)=>{const s=document.createElement("script");s.src="d-matn-"+i+".js?v=1";s.onload=res;s.onerror=()=>rej(new Error("matn data "+i));document.head.appendChild(s);});
+  }
+  const raw=window.MATN||{},out={};
+  for(const b in raw){const o={};for(const p of raw[b].split(",")){if(!p)continue;const q=p.split(":");o[q[0]]=+q[1];}out[b]=o;}
+  return out;
 }
 function applySplits(book,list){
   const sm=SPLIT_MAP&&SPLIT_MAP[book.id];
@@ -1609,9 +1617,9 @@ window.addEventListener("hashchange",()=>{
 (function () {
   function go() {
     try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=32"]')) return;
+      if (document.querySelector('script[src*="../sharh-patch.js?v=33"]')) return;
       var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=32";
+      s.src = "../sharh-patch.js?v=33";
       s.async = false;
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
