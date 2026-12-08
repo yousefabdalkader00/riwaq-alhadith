@@ -96,6 +96,98 @@ def clean_cut(text, pos):
     return cut or None
 
 
+def _deharakat(text):
+    """يشيل التشكيل والتطويل مع خريطة ترجع كل حرف مفكوك لموضعه في النص الأصلي."""
+    out = []
+    idxmap = []
+    for i, ch in enumerate(text):
+        if '\u064b' <= ch <= '\u0652' or ch == '\u0670' or ch == '\u0640' or '\u06d6' <= ch <= '\u06ed':
+            continue
+        out.append(ch)
+        idxmap.append(i)
+    return "".join(out), idxmap
+
+
+def _deharakat(text):
+    """يشيل التشكيل والتطويل مع خريطة ترجع كل حرف مفكوك لموضعه في النص الأصلي."""
+    out = []
+    idxmap = []
+    for i, ch in enumerate(text):
+        if '\u064b' <= ch <= '\u0652' or ch == '\u0670' or ch == '\u0640' or '\u06d6' <= ch <= '\u06ed':
+            continue
+        out.append(ch)
+        idxmap.append(i)
+    return "".join(out), idxmap
+
+
+TRIM_CHARS = ' \t\n\r"\u00ab\u00bb\u201c\u201d:،؛.,ـ\u061b'
+_RAW_CONNECTORS = ("صلى الله عليه وسلم", "عليه السلام", "يقول", "قالت", "قال", "أنه", "أن")
+
+
+def _snap_back(text, pos):
+    """يرجّع بداية الكلمة لو القطع وقع جوه كلمة (زي «فقال» بدل «قال»)."""
+    if pos <= 0 or text[pos - 1].isspace():
+        return pos
+    ws = pos
+    while ws > 0 and not text[ws - 1].isspace():
+        ws -= 1
+    return ws if pos - ws <= 3 else pos
+
+
+def _clean_start(cut):
+    """يشيل من أول المتن الصلاة والعلامات وأفعال القول الزيادة (مقارنة بدون تشكيل)."""
+    for _ in range(8):
+        if not cut:
+            return ""
+        bare, idxmap = _deharakat(cut)
+        k = 0
+        while k < len(bare) and bare[k] in TRIM_CHARS:
+            k += 1
+        if k:
+            cut = cut[idxmap[k]:] if k < len(idxmap) else ""
+            continue
+        bare, idxmap = _deharakat(cut)
+        hit = None
+        for pref in _RAW_CONNECTORS:
+            bp = _deharakat(pref)[0]
+            if bare.startswith(bp):
+                hit = bp
+                break
+        if not hit:
+            break
+        n = len(hit)
+        cut = cut[idxmap[n]:] if n < len(idxmap) else ""
+    return cut.strip()
+
+
+def _fallback_matn(text):
+    """متن احتياطي لما مفيش علامة متن: بعد آخر «رسول الله»/«النبي»، وإلا آخر «قال»."""
+    bare, idxmap = _deharakat(text)
+    best = -1
+    for m in ("رسول الله", "النبي"):
+        i = bare.rfind(m)
+        if i >= 0:
+            j = idxmap[i]
+            if j > best:
+                best = j
+                best_end = idxmap[i + len(m) - 1] + 1
+    if best >= 0:
+        cut = _clean_start(text[best_end:])
+        if len(cut.split()) >= 4:
+            return cut, True
+    i = bare.rfind("قال")
+    if i >= 0:
+        cut = _clean_start(text[_snap_back(text, idxmap[i]):])
+        if len(cut) > 300:
+            cut = cut[-300:]
+            sp = cut.find(" ")
+            if sp != -1:
+                cut = cut[sp + 1:]
+        if len(cut.split()) >= 4:
+            return cut.strip(), True
+    return text, False
+
+
 def matn_of(book_id, num, text):
     """يرجّع (المتن, هل هو متن مفصول) — بدون السند قدر الإمكان."""
     try:
@@ -103,19 +195,22 @@ def matn_of(book_id, num, text):
     except Exception:
         pos = None
     if isinstance(pos, int) and 0 < pos < len(text):
-        cut = clean_cut(text, pos)
+        cut = clean_cut(text, _snap_back(text, pos))
         if cut and len(cut) > 20:
             return cut, True
     best = -1
+    bare, idxmap = _deharakat(text)
     for m in MATN_MARKERS:
-        i = text.rfind(m)
-        if i > best:
-            best = i
+        i = bare.rfind(m)
+        if i >= 0:
+            j = idxmap[i]
+            if j > best:
+                best = j
     if best > 0:
-        cut = text[best:].strip()
-        if len(cut) > 20:
+        cut = text[_snap_back(text, best):].strip()
+        if len(cut.split()) >= 4:
             return cut, True
-    return text, False
+    return _fallback_matn(text)
 
 
 def read_state():
