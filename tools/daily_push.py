@@ -51,6 +51,8 @@ def load_book(book):
         with urllib.request.urlopen(url, timeout=120) as r:
             data = json.loads(r.read().decode("utf-8"))
         raw = [(h.get("hadithnumber"), h.get("text") or "") for h in data.get("hadiths", [])]
+        if book["id"] == "malik":
+            raw = [r for r in raw if str(r[0]) != "1856"]
     else:
         buf = b""
         for part in book["src"]:
@@ -253,10 +255,14 @@ def advance(st):
         pos = idx if bi == start else 0
         if pos < len(entries):
             num, text = entries[pos]
-            return book, pos, num, text
+            dup_i = 0
+            for j in range(pos):
+                if str(entries[j][0]) == str(num):
+                    dup_i += 1
+            return book, pos, num, text, dup_i
         print("finished book", book["id"], "(%d hadiths)" % len(entries))
         idx = 0
-    return None, None, None, None
+    return None, None, None, None, None
 
 
 def shorten(text, limit=MAX_TEXT):
@@ -270,11 +276,13 @@ def shorten(text, limit=MAX_TEXT):
     return cut.rstrip("،؛,. ") + "…"
 
 
-def build_message(book, num, text):
+def build_message(book, num, text, dup_i=0):
     """جسم الإشعار = سطر المصدر بس؛ نص الحديث في الصورة."""
     ar_num = str(num).translate(AR_DIGITS)
     body = book["name"] + " · حديث رقم " + ar_num
     link = SITE + "?h=" + book["id"] + ":" + str(num)
+    if dup_i:
+        link += "&i=" + str(dup_i)
     return body, link
 
 
@@ -321,7 +329,7 @@ def prepare_image(today):
     import make_push_image as mpi
 
     st = read_state()
-    book, idx, num, text = advance(st)
+    book, idx, num, text, dup_i = advance(st)
     if book is None:
         print("sequence finished: no more hadiths.", file=sys.stderr)
         raise SystemExit(1)
@@ -359,12 +367,12 @@ def main():
         print("already sent today (%s) — skipping, no duplicate." % today)
         return
 
-    book, idx, num, text = advance(st)
+    book, idx, num, text, dup_i = advance(st)
     if book is None:
         print("sequence finished: no more hadiths.", file=sys.stderr)
         raise SystemExit(1)
 
-    body, link = build_message(book, num, text)
+    body, link = build_message(book, num, text, dup_i)
     print("image_url:", IMAGE_URL or "(none)")
     print("---- message ----")
     print(body)
