@@ -271,10 +271,9 @@ def shorten(text, limit=MAX_TEXT):
 
 
 def build_message(book, num, text):
+    """جسم الإشعار = سطر المصدر بس؛ نص الحديث في الصورة."""
     ar_num = str(num).translate(AR_DIGITS)
-    matn, split = matn_of(book["id"], num, text)
-    limit = MAX_TEXT if split else FULL_TEXT
-    body = "«" + shorten(matn, limit) + "»\n" + book["name"] + " · حديث رقم " + ar_num
+    body = book["name"] + " · حديث رقم " + ar_num
     link = SITE + "?h=" + book["id"] + ":" + str(num)
     return body, link
 
