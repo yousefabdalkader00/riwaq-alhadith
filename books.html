@@ -86,7 +86,8 @@ footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-si
   function apply(c){
     var total=0;ORDER.forEach(function(k){total+=c[k]||0;});
     if(total<1000)return;
-    var rows=document.querySelectorAll('table tbody tr');
+    document.documentElement.setAttribute('data-hadith-total',total);
+    var tb=document.querySelector('table');var rows=tb?tb.querySelectorAll('tbody tr'):[];
     if(rows.length===ORDER.length){
       for(var i=0;i<rows.length;i++){var td=rows[i].querySelectorAll('td')[1];
         if(td&&c[ORDER[i]]!=null&&c[ORDER[i]]>0)td.textContent=ar(c[ORDER[i]]);}
