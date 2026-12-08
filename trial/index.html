@@ -715,15 +715,15 @@ footer{background:var(--paper);color:var(--ink)}
 .mo1-bar a.mini-btn{background:var(--blue);color:#fff}
 /* ===== وضع المتون — شكل ٢: ورقة مصحفية ===== */
 .matn-only.mo2{max-width:680px;margin:0 auto 10px;padding:0;background:#fbf7ec;border:1px solid #d8c9a3;border-radius:7px;box-shadow:inset 0 0 0 4px #fffdf6,inset 0 0 0 5px #e7dcc0;display:flex;overflow:hidden}
-.mo2-side{flex:0 0 38px;display:flex;align-items:flex-start;justify-content:center;padding:14px 0;background:linear-gradient(#f7f0de,#f1e7cd);border-inline-end:1px solid #e2d6b8}
-.mo2-n{font-family:Amiri,serif;font-size:15px;font-weight:700;color:#7a5c22;writing-mode:vertical-rl;letter-spacing:1px}
+.mo2-side{flex:0 0 42px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:14px 0;background:linear-gradient(#f7f0de,#f1e7cd);border-inline-end:1px solid #e2d6b8}
+.mo2-n{font-family:Amiri,serif;font-size:13px;font-weight:700;color:#7a5c22;width:27px;height:27px;display:flex;align-items:center;justify-content:center;border:1px solid #d8c9a3;border-radius:50%;background:#fffdf6;box-shadow:0 0 0 2px #f1e7cd}
 .mo2-body{flex:1 1 auto;min-width:0;padding:14px 14px 0}
 .mo2-meta{font-size:11.5px;color:#8a7444;margin-bottom:8px;line-height:1.8}
 .mo2-t{font-family:Amiri,"Times New Roman",serif;font-size:calc(var(--hsize) + 5px);line-height:2.25;color:#1a1710}
 .mo2-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px -14px 0;padding:9px 12px;border-top:1px dashed #ddcfae;background:#f6efdd}
-.mo2-bar .mini-btn{font-size:12.5px;color:#7a5c22;padding:6px 2px}
+.mo2-bar .mini-btn{font-size:13px;font-weight:700;color:#7a5c22;padding:7px 2px}
 .mo2 .matn-none{font-size:13px;padding-bottom:12px}
-@media(max-width:420px){.mo2-side{flex-basis:32px}.mo2-body{padding:12px 12px 0}.mo2-bar{margin:12px -12px 0}}
+@media(max-width:420px){.mo2-side{flex-basis:38px}.mo2-body{padding:12px 12px 0}.mo2-bar{margin:12px -12px 0}}
 
 .trial-bar{background:#14532d;color:#fff;font-size:13px;text-align:center;padding:6px 10px}
 </style>
@@ -761,7 +761,7 @@ footer{background:var(--paper);color:var(--ink)}
 </div>
 
 <script>window.__RAWDA_BASE="../";</script>
-<script src="next-app.js?v=40"></script>
+<script src="next-app.js?v=41"></script>
 <script>
 (function(){
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
