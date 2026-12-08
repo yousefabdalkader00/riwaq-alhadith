@@ -727,6 +727,7 @@ footer{background:var(--paper);color:var(--ink)}
 <script src="next-app.js?v=40"></script>
 <script>
 (function(){
+  if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){var u=(r.active&&r.active.scriptURL)||(r.waiting&&r.waiting.scriptURL)||(r.installing&&r.installing.scriptURL)||'';if(/OneSignalSDKWorker\.js/.test(u)){r.unregister().catch(function(){});}});}).catch(function(){});});}
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
   if(standalone)return;
   var btn=document.getElementById('installBtn'),dp=null;
