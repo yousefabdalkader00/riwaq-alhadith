@@ -35,6 +35,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: خطوط عربية للصورة
+        run: |
+          mkdir -p fonts
+          curl -sSL -o fonts/NotoNaskhArabic.ttf "https://github.com/google/fonts/raw/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf"
+          curl -sSL -o fonts/NotoKufiArabic.ttf "https://github.com/google/fonts/raw/main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf"
+          ls -l fonts
+
       - name: حساب معاد الإرسال
         id: sched
         env:
@@ -80,6 +87,23 @@ jobs:
           print("skip:", skip, "send_after:", send_after or "now")
           PY
 
+      - name: تجهيز صورة الإشعار
+        id: img
+        if: steps.sched.outputs.skip != '1'
+        env:
+          PUSH_FONT_DIR: fonts
+        run: |
+          python3 tools/daily_push.py --prepare-image
+          git config user.name "rawda-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add push
+          if git diff --cached --quiet; then
+            echo "image unchanged"
+          else
+            git commit -m "push image: $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
+
       - name: إرسال حديث اليوم
         if: steps.sched.outputs.skip != '1'
         env:
@@ -88,6 +112,7 @@ jobs:
           SEND_AFTER: ${{ steps.sched.outputs.send_after }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           EVENT: ${{ github.event_name }}
+          PUSH_IMAGE_URL: ${{ steps.img.outputs.image_url }}
         run: python3 tools/daily_push.py
 
       - name: حفظ الحالة في الريبو
