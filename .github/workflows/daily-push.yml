@@ -11,104 +11,93 @@ on:
         description: "للاختبار فقط: معرّف اشتراك واحد (اتركه فارغًا للإرسال الفعلي لكل المشتركين)"
         required: false
         default: ""
-      test_index:
-        description: "اختياري: رقم الحديث في القائمة (من 0) بدل حديث اليوم. مع معرّف اشتراك فارغ يُرسل لكل المشتركين"
-        required: false
-        default: ""
       test_delay_minutes:
         description: "للاختبار فقط مع المعرّف: جدولة الإرسال بعد كم دقيقة (0 = فورًا)"
         required: false
         default: "0"
+      dry_run:
+        description: "1 = اعرض نص الرسالة فقط بدون إرسال ولا تغيير للحالة"
+        required: false
+        default: ""
 
 permissions:
-  contents: read
+  contents: write
   actions: read
+
+concurrency:
+  group: daily-push
+  cancel-in-progress: false
 
 jobs:
   send:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Send daily hadith
+
+      - name: حساب معاد الإرسال
+        id: sched
         env:
-          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
-          TEST_ID: ${{ github.event.inputs.test_subscription_id }}
-          EVENT: ${{ github.event_name }}
-          TEST_DELAY: ${{ github.event.inputs.test_delay_minutes }}
-          TEST_INDEX: ${{ github.event.inputs.test_index }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+          TEST_DELAY: ${{ github.event.inputs.test_delay_minutes }}
         run: |
           python3 - <<'PY'
-          import os, json, datetime, urllib.request, urllib.error
+          import os, json, datetime, urllib.request
           from zoneinfo import ZoneInfo
           tz = ZoneInfo("Africa/Cairo")
           now = datetime.datetime.now(tz)
-          test = os.environ.get("TEST_ID", "").strip()
-          event = os.environ.get("EVENT")
+          event = os.environ.get("EVENT", "")
           target = now.replace(hour=12, minute=0, second=0, microsecond=0)
-          payload_extra = {}
-          if test:
+          skip = 0
+          send_after = ""
+          if event == "schedule":
+              # نسخ احتياطية: أول جوب ناجح في اليوم هو اللي يبعت
+              api = "https://api.github.com/repos/" + os.environ["REPO"] + "/actions/workflows/daily-push.yml/runs?event=schedule&per_page=20"
+              rq = urllib.request.Request(api, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
+              runs = json.load(urllib.request.urlopen(rq, timeout=30))["workflow_runs"]
+              for r in runs:
+                  created = datetime.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")).astimezone(tz)
+                  if str(r["id"]) != os.environ["RUN_ID"] and created.date() == now.date() and r["conclusion"] in ("success", None) and r["status"] in ("completed", "in_progress", "queued"):
+                      print("An earlier scheduled run today already handled the send:", r["id"], "- skipping.")
+                      skip = 1
+                      break
+              if not skip:
+                  if now < target:
+                      send_after = target.isoformat()
+                  elif now >= target + datetime.timedelta(hours=1):
+                      print("Too late today (after 13:00 Cairo) - skipping.")
+                      skip = 1
+          else:
               delay = int(os.environ.get("TEST_DELAY", "0") or 0)
               if delay > 0:
-                  payload_extra["send_after"] = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=delay)).isoformat()
-          else:
-              # Scheduled runs happen before 12:00 Cairo. OneSignal itself delivers at exactly 12:00 (send_after).
-              # Several runs are scheduled as backups; only the first successful one sends.
-              if event == "schedule":
-                  api = "https://api.github.com/repos/" + os.environ["REPO"] + "/actions/workflows/daily-push.yml/runs?event=schedule&per_page=20"
-                  rq = urllib.request.Request(api, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
-                  runs = json.load(urllib.request.urlopen(rq, timeout=30))["workflow_runs"]
-                  for r in runs:
-                      created = datetime.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")).astimezone(tz)
-                      if str(r["id"]) != os.environ["RUN_ID"] and created.date() == now.date() and r["conclusion"] in ("success", None) and r["status"] in ("completed", "in_progress", "queued"):
-                          print("An earlier scheduled run today already handled the send:", r["id"], "- skipping.")
-                          raise SystemExit(0)
-              if event == "schedule" and now < target:
-                  payload_extra["send_after"] = target.isoformat()
-              elif event == "schedule" and now >= target + datetime.timedelta(hours=1):
-                  print("Too late today (after 13:00 Cairo) - skipping.")
-                  raise SystemExit(0)
-          items = json.load(open("hadith-daily.json", encoding="utf-8"))
-          idx = (now.date() - datetime.date(2026, 11, 29)).days % len(items)
-          if os.environ.get("TEST_INDEX", "").strip():
-              idx = int(os.environ["TEST_INDEX"]) % len(items)
-          h = items[idx]
-          text = "«" + h["text"] + "»\n" + "الراوي: " + h["narrator"] + "\n" + h["book"]
-          if h.get("sharh"):
-              text += "\n\nالشرح المبسط: " + h["sharh"]
-          site = "https://yousefabdalkader00.github.io/rawdat-alhadith/"
-          payload = {
-              "app_id": "7a4e9513-4c4a-4083-a565-8f9540d21cb7",
-              "target_channel": "push",
-              "headings": {"en": "رَوضة الحديث", "ar": "رَوضة الحديث"},
-              "contents": {"en": text, "ar": text},
-              "url": site + "#h=" + h["link"],
-              "chrome_web_icon": site + "favicon-192.png",
-              "chrome_web_badge": site + "favicon-96.png",
-              "ttl": 43200,
-          }
-          payload.update(payload_extra)
-          if test:
-              payload["include_subscription_ids"] = [test]
-          else:
-              payload["included_segments"] = ["Total Subscriptions"]
-          req = urllib.request.Request(
-              "https://api.onesignal.com/notifications?c=push",
-              data=json.dumps(payload).encode("utf-8"),
-              headers={"Content-Type": "application/json; charset=utf-8",
-                       "Authorization": "Key " + os.environ["ONESIGNAL_API_KEY"]},
-              method="POST")
-          try:
-              with urllib.request.urlopen(req, timeout=30) as r:
-                  body = r.read().decode()
-                  print("status", r.status, body[:300])
-          except urllib.error.HTTPError as e:
-              print("HTTP error", e.code, e.read().decode()[:300])
-              raise SystemExit(1)
-          if '"errors"' in body and '"id":""' in body.replace(" ", ""):
-              print("OneSignal reported no recipients")
-              raise SystemExit(1)
-          print("hadith index", idx, "test" if test else "all subscribers", "send_after:", payload.get("send_after", "now"))
+                  send_after = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=delay)).isoformat()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("skip=%d\n" % skip)
+              f.write("send_after=%s\n" % send_after)
+          print("skip:", skip, "send_after:", send_after or "now")
           PY
+
+      - name: إرسال حديث اليوم
+        if: steps.sched.outputs.skip != '1'
+        env:
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+          TEST_ID: ${{ github.event.inputs.test_subscription_id }}
+          SEND_AFTER: ${{ steps.sched.outputs.send_after }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: python3 tools/daily_push.py
+
+      - name: حفظ الحالة في الريبو
+        if: steps.sched.outputs.skip != '1' && github.event.inputs.test_subscription_id == '' && github.event.inputs.dry_run != '1'
+        run: |
+          git config user.name "rawda-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if git diff --quiet -- daily-push-state.json; then
+            echo "state unchanged"
+            exit 0
+          fi
+          git add daily-push-state.json
+          git commit -m "daily push state: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
