@@ -875,7 +875,8 @@ footer{background:var(--paper);color:var(--ink)}
   var APP_ID='7a4e9513-4c4a-4083-a565-8f9540d21cb7';
   var SAFARI_WEB_ID='web.onesignal.auto.18f55e14-9585-4855-a0ee-ea6515e10e22';
   var dir=location.pathname.replace(/[^\/]*$/,'');
-  var SW_PATH=dir.replace(/^\//,'')+'OneSignalSDKWorker.js';
+  var SW_PATH=dir.replace(/^\//,'')+'OneSignalSDKWorker.js';   // مسار نسبي للأصل (OneSignal بيحله من أصل الموقع)
+  var SW_ABS=dir+'OneSignalSDKWorker.js';                      // مسار مطلق لتسجيل العامل من الصفحة
 
   var ua=navigator.userAgent||'';
   var isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -945,7 +946,7 @@ footer{background:var(--paper);color:var(--ink)}
 
   function boot(){
     if(booting)return booting;
-    booting=new Promise(function(res,rej){
+    booting=ensureWorker().then(function(){return new Promise(function(res,rej){
       window.OneSignalDeferred=window.OneSignalDeferred||[];
       OneSignalDeferred.push(function(O){
         O.init({appId:APP_ID,safari_web_id:SAFARI_WEB_ID,serviceWorkerPath:SW_PATH,serviceWorkerParam:{scope:dir},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}})
@@ -962,7 +963,7 @@ footer{background:var(--paper);color:var(--ink)}
       s.async=true;
       s.onerror=function(){rej(new Error('sdk'));};
       document.head.appendChild(s);
-    });
+    });});
     booting.catch(function(){booting=null;});
     return booting;
   }
@@ -1065,15 +1066,32 @@ footer{background:var(--paper);color:var(--ink)}
   });
   if(reEl)reEl.addEventListener('click',function(){ if(canPush&&!(isIOS&&!standalone))recheck(); else {state=detect();render();} });
 
-  /* لو مفيش عامل خدمة مسجل للنطاق، نسجّل العامل الموحّد. OneSignal بيمسك التسجيل بعد كده
-     بنفس الملف (وبيضيف عليه معرّف التطبيق)، فلازم ما نسجّلش تاني لو التسجيل موجود. */
-  try{
-    if('serviceWorker' in navigator){
-      navigator.serviceWorker.getRegistration(dir).then(function(r){
-        if(!r){navigator.serviceWorker.register(SW_PATH,{scope:dir}).catch(function(){});}
+  /* عامل خدمة واحد بس مسموح على النطاق، ولازم يكون OneSignalSDKWorker.js
+     لأن أي عامل تاني بياخد مكانه فمش بيعرض الإشعارات اللي بتوصل.
+     هنا بنشيل أي عامل قديم (زي sw.js) ونسجّل العامل الموحّد لو مش موجود. */
+  var workerFix=null;
+  function ensureWorker(){
+    if(workerFix)return workerFix;
+    workerFix=(function(){
+      if(!('serviceWorker' in navigator))return Promise.resolve();
+      var scope=location.origin+dir;
+      return navigator.serviceWorker.getRegistrations().then(function(rs){
+        var keep=false, kill=[];
+        rs.forEach(function(r){
+          if(r.scope!==scope)return;
+          var u=(r.active&&r.active.scriptURL)||(r.installing&&r.installing.scriptURL)||(r.waiting&&r.waiting.scriptURL)||'';
+          if(u.indexOf('OneSignalSDKWorker.js')>-1){keep=true;}
+          else{kill.push(r.unregister().catch(function(){}));}
+        });
+        return Promise.all(kill).then(function(){
+          if(keep)return;
+          return navigator.serviceWorker.register(SW_ABS,{scope:dir}).catch(function(){});
+        });
       }).catch(function(){});
-    }
-  }catch(e){}
+    })();
+    return workerFix;
+  }
+  ensureWorker();
 
   state=detect();
   render();
