@@ -635,20 +635,9 @@ footer{background:var(--paper);color:var(--ink)}
   font-family:var(--naskh);font-size:15px;line-height:1;display:grid;place-items:center;
   background:linear-gradient(150deg,#2d6a4f,#1b4332);border:1.5px solid var(--accent);color:#ecdcae;
 }
-/* زر التنبيه أيقونة على الموبايل عشان الاسم يفضل كبير */
-@media(max-width:640px){
-  #notifBtn{font-size:0!important;width:34px;height:34px;min-height:34px;padding:0!important;position:relative;border-radius:10px}
-  #notifBtn::before{
-    content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;background:currentColor;
-    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.5a6.5 6.5 0 00-6.5 6.5v4.2L3.4 17.2A1 1 0 004.3 18.7h15.4a1 1 0 00.9-1.5L18.5 13.2V9A6.5 6.5 0 0012 2.5zM12 21.5a2.9 2.9 0 002.8-2.2H9.2A2.9 2.9 0 0012 21.5z'/></svg>") center/contain no-repeat;
-    mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.5a6.5 6.5 0 00-6.5 6.5v4.2L3.4 17.2A1 1 0 004.3 18.7h15.4a1 1 0 00.9-1.5L18.5 13.2V9A6.5 6.5 0 0012 2.5zM12 21.5a2.9 2.9 0 002.8-2.2H9.2A2.9 2.9 0 0012 21.5z'/></svg>") center/contain no-repeat;
-  }
-  #notifBtn[data-on="1"]{background:var(--accent)!important;color:#12241c!important}
-}
 @media(max-width:360px){
   .app-title{font-size:23px!important;padding:0 4px 0 48px!important}
   .app-title::before{height:30px;font-size:13.5px;padding:0 8px;border-radius:9px}
-  #notifBtn{width:31px;height:31px;min-height:31px}
   .icon-btn{font-size:10px;padding:4px 5px;min-height:29px}
   .back-btn{font-size:11px;padding:4px 5px;min-height:29px}
   .topbar-inner{padding:8px 7px 6px;gap:4px}
@@ -679,20 +668,11 @@ footer{background:var(--paper);color:var(--ink)}
 }
 .icon-btn{font-size:10px!important;padding:4px 5px!important;min-height:28px!important;border-radius:9px!important}
 .back-btn{font-size:11px!important;padding:4px 5px!important;min-height:28px!important}
-@media(max-width:640px){
-  #notifBtn{font-size:0!important;width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border-radius:9px!important}
-  #notifBtn::before{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;background:currentColor;
-    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.5a6.5 6.5 0 00-6.5 6.5v4.2L3.4 17.2A1 1 0 004.3 18.7h15.4a1 1 0 00.9-1.5L18.5 13.2V9A6.5 6.5 0 0012 2.5zM12 21.5a2.9 2.9 0 002.8-2.2H9.2A2.9 2.9 0 0012 21.5z'/></svg>") center/contain no-repeat;
-    mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.5a6.5 6.5 0 00-6.5 6.5v4.2L3.4 17.2A1 1 0 004.3 18.7h15.4a1 1 0 00.9-1.5L18.5 13.2V9A6.5 6.5 0 0012 2.5zM12 21.5a2.9 2.9 0 002.8-2.2H9.2A2.9 2.9 0 0012 21.5z'/></svg>") center/contain no-repeat}
-  #notifBtn[data-on="1"]{background:var(--accent)!important;color:#12241c!important}
-}
 @media(min-width:380px){.app-title{font-size:25px!important}}
 @media(min-width:481px){.app-title{font-size:27px!important;padding-inline-start:58px!important}}
 @media(min-width:641px){
   .app-title{font-size:30px!important;padding-inline-start:66px!important}
   .app-title::before{height:36px!important;font-size:15.5px!important;padding:0 11px!important}
-  #notifBtn{font-size:11px!important;width:auto!important;height:auto!important;padding:5px 8px!important}
-  #notifBtn::before{display:none!important}
 }
 @media(min-width:900px){
   .app-title{font-size:36px!important;padding-inline-start:80px!important}
@@ -717,6 +697,116 @@ footer{background:var(--paper);color:var(--ink)}
   text-rendering:optimizeLegibility;
 }
 
+
+/* ===== زرار التنبيه اليومي (الشكل الجديد) ===== */
+.notif-btn{
+  position:relative;display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+  border:1.5px solid #d9c58f;background:#fbf8f1;color:#14532d;
+  font-family:var(--ui);font-size:12.5px;font-weight:700;line-height:1;
+  padding:8px 11px;border-radius:11px;min-height:34px;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.notif-btn:hover{background:#f6f1e2}
+.notif-btn .nb-ico{width:16px;height:16px;display:block;flex:0 0 auto}
+.notif-btn .nb-ico svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.notif-btn .nb-label{white-space:nowrap}
+.notif-btn .nb-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:#b6b0a2;box-shadow:0 0 0 2px #fbf8f1}
+.notif-btn[data-state="off"] .nb-dot{background:#c8a24a}
+.notif-btn[data-state="on"]{background:linear-gradient(150deg,#2d6a4f,#14532d);border-color:#c8a24a;color:#f8f3e3;box-shadow:0 2px 10px rgba(20,83,45,.22)}
+.notif-btn[data-state="on"]:hover{background:linear-gradient(150deg,#2d6a4f,#12402a)}
+.notif-btn[data-state="on"] .nb-dot{background:#c8a24a;box-shadow:0 0 0 2px #1b4a33}
+.notif-btn[data-state="blocked"],
+.notif-btn[data-state="paused"],
+.notif-btn[data-state="error"],
+.notif-btn[data-state="ios-install"]{background:#fdeccb;border-color:#d98a1f;color:#7a4a12}
+.notif-btn[data-state="blocked"] .nb-dot,
+.notif-btn[data-state="paused"] .nb-dot,
+.notif-btn[data-state="error"] .nb-dot,
+.notif-btn[data-state="ios-install"] .nb-dot{background:#d98a1f;box-shadow:0 0 0 2px #fff8e8;animation:nbPulse 1.8s ease-in-out infinite}
+.notif-btn[data-state="unsupported"]{opacity:.72}
+@keyframes nbPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-width:640px){
+  .notif-btn{width:34px;height:34px;min-height:34px;padding:0;justify-content:center;border-radius:11px}
+  .notif-btn .nb-label{display:none}
+  .notif-btn .nb-ico{width:18px;height:18px}
+  .notif-btn .nb-dot{position:absolute;top:5px;inset-inline-start:5px;width:7px;height:7px}
+}
+@media(max-width:360px){
+  .notif-btn{width:31px;height:31px;min-height:31px;border-radius:10px}
+  .notif-btn .nb-ico{width:16px;height:16px}
+}
+
+/* ===== نافذة التنبيه اليومي ===== */
+.nb-back{position:fixed;inset:0;z-index:120;background:rgba(18,32,24,.45);display:flex;align-items:flex-end;justify-content:center}
+.nb-back.hidden{display:none!important}
+.nb-sheet{
+  width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;
+  padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -8px 30px rgba(0,0,0,.18);font-family:var(--ui);color:var(--ink);
+  max-height:88vh;overflow-y:auto;overscroll-behavior:contain;animation:nbUp .22s ease-out;
+}
+@keyframes nbUp{from{transform:translateY(16px);opacity:.5}to{transform:none;opacity:1}}
+@media(min-width:641px){
+  .nb-back{align-items:center;padding:24px}
+  .nb-sheet{border-radius:20px;animation:nbIn .18s ease-out}
+  .nb-grip{display:none}
+}
+@keyframes nbIn{from{transform:scale(.97);opacity:.5}to{transform:none;opacity:1}}
+.nb-grip{width:44px;height:4px;border-radius:99px;background:#e6e1d4;margin:2px auto 12px}
+.nb-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.nb-head-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:linear-gradient(150deg,#2d6a4f,#14532d);color:#ecdcae;box-shadow:0 2px 8px rgba(20,83,45,.2)}
+.nb-head-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nb-head h3{margin:0;font-size:16.5px;font-weight:700;flex:1;line-height:1.5}
+.nb-x{border:0;background:#f4f1e8;color:#6b7280;width:32px;height:32px;border-radius:10px;font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto}
+.nb-status{display:flex;align-items:flex-start;gap:10px;border-radius:14px;padding:12px 14px;border:1px solid #e7e0cd;background:#fbf8f1}
+.nb-status[data-state="on"]{background:#eff6f1;border-color:#bcd8c6}
+.nb-status[data-state="blocked"],
+.nb-status[data-state="paused"],
+.nb-status[data-state="error"],
+.nb-status[data-state="ios-install"]{background:#fff8e8;border-color:#ecd9a8}
+.nb-badge{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:0 0 auto;background:#b6b0a2}
+.nb-status[data-state="on"] .nb-badge{background:#1f8a52}
+.nb-status[data-state="blocked"] .nb-badge,
+.nb-status[data-state="paused"] .nb-badge,
+.nb-status[data-state="error"] .nb-badge,
+.nb-status[data-state="ios-install"] .nb-badge{background:#d98a1f}
+.nb-status-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.nb-status-txt strong{font-size:14.5px;font-weight:700}
+.nb-status-txt span{font-size:13px;color:var(--soft);line-height:1.75}
+.nb-steps{margin:14px 0 0;padding:0;list-style:none;counter-reset:nb}
+.nb-steps li{position:relative;padding:0 32px 10px 0;font-size:13.5px;line-height:1.8;color:var(--ink)}
+.nb-steps li::before{counter-increment:nb;content:counter(nb);position:absolute;right:0;top:2px;width:22px;height:22px;border-radius:50%;background:#14532d;color:#ecdcae;font-size:12px;font-weight:700;display:grid;place-items:center}
+.nb-primary{width:100%;margin-top:16px;border:0;border-radius:13px;padding:13px 16px;font-family:var(--ui);font-size:14.5px;font-weight:700;cursor:pointer;background:linear-gradient(150deg,#2d6a4f,#14532d);color:#f8f3e3;box-shadow:0 3px 12px rgba(20,83,45,.22);min-height:46px}
+.nb-primary:hover{filter:brightness(1.06)}
+.nb-primary[disabled]{opacity:.6;cursor:progress}
+.nb-primary.nb-danger{background:#fff;color:#8a5a2b;border:1.5px solid #e0b455;box-shadow:none}
+.nb-secondary{width:100%;margin-top:9px;border:0;background:transparent;color:#14532d;font-family:var(--ui);font-size:13px;font-weight:700;text-decoration:underline;padding:8px;cursor:pointer}
+.nb-msg{margin:10px 0 0;font-size:13px;line-height:1.7;border-radius:10px;padding:9px 12px}
+.nb-msg.ok{background:#eff6f1;color:#14532d}
+.nb-msg.err{background:#fff3e6;color:#8a4b16}
+.nb-note{margin:14px 0 0;font-size:12px;line-height:1.85;color:var(--soft);border-top:1px solid #f0ece1;padding-top:11px}
+
+/* ===== شريط تفعيل التنبيه داخل الصفحة ===== */
+.nb-bar{max-width:720px;margin:10px auto 0;padding:0 18px}
+.nb-bar.hidden{display:none!important}
+.nb-bar-in{display:flex;align-items:center;gap:10px;background:#fbf8f1;border:1.5px solid #d9c58f;border-radius:14px;padding:10px 12px;font-family:var(--ui);color:#14532d;box-shadow:0 2px 10px rgba(20,83,45,.07)}
+.nb-bar-in[data-state="blocked"],
+.nb-bar-in[data-state="paused"],
+.nb-bar-in[data-state="error"],
+.nb-bar-in[data-state="ios-install"]{background:#fff8e8;border-color:#e0b455;color:#7a4a12}
+.nb-bar-ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;background:linear-gradient(150deg,#2d6a4f,#14532d);color:#ecdcae}
+.nb-bar-in[data-state="blocked"] .nb-bar-ico,
+.nb-bar-in[data-state="paused"] .nb-bar-ico,
+.nb-bar-in[data-state="error"] .nb-bar-ico,
+.nb-bar-in[data-state="ios-install"] .nb-bar-ico{background:linear-gradient(150deg,#e3a63c,#c8861f);color:#fff}
+.nb-bar-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nb-bar-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.nb-bar-txt strong{font-size:13.5px;font-weight:700;line-height:1.5}
+.nb-bar-txt span{font-size:11.5px;line-height:1.6;color:var(--soft)}
+.nb-bar-btn{flex:0 0 auto;border:0;border-radius:10px;background:linear-gradient(150deg,#2d6a4f,#14532d);color:#f8f3e3;font-family:var(--ui);font-size:12.5px;font-weight:700;padding:9px 13px;min-height:36px;cursor:pointer;box-shadow:0 2px 8px rgba(20,83,45,.2)}
+.nb-bar-btn:hover{filter:brightness(1.07)}
+.nb-bar-x{flex:0 0 auto;border:0;background:transparent;color:var(--soft);font-size:14px;width:24px;height:24px;border-radius:8px;cursor:pointer;line-height:1;padding:0}
+@media(max-width:400px){.nb-bar{padding:0 12px}.nb-bar-in{gap:8px;padding:9px 10px}.nb-bar-btn{padding:8px 10px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -726,12 +816,32 @@ footer{background:var(--paper);color:var(--ink)}
     <button id="backBtn" class="back-btn hidden" aria-label="رجوع إلى الصفحة الرئيسية" title="رجوع">→</button>
     <div class="app-title">رَوضة الحديث</div>
     <button id="installBtn" class="icon-btn hidden" aria-label="تثبيت الموقع كتطبيق">تثبيت التطبيق</button>
-    <button id="notifBtn" class="icon-btn hidden" aria-label="تفعيل أو إيقاف التنبيه اليومي بحديث">التنبيه اليومي</button>
+    <button id="notifBtn" class="notif-btn hidden" type="button" data-state="off" aria-haspopup="dialog" aria-expanded="false" aria-label="التنبيه اليومي بحديث — اضغط لعرض الحالة"><span class="nb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8.4A6 6 0 006 8.4c0 6.6-2.6 8.2-2.6 8.2a.9.9 0 00.6 1.6h16a.9.9 0 00.6-1.6S18 15 18 8.4z"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span><span class="nb-label">التنبيه اليومي</span><span class="nb-dot" aria-hidden="true"></span></button>
     <button id="fontDec" class="icon-btn font-btn" aria-label="تصغير الخط" title="تصغير الخط">أ−</button>
     <button id="fontInc" class="icon-btn font-btn" aria-label="تكبير الخط" title="تكبير الخط">أ+</button>
     <button id="srcBtn" class="icon-btn" title="عن المصادر" aria-label="المصادر وحدود التغطية">المصادر</button>
   </div>
 </header>
+
+<div id="nbSheet" class="nb-back hidden" role="dialog" aria-modal="true" aria-labelledby="nbTitle">
+  <div class="nb-sheet" role="document">
+    <div class="nb-grip" aria-hidden="true"></div>
+    <div class="nb-head">
+      <span class="nb-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8.4A6 6 0 006 8.4c0 6.6-2.6 8.2-2.6 8.2a.9.9 0 00.6 1.6h16a.9.9 0 00.6-1.6S18 15 18 8.4z"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span>
+      <h3 id="nbTitle">التنبيه اليومي بحديث</h3>
+      <button type="button" class="nb-x" id="nbClose" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="nb-status" id="nbStatus" data-state="off" aria-live="polite">
+      <span class="nb-badge" aria-hidden="true"></span>
+      <div class="nb-status-txt"><strong id="nbState">…</strong><span id="nbWhy">…</span></div>
+    </div>
+    <ol class="nb-steps hidden" id="nbSteps"></ol>
+    <button type="button" class="nb-primary" id="nbAction">فعّل التنبيه اليومي</button>
+    <button type="button" class="nb-secondary hidden" id="nbRecheck">تحققت من الإعدادات — حدّث الحالة</button>
+    <p class="nb-msg hidden" id="nbMsg" role="status" aria-live="polite"></p>
+    <p class="nb-note">التنبيه بيتبعت كل يوم الساعة ١٢ الضهر، وبيوصل بس لو المتصفح مسموح له يعرض إشعارات الموقع على الجهاز ده.</p>
+  </div>
+</div>
 
 <main class="wrap" id="app"></main>
 
@@ -753,7 +863,6 @@ footer{background:var(--paper);color:var(--ink)}
 <script src="next-app.js?v=52"></script>
 <script>
 (function(){
-  if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){var u=(r.active&&r.active.scriptURL)||(r.waiting&&r.waiting.scriptURL)||(r.installing&&r.installing.scriptURL)||'';if(/OneSignalSDKWorker\.js/.test(u)){r.unregister().catch(function(){});}});}).catch(function(){});});}
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
   if(standalone)return;
   var btn=document.getElementById('installBtn'),dp=null;
@@ -771,82 +880,298 @@ footer{background:var(--paper);color:var(--ink)}
 })();
 </script>
 <script>
+/* ===== التنبيه اليومي: زرار بحالة واضحة + نافذة تفعيل (OneSignal) ===== */
 (function(){
   var b=document.getElementById('notifBtn');
   if(!b)return;
-  if(!('serviceWorker' in navigator)||!('Notification' in window)||!('PushManager' in window)||location.protocol!=='https:'){
+  var back=document.getElementById('nbSheet'),
+      box=document.getElementById('nbStatus'),
+      stEl=document.getElementById('nbState'),
+      whyEl=document.getElementById('nbWhy'),
+      stepsEl=document.getElementById('nbSteps'),
+      actEl=document.getElementById('nbAction'),
+      reEl=document.getElementById('nbRecheck'),
+      msgEl=document.getElementById('nbMsg'),
+      closeEl=document.getElementById('nbClose');
+
+  var APP_ID='7a4e9513-4c4a-4083-a565-8f9540d21cb7';
+  var SAFARI_WEB_ID='web.onesignal.auto.18f55e14-9585-4855-a0ee-ea6515e10e22';
+  var dir=location.pathname.replace(/[^\/]*$/,'');
+  var SW_PATH=dir.replace(/^\//,'')+'OneSignalSDKWorker.js';   // مسار نسبي للأصل (OneSignal بيحله من أصل الموقع)
+  var SW_ABS=dir+'OneSignalSDKWorker.js';                      // مسار مطلق لتسجيل العامل من الصفحة
+
+  var ua=navigator.userAgent||'';
+  var isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var canPush=('serviceWorker' in navigator)&&('Notification' in window)&&('PushManager' in window)&&location.protocol==='https:';
+
+  var OS=null, booting=null, state='off', busy=false, lastFocus=null;
+
+  var TXT={
+    on:{t:'التنبيه مفعّل', w:'هيوصلك حديث جديد كل يوم الساعة ١٢ الضهر على الجهاز ده.', btn:'إيقاف التنبيه', cls:'nb-danger'},
+    off:{t:'التنبيه متوقف', w:'فعّله ويوصلك حديث جديد كل يوم الساعة ١٢ الضهر. مجاني ومن غير أي تسجيل.', btn:'فعّل التنبيه اليومي'},
+    blocked:{t:'الإشعارات مقفولة من المتصفح', w:'المتصفح رافض يعرض إشعارات الموقع، فمش هتوصلك لحد ما تفتحها من إعداداته.', btn:'جرّب التفعيل تاني'},
+    paused:{t:'الاشتراك اتوقف', w:'المتصفح لغى اشتراكك، وده بيحصل لما بيجدّد تصريح الإشعارات. محتاج تفعّله تاني بضغطة.', btn:'إعادة التفعيل'},
+    'ios-install':{t:'محتاج تضيف الموقع للشاشة الرئيسية', w:'الآيفون مش بيدعم إشعارات المواقع من سفاري مباشرة، لازم تفتح الموقع من أيقونته على الشاشة الرئيسية.', btn:'فعّلت الإضافة — افحص تاني'},
+    unsupported:{t:'المتصفح ده مش بيدعم الإشعارات', w:'افتح الموقع من كروم على أندرويد، أو من سفاري على الآيفون بعد إضافته للشاشة الرئيسية.', btn:'افحص تاني'},
+    error:{t:'تعذّر الاتصال بخدمة الإشعارات', w:'اتأكد إن النت شغال وجرّب تاني بعد شوية.', btn:'جرّب تاني'},
+    checking:{t:'بنتحقق من الحالة…', w:'ثانية واحدة.', btn:'…'}
+  };
+  var STEPS={
+    blocked:[
+      'دوس على أيقونة القفل أو «ⓘ» اللي جنب عنوان الموقع في شريط العنوان فوق.',
+      'اختار «الأذونات» أو «إعدادات الموقع».',
+      'دوّر على «الإشعارات» وخليها «السماح».',
+      'ارجع هنا ودوس «جرّب التفعيل تاني».'
+    ],
+    'ios-install':[
+      'افتح الموقع في سفاري.',
+      'دوس زر المشاركة: المربع اللي فوقه سهم طالع.',
+      'اختار «إضافة إلى الشاشة الرئيسية».',
+      'افتح الموقع من الأيقونة الجديدة، وبعدين دوس «فعّل التنبيه».'
+    ]
+  };
+
+  function detect(){
+    if(!canPush)return (isIOS&&!standalone)?'ios-install':'unsupported';
+    if(isIOS&&!standalone)return 'ios-install';
+    var p=(typeof Notification!=='undefined')?Notification.permission:'default';
+    if(p==='denied')return 'blocked';
+    if(p==='granted'){
+      if(!OS)return 'checking';
+      var sub=OS.User&&OS.User.PushSubscription;
+      return (sub&&sub.optedIn)?'on':'paused';
+    }
+    return 'off';
+  }
+
+  function render(){
+    var key=state, t=TXT[key]||TXT.off;
     b.classList.remove('hidden');
-    b.addEventListener('click',function(){
-      alert('التنبيه اليومي غير مدعوم في هذا المتصفح. على الآيفون لازم تضيف التطبيق إلى الشاشة الرئيسية أولًا، وعلى الكمبيوتر لازم يكون الموقع على https.');
-    });
-    return;
+    b.setAttribute('data-state',key);
+    b.setAttribute('aria-label',t.t+' — اضغط للتفاصيل');
+    var lab=b.querySelector('.nb-label');
+    if(lab)lab.textContent=(key==='on')?'التنبيه مفعّل':((key==='blocked'||key==='paused'||key==='ios-install'||key==='error')?'فعّل الإشعارات':'التنبيه اليومي');
+    if(!stEl)return;
+    box.setAttribute('data-state',key);
+    stEl.textContent=t.t;
+    whyEl.textContent=t.w;
+    var steps=STEPS[key];
+    if(steps){stepsEl.innerHTML=steps.map(function(s){return '<li>'+s+'</li>';}).join('');stepsEl.classList.remove('hidden');}
+    else{stepsEl.innerHTML='';stepsEl.classList.add('hidden');}
+    actEl.textContent=busy?'جارٍ التنفيذ…':t.btn;
+    actEl.disabled=busy||key==='checking'||key==='unsupported';
+    actEl.className='nb-primary'+(t.cls?' '+t.cls:'');
+    reEl.classList.toggle('hidden',!(key==='blocked'||key==='ios-install'||key==='error'||key==='unsupported'));
+    renderBar();
   }
-  b.classList.remove('hidden');
-  var OS=null,loading=null,ON='إيقاف التنبيه',OFF='التنبيه اليومي';
-  function setLabel(on){b.textContent=on?ON:OFF;b.setAttribute('data-on',on?'1':'0');}
-  function load(){
-    if(loading)return loading;
-    loading=new Promise(function(res,rej){
+
+  function boot(){
+    if(booting)return booting;
+    booting=ensureWorker().then(function(){return new Promise(function(res,rej){
       window.OneSignalDeferred=window.OneSignalDeferred||[];
-      var dir=location.pathname.replace(/[^\/]*$/,'');
-      OneSignalDeferred.push(async function(O){
-        try{
-          await O.init({appId:'7a4e9513-4c4a-4083-a565-8f9540d21cb7',safari_web_id:'web.onesignal.auto.18f55e14-9585-4855-a0ee-ea6515e10e22',serviceWorkerPath:dir.replace(/^\//,'')+'sw.js',serviceWorkerParam:{scope:dir},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}});
-          OS=O;O.User.PushSubscription.addEventListener('change',function(){setLabel(isOn(O));});O.Notifications.addEventListener('permissionChange',function(){setLabel(isOn(O));});res(O);
-        }catch(e){rej(e);}
+      OneSignalDeferred.push(function(O){
+        O.init({appId:APP_ID,safari_web_id:SAFARI_WEB_ID,serviceWorkerPath:SW_PATH,serviceWorkerParam:{scope:dir},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}})
+          .then(function(){
+            OS=O;
+            try{O.User.PushSubscription.addEventListener('change',function(){state=detect();render();});}catch(e){}
+            try{O.Notifications.addEventListener('permissionChange',function(){state=detect();render();});}catch(e){}
+            res(O);
+          })
+          .catch(rej);
       });
-      var sc=document.createElement('script');sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=true;sc.onerror=function(){rej(new Error('sdk'));};document.head.appendChild(sc);
-    });
-    loading.catch(function(){loading=null;});
-    return loading;
+      var s=document.createElement('script');
+      s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      s.async=true;
+      s.onerror=function(){rej(new Error('sdk'));};
+      document.head.appendChild(s);
+    });});
+    booting.catch(function(){booting=null;});
+    return booting;
   }
-  function isOn(O){return !!(O.Notifications.permission&&O.User.PushSubscription.optedIn);}
-  function resubOff(){try{return localStorage.getItem('rawdat_resub_off')==='1';}catch(e){return false;}}
-  function setResubOff(){try{localStorage.setItem('rawdat_resub_off','1');}catch(e){}}
-  function maybeResubBar(O){
-    if(!O.Notifications.permission)return;
-    if(O.User.PushSubscription.optedIn)return;
-    if(resubOff())return;
-    if(document.getElementById('resubBar'))return;
-    var bar=document.createElement('div');bar.id='resubBar';bar.setAttribute('role','region');bar.setAttribute('dir','rtl');
-    var tb=document.querySelector('.tabbar');var bh=tb?Math.round(tb.getBoundingClientRect().height):0;
-    bar.style.cssText='position:fixed;left:10px;right:10px;bottom:'+(bh+12)+'px;z-index:9000;display:flex;align-items:center;gap:10px;background:var(--panel,#fffdf8);color:var(--ink,#1f2a24);border:1px solid var(--line,#e7dfcd);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.14);font-family:var(--ui,system-ui);font-size:14.5px';
-    var t=document.createElement('span');t.textContent='اشتراكك في التنبيه اليومي وقف — اضغط لتفعيله';t.style.cssText='flex:1;line-height:1.55';
-    var go=document.createElement('button');go.type='button';go.textContent='تفعيل';
-    go.style.cssText='border:0;border-radius:10px;padding:7px 14px;font:inherit;font-weight:700;background:var(--accent,#c8a24a);color:#1f2a24;cursor:pointer';
-    go.addEventListener('click',function(){
-      go.disabled=true;
-      Promise.resolve(O.User.PushSubscription.optIn()).then(function(){
-        try{localStorage.removeItem('rawdat_notif_off');}catch(e){}
-        setLabel(isOn(O));
-        if(isOn(O)){setResubOff();bar.remove();}else{go.disabled=false;}
-      }).catch(function(){go.disabled=false;});
-    });
-    var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','إغلاق');x.textContent='\u00d7';
-    x.style.cssText='border:0;background:transparent;color:var(--soft,#6f7d72);font-size:20px;line-height:1;padding:0 4px;cursor:pointer';
-    x.addEventListener('click',function(){setResubOff();bar.remove();});
-    bar.appendChild(t);bar.appendChild(go);bar.appendChild(x);
-    document.body.appendChild(bar);
+
+  function say(text,ok){
+    if(!msgEl)return;
+    msgEl.textContent=text;
+    msgEl.className='nb-msg '+(ok?'ok':'err');
   }
-  ['pointerenter','touchstart','focus'].forEach(function(ev){b.addEventListener(ev,function(){load().catch(function(){});},{once:true,passive:true});});
-  if(Notification.permission==='granted'){b.disabled=true;load().then(function(O){try{setLabel(isOn(O));if(!isOn(O))maybeResubBar(O);}catch(e){}[500,1500,3500,7000].forEach(function(ms){setTimeout(function(){setLabel(isOn(O));},ms);});b.disabled=false;}).catch(function(){b.disabled=false;});}
-  else setLabel(false);
-  b.addEventListener('click',function(){
-    if(Notification.permission==='denied'){alert('الإشعارات محظورة لهذا الموقع في إعدادات المتصفح. فعّلها من إعدادات الموقع ثم أعد المحاولة.');return;}
-    b.disabled=true;
-    load().then(async function(O){
-      var wasOn=isOn(O);
-      if(wasOn){await O.User.PushSubscription.optOut();try{localStorage.setItem('rawdat_notif_off','1');}catch(e){}setLabel(false);alert('تم إيقاف التنبيه اليومي.');}
-      else{
-        await O.Notifications.requestPermission();
-        if(O.Notifications.permission){await O.User.PushSubscription.optIn();try{localStorage.removeItem('rawdat_notif_off');}catch(e){}}
-        setLabel(isOn(O));
-        if(isOn(O))alert('تم تفعيل التنبيه اليومي.');
-        else if(O.Notifications.permission==='denied')alert('الإشعارات محظورة لهذا الموقع في إعدادات المتصفح. فعّلها من إعدادات الموقع ثم أعد المحاولة.');
-        else alert('لم يتم تفعيل التنبيه: الإذن لم يُمنح. جرّب تاني واضغط «السماح».');
-      }
-    }).catch(function(){alert('تعذّر تفعيل التنبيه الآن. حاول مرة أخرى لاحقًا.');}).then(function(){b.disabled=false;});
+
+  function run(fn){
+    if(busy)return;
+    busy=true;
+    msgEl.className='nb-msg hidden';
+    render();
+    Promise.resolve().then(fn).catch(function(){
+      state='error';
+      say('حصلت مشكلة وانت بتفعّل التنبيه. اتأكد من النت وجرّب تاني.',false);
+    }).then(function(){
+      busy=false;
+      render();
+    });
+  }
+
+  function enable(){
+    run(function(){
+      return boot().then(async function(O){
+        if(Notification.permission==='denied'){state='blocked';say('الإشعارات لسه مقفولة من المتصفح. اتبع الخطوات اللي فوق.',false);return;}
+        if(Notification.permission!=='granted'){await O.Notifications.requestPermission();}
+        if(Notification.permission==='denied'){state='blocked';say('الإشعارات لسه مقفولة من المتصفح. اتبع الخطوات اللي فوق.',false);return;}
+        if(O.Notifications.permission){await O.User.PushSubscription.optIn();}
+        await new Promise(function(r){setTimeout(r,800);});
+        state=detect();
+        if(state==='on')say('تم التفعيل ✓ هيوصلك حديث جديد كل يوم ١٢ الضهر.',true);
+        else if(state==='off')say('لسه محتاج توافق على طلب الإذن اللي هيظهرلك واضغط «السماح».',false);
+        else if(state==='blocked')say('الإشعارات مقفولة من المتصفح. اتبع الخطوات اللي فوق.',false);
+        else say('الإذن لسه مش مكتمل. جرّب تاني بعد لحظة.',false);
+        if(fromBar){fromBar=false;if(state!=='on')openSheet();}
+      });
+    });
+  }
+
+  function disable(){
+    run(function(){
+      return boot().then(async function(O){
+        await O.User.PushSubscription.optOut();
+        await new Promise(function(r){setTimeout(r,500);});
+        state=detect();
+        say('تم إيقاف التنبيه. تقدر تفعّله تاني في أي وقت.',true);
+      });
+    });
+  }
+
+  function recheck(){
+    run(function(){
+      return boot().then(async function(O){
+        await new Promise(function(r){setTimeout(r,300);});
+        state=detect();
+        if(state==='on')say('تمام، الإشعارات مفتوحة والاشتراك شغال ✓',true);
+        else if(state==='blocked')say('لسه مقفولة. راجع الخطوات فوق.',false);
+        else if(state==='paused')say('الإذن مفتوح بس الاشتراك واقف. دوس «إعادة التفعيل».',false);
+        else say('لسه محتاج إذن الإشعارات.',false);
+      });
+    });
+  }
+
+  function openSheet(){
+    if(!back)return;
+    lastFocus=document.activeElement;
+    back.classList.remove('hidden');
+    b.setAttribute('aria-expanded','true');
+    document.body.style.overflow='hidden';
+    state=detect();
+    render();
+    if(canPush&&!(isIOS&&!standalone)&&Notification.permission==='granted'){
+      boot().then(function(){state=detect();render();}).catch(function(){state='error';render();});
+    }
+    setTimeout(function(){if(actEl&&!actEl.disabled)actEl.focus();},80);
+  }
+
+  function closeSheet(){
+    if(!back)return;
+    back.classList.add('hidden');
+    b.setAttribute('aria-expanded','false');
+    document.body.style.overflow='';
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+
+
+  /* ===== شريط التفعيل الظاهر داخل الصفحة ===== */
+  var BAR={
+    off:{t:'فعّل تنبيه الحديث اليومي',w:'هيوصلك حديث جديد كل يوم الساعة ١٢ الضهر. مجاني ومن غير تسجيل.',btn:'تفعيل'},
+    blocked:{t:'الإشعارات مقفولة من المتصفح',w:'مش هتوصلك لحد ما تفتحها من إعدادات الموقع.',btn:'إزاي أفتحها؟'},
+    paused:{t:'الاشتراك اتوقف',w:'المتصفح لغى الاشتراك. ضغطة واحدة ويرجع.',btn:'إعادة التفعيل'},
+    'ios-install':{t:'أضف الموقع للشاشة الرئيسية',w:'الآيفون بيشترط كده عشان الإشعارات تشتغل.',btn:'الخطوات'},
+    error:{t:'تعذّر الاتصال بخدمة الإشعارات',w:'اتأكد إن النت شغال وجرّب تاني.',btn:'جرّب تاني'}
+  };
+  var dismissed=false, fromBar=false, bar=null, barBtn=null;
+  try{dismissed=sessionStorage.getItem('nbBarDismissed')==='1';}catch(e){}
+  (function buildBar(){
+    var app=document.getElementById('app');
+    if(!app||!app.parentNode)return;
+    bar=document.createElement('div');
+    bar.className='nb-bar hidden';
+    bar.id='nbBar';
+    bar.innerHTML='<div class="nb-bar-in" data-state="off">'+
+      '<span class="nb-bar-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8.4A6 6 0 006 8.4c0 6.6-2.6 8.2-2.6 8.2a.9.9 0 00.6 1.6h16a.9.9 0 00.6-1.6S18 15 18 8.4z"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span>'+
+      '<div class="nb-bar-txt"><strong></strong><span></span></div>'+
+      '<button type="button" class="nb-bar-btn"></button>'+
+      '<button type="button" class="nb-bar-x" aria-label="إغلاق الشريط">✕</button></div>';
+    app.parentNode.insertBefore(bar,app);
+    barBtn=bar.querySelector('.nb-bar-btn');
+    barBtn.addEventListener('click',function(){
+      if(state==='off'||state==='paused'){fromBar=true;enable();return;}
+      if(state==='error'){recheck();return;}
+      openSheet();
+    });
+    bar.querySelector('.nb-bar-x').addEventListener('click',function(){
+      dismissed=true;
+      try{sessionStorage.setItem('nbBarDismissed','1');}catch(e){}
+      renderBar();
+    });
+  })();
+  function renderBar(){
+    if(!bar)return;
+    var key=state;
+    if(dismissed||!BAR[key]){bar.classList.add('hidden');return;}
+    var t=BAR[key];
+    bar.querySelector('.nb-bar-in').setAttribute('data-state',key);
+    bar.querySelector('.nb-bar-txt strong').textContent=t.t;
+    bar.querySelector('.nb-bar-txt span').textContent=t.w;
+    if(barBtn)barBtn.textContent=t.btn;
+    bar.classList.remove('hidden');
+  }
+
+  b.addEventListener('click',openSheet);
+  if(closeEl)closeEl.addEventListener('click',closeSheet);
+  if(back)back.addEventListener('click',function(e){if(e.target===back)closeSheet();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&back&&!back.classList.contains('hidden'))closeSheet();});
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'){state=detect();render();}
   });
+  if(actEl)actEl.addEventListener('click',function(){
+    if(state==='on')return disable();
+    if(state==='blocked'||state==='paused'||state==='error')return enable();
+    if(state==='ios-install'||state==='unsupported'){state=detect();render();return;}
+    return enable();
+  });
+  if(reEl)reEl.addEventListener('click',function(){ if(canPush&&!(isIOS&&!standalone))recheck(); else {state=detect();render();} });
+
+  /* عامل خدمة واحد بس مسموح على النطاق، ولازم يكون OneSignalSDKWorker.js
+     لأن أي عامل تاني بياخد مكانه فمش بيعرض الإشعارات اللي بتوصل.
+     هنا بنشيل أي عامل قديم (زي sw.js) ونسجّل العامل الموحّد لو مش موجود. */
+  var workerFix=null;
+  function ensureWorker(){
+    if(workerFix)return workerFix;
+    workerFix=(function(){
+      if(!('serviceWorker' in navigator))return Promise.resolve();
+      var scope=location.origin+dir;
+      return navigator.serviceWorker.getRegistrations().then(function(rs){
+        var keep=false, kill=[];
+        rs.forEach(function(r){
+          if(r.scope!==scope)return;
+          var u=(r.active&&r.active.scriptURL)||(r.installing&&r.installing.scriptURL)||(r.waiting&&r.waiting.scriptURL)||'';
+          if(u.indexOf('OneSignalSDKWorker.js')>-1){keep=true;}
+          else{kill.push(r.unregister().catch(function(){}));}
+        });
+        return Promise.all(kill).then(function(){
+          if(keep)return;
+          return navigator.serviceWorker.register(SW_ABS,{scope:dir}).catch(function(){});
+        });
+      }).catch(function(){});
+    })();
+    return workerFix;
+  }
+  ensureWorker();
+
+  state=detect();
+  render();
+  if(canPush&&!(isIOS&&!standalone)&&Notification.permission==='granted'){
+    boot().then(function(){state=detect();render();}).catch(function(){state='error';render();});
+  }
+  if(/[?&]nbdebug=1/.test(location.search)){
+    window.__nbState=function(s){state=s;render();};
+    window.__nbOpen=openSheet;
+  }
 })();
 </script>
 <script data-goatcounter='https://rawdatalhadith.goatcounter.com/count' async src='//gc.zgo.at/count.js'></script>
@@ -1104,12 +1429,5 @@ dress();
 .cc-b .matn-block{background:#fdfaf2;border-color:#e4d6b8}
 .cc-b .matn-t{color:#3b2f22}
 </style>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
-  });
-}
-</script>
 </body>
 </html>
