@@ -1065,7 +1065,15 @@ footer{background:var(--paper);color:var(--ink)}
   });
   if(reEl)reEl.addEventListener('click',function(){ if(canPush&&!(isIOS&&!standalone))recheck(); else {state=detect();render();} });
 
-  try{if('serviceWorker' in navigator){navigator.serviceWorker.register(SW_PATH,{scope:dir}).catch(function(){});}}catch(e){}
+  /* لو مفيش عامل خدمة مسجل للنطاق، نسجّل العامل الموحّد. OneSignal بيمسك التسجيل بعد كده
+     بنفس الملف (وبيضيف عليه معرّف التطبيق)، فلازم ما نسجّلش تاني لو التسجيل موجود. */
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistration(dir).then(function(r){
+        if(!r){navigator.serviceWorker.register(SW_PATH,{scope:dir}).catch(function(){});}
+      }).catch(function(){});
+    }
+  }catch(e){}
 
   state=detect();
   render();
