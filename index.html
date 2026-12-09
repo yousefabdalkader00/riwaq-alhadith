@@ -1139,6 +1139,10 @@ footer{background:var(--paper);color:var(--ink)}
   /* عامل خدمة واحد بس مسموح على النطاق، ولازم يكون OneSignalSDKWorker.js
      لأن أي عامل تاني بياخد مكانه فمش بيعرض الإشعارات اللي بتوصل.
      هنا بنشيل أي عامل قديم (زي sw.js) ونسجّل العامل الموحّد لو مش موجود. */
+  function registerOS(){
+    return navigator.serviceWorker.register(SW_ABS,{scope:dir}).catch(function(){});
+  }
+
   var workerFix=null;
   function ensureWorker(){
     if(workerFix)return workerFix;
@@ -1153,9 +1157,18 @@ footer{background:var(--paper);color:var(--ink)}
           if(u.indexOf('OneSignalSDKWorker.js')>-1){keep=true;}
           else{kill.push(r.unregister().catch(function(){}));}
         });
+        if(!kill.length)return keep?null:registerOS();
         return Promise.all(kill).then(function(){
-          if(keep)return;
-          return navigator.serviceWorker.register(SW_ABS,{scope:dir}).catch(function(){});
+          /* العامل القديم (sw.js) بيفضل ماسك الصفحة الحالية لحد ما نعمل تحديث،
+             فبنعمل ريفريش واحد بس عشان العامل الجديد يتفعّل ويبقى هو الوحيد. */
+          try{
+            if(sessionStorage.getItem('nbSwReset')!=='1'){
+              sessionStorage.setItem('nbSwReset','1');
+              location.reload();
+              return null;
+            }
+          }catch(e){}
+          return keep?null:registerOS();
         });
       }).catch(function(){});
     })();
