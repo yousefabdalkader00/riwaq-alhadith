@@ -809,7 +809,7 @@ footer{background:var(--paper);color:var(--ink)}
       <h3 id="nbTitle">التنبيه اليومي بحديث</h3>
       <button type="button" class="nb-x" id="nbClose" aria-label="إغلاق">✕</button>
     </div>
-    <div class="nb-status" id="nbStatus" data-state="off">
+    <div class="nb-status" id="nbStatus" data-state="off" aria-live="polite">
       <span class="nb-badge" aria-hidden="true"></span>
       <div class="nb-status-txt"><strong id="nbState">…</strong><span id="nbWhy">…</span></div>
     </div>
@@ -927,7 +927,6 @@ footer{background:var(--paper);color:var(--ink)}
     var key=state, t=TXT[key]||TXT.off;
     b.classList.remove('hidden');
     b.setAttribute('data-state',key);
-    b.setAttribute('aria-pressed',key==='on'?'true':'false');
     b.setAttribute('aria-label',t.t+' — اضغط للتفاصيل');
     var lab=b.querySelector('.nb-label');
     if(lab)lab.textContent=(key==='on')?'التنبيه مفعّل':((key==='blocked'||key==='paused'||key==='ios-install'||key==='error')?'فعّل الإشعارات':'التنبيه اليومي');
