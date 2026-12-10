@@ -20,6 +20,7 @@ const BOOKS = [
   {id:"ahmed",    name:"مسند أحمد",     src:"embed-ahmad", srcLabel:SRC_AHMAD},
   {id:"darimi",   name:"سنن الدارمي",   src:"embed-darimi", srcLabel:SRC_DARIMI},
 ];
+const TOTAL_ROWS = 67283; /* مجموع صفوف الكتب التسعة كما قيست من ملفات البيانات */
 const CACHE_VER = 16;
 const BASE=(typeof window!=="undefined"&&window.__RAWDA_BASE)||"";
 const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
@@ -52,21 +53,52 @@ function normalizeWithMap(s){
    البحث الحر بالاحتواء يجعل «الرحم» تطابق «الرحمن» و«الحد» تطابق «الحديث».
    هنا نطابق كلمة كاملة مع السماح بحرف عطف/جرّ واحد و«ال» التعريف فقط. */
 const TOPIC_RE_CACHE={};
-function topicRe(term){
-  const t=normalize(term);
-  if(!t)return null;
-  if(TOPIC_RE_CACHE[t])return TOPIC_RE_CACHE[t];
-  /* مطابقة كلمة كاملة مع حرف عطف/جرّ واحد قبلها فقط — بلا «ال» اختيارية لئلا تطابق «أمه» كلمة «الأمة» */
-  const body=t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  const re=new RegExp("(?:^|\\s)[وبكلف]?"+body+"(?:$|\\s)");
-  TOPIC_RE_CACHE[t]=re;
-  return re;
+/* مطابقة كلمة واحدة بحدود كلمة:
+   «ال» التعريف اختيارية، ولواحق الصرف الشائعة مسموحة للكلمات الطويلة،
+   والكلمة القصيرة (٢ حرف) تُطابق كاملة فقط لئلا تطابق «الحد» كلمة «الحديث»،
+   والكلمة التي فيها تاء مربوطة تُطابق على نص يحفظ «ة» حتى لا تختلط «العمرة» بـ«عمره». */
+function normKeepTa(s){
+  return String(s||"").replace(DIACRITICS,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ء/g,"ا").replace(/ى/g,"ي")
+    .replace(/[^ء-غف-ي٠-٩0-9\s]/g," ").replace(/\s+/g," ").trim();
 }
-function topicHit(norm,terms){
-  if(!norm)return false;
+const T_SUF4="(?:$|\\s|ا|ه|ات|ين|ون|ان|ها|هم|هن|هما|كم|ك|نا|تين|يه|وا)";
+const T_SUF3="(?:$|\\s)";
+const T_EXACT="(?:$|\\s)";
+const T_POSS="(?:ه|ها|هم|هن|هما|ك|كم|ي|نا)(?:$|\\s)";
+function topicRe(term){
+  const ta=/ة/.test(term);
+  const base=ta?normKeepTa(term):normalize(term);
+  if(!base)return null;
+  const key=(ta?"T:":"N:")+base;
+  if(TOPIC_RE_CACHE[key])return TOPIC_RE_CACHE[key];
+  let body=base;
+  if(body.startsWith("ال")&&body.length>3)body=body.slice(2);
+  const escBody=body.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const pre=body.length>=3?"(?:^|\\s)[وبكلف]?(?:ال)?":"(?:^|\\s)(?:ال)?";
+  let re;
+  if(ta){
+    const tBody=body.replace(/ة$/,"ت");
+    const escT=tBody.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    re=new RegExp(pre+escBody+T_SUF4+"|"+pre+escT+T_POSS);
+  }else{
+    const suf=body.length>=4?T_SUF4:(body.length===3?T_SUF3:T_EXACT);
+    re=new RegExp(pre+escBody+suf);
+  }
+  const obj={re:re,ta:ta};
+  TOPIC_RE_CACHE[key]=obj;
+  return obj;
+}
+function topicHit(row,terms){
+  if(!row)return false;
+  const norm=row.norm||"";
   for(const term of terms){
-    const re=topicRe(term);
-    if(re&&re.test(norm))return true;
+    const r=topicRe(term);
+    if(!r)continue;
+    if(r.ta){
+      const nt=row._ta||(row._ta=normKeepTa(row.t||""));
+      if(r.re.test(nt))return true;
+    }else if(norm&&r.re.test(norm))return true;
   }
   return false;
 }
@@ -456,25 +488,34 @@ function searchBoxHTML(ph){
     <div class="q-msg hidden" id="qmsg" role="alert">اكتب كلمة أو جملة للبحث</div>
     <div class="search-hint">اكتب كلمة أو جملة، واختار من الاقتراحات، أو اضغط «بحث» أو Enter.</div>`;
 }
+function refreshHomeStats(){try{var e=document.getElementById("hsRows");if(e&&totalRows())e.textContent=arNum(totalRows());}catch(e){}}
+function totalRows(){return BOOKS.reduce(function(s,b){return s+((state.books[b.id]||[]).length);},0);}
 function renderHome(){
   backBtn.classList.add("hidden");
   state.currentBook=null;state.scope="all";state.direct=null;state.directIdx=null;state.chapter=null;state.resumeFrom=null;state.topic=null;
   app.innerHTML=`
-    <section class="hero">
+    <section class="home-hero">
       <div class="kicker">الكتب التسعة · بحث فيها جميعًا</div>
       <h1>رَوضة الحديث</h1>
       <p>ابحث بالكلمة أو الجملة في الكتب التسعة كلها من مصادر موثقة معلنة، مع إفصاح واضح عن حدود تغطية كل مصدر، وبحث يتجاهل التشكيل وصور الحروف.</p>
+      <div class="hero-search">${searchBoxHTML("ابحث في كل الكتب… مثال: من كانت هجرته")}</div>
     </section>
-    ${searchBoxHTML("ابحث في كل الكتب… مثال: من كانت هجرته")}
-    <div class="search-hint">البحث يشمل الكتب التسعة. الكتب التي لم تُحمَّل بعد ستُجلب من الإنترنت عند أول بحث، ومنها مسند أحمد والدارمي (يُحمَّلان من ملفات الموقع). الشرح متاح لعدد محدود من الأحاديث، والتفاصيل في «المصادر».</div>
+    <div class="home-stats">
+      <div class="hs"><b>${arNum(BOOKS.length)}</b><span>كتب</span></div>
+      <div class="hs"><b>${arNum(TOPICS.length)}</b><span>موضوعًا</span></div>
+      <div class="hs"><b id="hsRows">${arNum(totalRows()||TOTAL_ROWS)}</b><span>حديثًا في المصادر</span></div>
+    </div>
     <div id="statsCard"></div>
     <div id="favSec"></div>
+    <div class="sec-head"><h2>تصفّح الموضوعات</h2><button type="button" class="sec-more" id="allTopicsBtn">كل المواضيع</button></div>
     <div class="topics" id="topics"></div>
     <div class="filters" id="filters"></div>
     <div class="results-meta" id="rmeta"></div>
     <div id="list"></div>
     <div id="moreWrap"></div>
-    <div class="books-grid" id="grid"></div>`;
+    <div class="sec-head"><h2>الكتب التسعة</h2><span class="sec-more" style="color:var(--soft)">اضغط كتابًا لتصفحه</span></div>
+    <div class="books-grid" id="grid"></div>
+    <div class="search-hint">البحث يشمل الكتب التسعة. الكتب التي لم تُحمَّل بعد ستُجلب من الإنترنت عند أول بحث، ومنها مسند أحمد والدارمي (يُحمَّلان من ملفات الموقع). الشرح متاح لعدد محدود من الأحاديث، والتفاصيل في «المصادر».</div>`;
   const grid=document.getElementById("grid");
   for(const b of BOOKS){
     const el=document.createElement("div");
@@ -718,6 +759,7 @@ async function ensureAllBooks(){
     if(!ok){state.failedBooks[b.id]=true;updateCards();}
   }
   hideOverlay();
+  refreshHomeStats();
 }
 
 function gradeClass(h){
@@ -732,7 +774,7 @@ function baseResults(){
     const terms=state.topic[1];
     for(const b of BOOKS){
       const bl=state.books[b.id];if(!bl)continue;
-      for(const h of bl){if(topicHit(h.norm,terms))pool.push({book:b,h});}
+      for(const h of bl){if(topicHit(h,terms))pool.push({book:b,h});}
     }
     return pool;
   }
@@ -1605,7 +1647,7 @@ const TOPICS=[
 ["النكاح",["النكاح","الزواج","تزوج"]],
 ["الجنائز",["الجنازة","الجنائز","الميت"]],
 ["العلم",["العلم","العالم"]],
-["الزهد",["الزهد","زهد","زاهد","الرقائق"]],
+["الزهد",["الزهد","زهد","زاهد","الزهادة","الرقاق"]],
 ["التوبة",["التوبة","تاب"]],
 ["القرآن",["القرآن","سورة","آية"]],
 ["الرزق والتجارة",["الرزق","رزق","التجارة","البيوع","البيع"]],
@@ -1615,12 +1657,12 @@ const TOPICS=[
 ["النية",["النية","نوى","النيات"]],
 ["صلة الرحم",["الرحم","صلة الرحم"]],
 ["الكذب",["الكذب","كذب","يكذب"]],
-["الغيبة والنميمة",["الغيبة","غيبة","النميمة","نميمة","اغتاب"]],
+["الغيبة والنميمة",["الغيبة","غيبة","النميمة","نميمة","اغتاب","يغتاب","النمام"]],
 ["الربا",["الربا","ربا"]],
-["الحسد",["الحسد","حسد","يحسد","حاسد"]],
-["الشكر",["الشكر","شكر"]],
+["الحسد",["الحسد","حسد","يحسد","حاسد","حسدا"]],
+["الشكر",["الشكر","شكر","الشاكرين","الشكور"]],
 ["الصدق",["الصدق","صدق","يصدق"]],
-["الأمانة",["الأمانة","أمانة","الخيانة","خيانة"]],
+["الأمانة",["الأمانة","أمانة","الخيانة","خيانة","غدر","الغادر","الخائن","أمانات"]],
 ["التسبيح",["التسبيح","سبحان","يسبح"]],
 ["الأذان",["الأذان","أذان"]],
 ["المساجد",["المسجد","المساجد"]],
@@ -1632,16 +1674,16 @@ const TOPICS=[
 ["الحدود",["الحدود","الحد","الزنا","السرقة"]],
 ["الأشربة والخمر",["الخمر","الأشربة","النبيذ"]],
 ["الأطعمة",["الأطعمة","الطعام","الذبائح"]],
-["اللباس والزينة",["اللباس","لباس","الزينة","زينة"]],
-["الطب والمرض",["الطب","المرض","الرقية","الدواء"]],
+["اللباس والزينة",["اللباس","لباس","الزينة","زينة","ثوب","الحلي"]],
+["الطب والمرض",["الطب","المرض","الرقية","الدواء","دواء","الحجامة","المريض"]],
 ["الفتن وأشراط الساعة",["الفتن","الساعة","الفتنة"]],
 ["الجنة والنار",["الجنة","النار"]],
 ["فضل الصحابة",["الصحابة","أصحاب النبي","فضائل الصحابة"]],
 ["رمضان",["رمضان"]],
-["التوكل واليقين",["التوكل","اليقين"]],
-["حقوق المسلم",["حق المسلم","حقوق","المسلم"]],
+["التوكل واليقين",["التوكل","اليقين","المتوكل","يتوكل","مستيقن"]],
+["حقوق المسلم",["حق المسلم","حقوق"]],
 ["النساء والأولاد",["النساء","الولد","الأولاد"]],
-["الأيمان والنذور",["اليمين","النذر","الكفارة"]],
+["الأيمان والنذور",["حلف","يحلف","أقسم","النذر","نذر","الكفارة","كفارة"]],
 ["السفر",["السفر","المسافر"]],
 ["الرؤيا والمنام",["الرؤيا","المنام","الحلم"]]
 ];
@@ -1674,7 +1716,7 @@ function countTopics(){
   for(const b of BOOKS)if(!state.books[b.id])return null;
   for(let i=0;i<TOPICS.length;i++){
     const terms=TOPICS[i][1];let c=0;
-    for(const b of BOOKS){const l=state.books[b.id];for(const h of l){if(topicHit(h.norm,terms))c++;}}
+    for(const b of BOOKS){const l=state.books[b.id];for(const h of l){if(topicHit(h,terms))c++;}}
     out[i]=c;
   }
   return out;
@@ -1810,7 +1852,7 @@ const fIn=document.getElementById("fontInc"),fDe=document.getElementById("fontDe
 if(fIn)fIn.onclick=()=>{if(fontIdx<FONT_STEPS.length-1){fontIdx++;store.set(FONT_KEY,fontIdx);applyFont();fontSample();toast("حجم الخط: "+FONT_NAMES[fontIdx]);}};
 if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);applyFont();fontSample();toast("حجم الخط: "+FONT_NAMES[fontIdx]);}};
 
-window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;}};
+window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;},topicHit,topicRe,normKeepTa};
 const DEEP=parseDeepLink();
 const MC=/[?&]c=([ab])/.exec(location.search);
 if(MC)state.colorStyle=MC[1];

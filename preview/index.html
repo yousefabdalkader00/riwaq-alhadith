@@ -37,6 +37,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&display=swap"></noscript>
+<script id="themeBoot">
+/*design2*/ (function(){try{var s=localStorage.getItem("rawda_theme");
+var t=s||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+</script>
 <style>
 html,body{max-width:100%;overflow-x:hidden}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -813,10 +818,13 @@ footer{background:var(--paper);color:var(--ink)}
   <div class="topbar-inner">
     <button id="backBtn" class="back-btn hidden" aria-label="رجوع إلى الصفحة الرئيسية" title="رجوع">→</button>
     <div class="app-title">رَوضة الحديث</div>
+    <div class="topbar-tools">
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري"><span class="ico-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></span><span class="ico-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg></span></button>
     <button id="installBtn" class="icon-btn hidden" aria-label="تثبيت الموقع كتطبيق">تثبيت التطبيق</button>
     <button id="fontDec" class="icon-btn font-btn" aria-label="تصغير الخط" title="تصغير الخط">أ−</button>
     <button id="fontInc" class="icon-btn font-btn" aria-label="تكبير الخط" title="تكبير الخط">أ+</button>
     <button id="srcBtn" class="icon-btn" title="عن المصادر" aria-label="المصادر وحدود التغطية">المصادر</button>
+    </div>
   </div>
 </header>
 
@@ -1114,5 +1122,229 @@ dress();
 .cc-b .matn-block{background:#fdfaf2;border-color:#e4d6b8}
 .cc-b .matn-t{color:#3b2f22}
 </style>
+
+<style id="design2">
+/* ===================== نظام التصميم ٢.٠ — رَوضة الحديث =====================
+   طبقة التوكنات + الوضع الليلي + توحيد المقاسات والحالات.
+   بتتحمّل بعد كل الأنماط القديمة عشان تلغي القيم المتناثرة بدون ما نلمس المنطق. */
+
+:root{
+  /* ألوان الهوية */
+  --forest:#123b2a;        /* أخضر غابة عميق */
+  --forest-2:#0d2b1e;
+  --forest-3:#1b4d37;
+  --ivory:#f5f0e2;         /* عاجي دافئ */
+  --cream:#fffdf6;         /* كريمي */
+  --gold:#b8934a;          /* ذهبي عتيق */
+  --gold-soft:#d8bd80;
+  --charcoal:#232a26;
+
+  /* أدوار */
+  --paper:var(--ivory);
+  --panel:var(--cream);
+  --ink:var(--charcoal);
+  --soft:#6d7a70;
+  --line:#e4dbc6;
+  --blue:var(--forest);
+  --blue2:var(--forest-2);
+  --tint:#edf1e8;
+  --field:#f2ecdd;
+  --accent:var(--gold);
+  --warn:#8a5a2b;
+  --clampfade:linear-gradient(to top,var(--panel),rgba(255,253,246,0));
+
+  /* مقاسات موحّدة */
+  --r-xs:9px; --r-sm:12px; --r-md:14px; --r-lg:18px; --r-xl:22px;
+  --h-ctl:44px; --h-chip:38px;
+  --shadow-1:0 2px 8px rgba(18,59,42,.06);
+  --shadow-2:0 8px 22px rgba(18,59,42,.10);
+  --shadow-3:0 16px 38px rgba(18,59,42,.16);
+  --ring:0 0 0 3px rgba(184,147,74,.28);
+  --gap:14px;
+}
+
+/* ---------- الوضع الليلي ---------- */
+html[data-theme="dark"]{
+  --paper:#0f1613;
+  --panel:#16211b;
+  --ink:#e9e5d8;
+  --soft:#9db0a4;
+  --line:#27362d;
+  --blue:#2f7a56;
+  --blue2:#1d4f37;
+  --tint:#1b2a22;
+  --field:#131d18;
+  --accent:#d3b169;
+  --warn:#d9a86a;
+  --clampfade:linear-gradient(to top,var(--panel),rgba(22,33,27,0));
+  --shadow-1:0 2px 8px rgba(0,0,0,.35);
+  --shadow-2:0 8px 22px rgba(0,0,0,.45);
+  --shadow-3:0 16px 38px rgba(0,0,0,.55);
+  --ring:0 0 0 3px rgba(211,177,105,.3);
+}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] ::selection{background:#3a4a3f;color:#fff}
+
+/* الهيدر */
+html[data-theme="dark"] .topbar{background:#0c1a14;border-bottom-color:var(--gold)}
+html[data-theme="dark"] .app-title{color:#f3ecd9}
+html[data-theme="dark"] .icon-btn,
+html[data-theme="dark"] .back-btn{background:rgba(255,255,255,.08);color:#efe6cf;border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] .icon-btn:active{background:rgba(255,255,255,.18)}
+
+/* الهيرو */
+html[data-theme="dark"] .hero{background:linear-gradient(155deg,#1d4f37 0%,#153a2a 60%,#0f2a1f 100%);box-shadow:var(--shadow-2)}
+html[data-theme="dark"] .hero .kicker{color:#e2cd97}
+
+/* الكروت والحدود */
+html[data-theme="dark"] .h-card,
+html[data-theme="dark"] .book-card,
+html[data-theme="dark"] .stats-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .sugg,
+html[data-theme="dark"] .ios-hint{background:var(--panel);border-color:var(--line);box-shadow:var(--shadow-1)}
+
+/* نصوص الحديث */
+html[data-theme="dark"] .h-text,
+html[data-theme="dark"] .isnad-text,
+html[data-theme="dark"] .h-excerpt{color:#e6e2d5}
+html[data-theme="dark"] .h-num{background:var(--tint);color:#a9d3ba;border-color:#2d4437}
+html[data-theme="dark"] .h-bab{color:var(--accent)}
+html[data-theme="dark"] .h-card .src-links{background:#131d18;border-color:var(--line);color:var(--soft)}
+html[data-theme="dark"] .isnad-text{background:#131d18;border-inline-start-color:var(--accent)}
+html[data-theme="dark"] .grade-chip{background:var(--tint);color:#a9d3ba;border-color:#2d4437}
+html[data-theme="dark"] .grade-chip.weak{background:#33251a;color:#e8c08a;border-color:#4a3623}
+html[data-theme="dark"] .weak-reason{background:#2a2016;border-color:#4a3623;color:#e2bd8d}
+
+/* المتون والشروح (قيم ثابتة في الأنماط القديمة) */
+html[data-theme="dark"] .matn-block{background:#131d18;border-color:var(--line)}
+html[data-theme="dark"] .matn-h{color:#a9d3ba}
+html[data-theme="dark"] .matn-t{color:#e9e5d8}
+html[data-theme="dark"] .matn-none{color:var(--soft)}
+html[data-theme="dark"] .matn-only .isnad-text{background:#131d18;border-color:#3a3020;color:#cfc9ba}
+html[data-theme="dark"] .matn-only.mo1{background:transparent}
+html[data-theme="dark"] .mo1-box{background:#131d18;border-color:var(--line)}
+html[data-theme="dark"] .mo1-t{color:#e9e5d8}
+html[data-theme="dark"] .mo1-bar{background:#101a15;border-top-color:var(--line)}
+html[data-theme="dark"] .mo1-bar .mini-btn{background:transparent;color:#a9d3ba;border-color:#2f7a56}
+html[data-theme="dark"] .mo1-bar a.mini-btn{background:#2f7a56;color:#0f1613}
+html[data-theme="dark"] .matn-only.mo2{background:#131d18;border-color:#3a3020;box-shadow:inset 0 0 0 4px #16211b,inset 0 0 0 5px #2c2a20}
+html[data-theme="dark"] .mo2-side{background:linear-gradient(#16211b,#131d18);border-inline-end-color:#3a3020}
+html[data-theme="dark"] .mo2-n{background:#16211b;border-color:#3a3020;box-shadow:0 0 0 2px #131d18;color:#d3b169}
+html[data-theme="dark"] .mo2-meta{color:#a89a78}
+html[data-theme="dark"] .mo2-t{color:#eee8da}
+html[data-theme="dark"] .mo2-bar{background:#101a15;border-top-color:#3a3020}
+html[data-theme="dark"] .mo2-bar .mini-btn{color:#d3b169}
+html[data-theme="dark"] .style-pick .mini-btn{border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .style-pick .mini-btn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* الشرائح والتبويبات */
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .seg .chip,
+html[data-theme="dark"] .topics-seg .chip{background:var(--panel);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .seg .chip.on,
+html[data-theme="dark"] .topics-seg .chip.on{background:var(--blue);border-color:var(--blue);color:#08120d}
+html[data-theme="dark"] .seg-b{background:var(--panel);color:var(--ink)}
+html[data-theme="dark"] .seg-b.on{background:var(--blue);color:#08120d}
+
+/* النوافذ والطبقات */
+html[data-theme="dark"] .modal-back{background:rgba(4,8,6,.66)}
+html[data-theme="dark"] .modal{background:var(--panel)}
+html[data-theme="dark"] .overlay{background:rgba(12,18,15,.82)}
+html[data-theme="dark"] .overlay .panel{background:var(--panel)}
+html[data-theme="dark"] .spinner{border-color:var(--line);border-top-color:var(--accent)}
+html[data-theme="dark"] .toast{background:#2f7a56 !important;color:#08120d !important}
+
+/* ---------- توحيد الحالات والمقاسات ---------- */
+.sb-wrap input,.search-input,input[type=search],input[type=text],select,textarea{
+  min-height:var(--h-ctl);border-radius:var(--r-md);
+}
+button,.chip,.seg-b,.mini-btn,.act,.b-open{
+  min-height:var(--h-chip);
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .08s ease,box-shadow .15s ease;
+}
+button:active,.chip:active,.seg-b:active,.mini-btn:active,.act:active{transform:scale(.985)}
+button:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:none;box-shadow:var(--ring);
+}
+.h-card,.book-card,.stats-card,.panel,.modal,.sugg{border-radius:var(--r-lg)}
+.chip,.seg-b,.icon-btn,.act,.mini-btn{border-radius:var(--r-sm)}
+img,svg{max-width:100%}
+
+/* ---------- الهيدر: مجموعة أدوات ---------- */
+.topbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px}
+.app-title{flex:1 1 auto;min-width:0}
+.topbar-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#themeBtn{min-width:var(--h-ctl);width:var(--h-ctl);padding:0;display:inline-grid;place-items:center}
+#themeBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="light"] #themeBtn .ico-moon{display:none}
+html[data-theme="dark"] #themeBtn .ico-sun{display:none}
+
+/* ---------- الرئيسية ٢.٠ ---------- */
+.home-hero{position:relative;overflow:hidden;background:linear-gradient(155deg,var(--forest-3) 0%,var(--forest) 55%,var(--forest-2) 100%);
+  border-radius:var(--r-xl);padding:26px 20px 22px;box-shadow:var(--shadow-2);margin-bottom:var(--gap)}
+.home-hero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,147,74,.22),rgba(184,147,74,0) 70%);pointer-events:none}
+.home-hero .kicker{color:var(--gold-soft);font-weight:700;font-size:13px;letter-spacing:.3px;margin-bottom:6px}
+.home-hero h1{font-family:var(--naskh);font-size:clamp(26px,7vw,34px);line-height:1.6;color:#fff;margin-bottom:8px}
+.home-hero p{color:rgba(255,255,255,.82);font-size:13.5px;line-height:1.95;max-width:44ch}
+.home-hero .hero-search{margin-top:16px}
+.home-hero .sb-wrap input{background:#fffdf6;border:0;box-shadow:var(--shadow-1)}
+.home-hero .sb-wrap .btn,.home-hero .sb-wrap button{background:var(--gold);color:#20180a;font-weight:800;border:0}
+
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 var(--gap)}
+.home-stats .hs{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 8px;text-align:center;box-shadow:var(--shadow-1)}
+.home-stats .hs b{display:block;font-size:19px;color:var(--blue);font-weight:800;line-height:1.4}
+html[data-theme="dark"] .home-stats .hs b{color:#a9d3ba}
+.home-stats .hs span{font-size:11.5px;color:var(--soft)}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 2px 10px}
+.sec-head h2{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:0}
+.sec-head .sec-more{font-size:12.5px;color:var(--accent);font-weight:700;background:none;border:0;min-height:auto;padding:4px}
+html[data-theme="dark"] .sec-head .sec-more{color:var(--gold-soft)}
+
+.books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.book-card .b-open{width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:13px 12px;box-shadow:var(--shadow-1)}
+.book-card .b-open:active{border-color:var(--accent)}
+@media (max-width:420px){ .home-stats{grid-template-columns:repeat(3,1fr)} .books-grid{grid-template-columns:repeat(2,1fr)} }
+
+/* العناصر المكرّرة تحت عنوان القسم */
+#topics .f-lab,#topics #tpAll{display:none !important}
+
+/* ---------- إصلاحات تباين الوضع الليلي ---------- */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] select,
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea{background:var(--field);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] option{background:var(--panel);color:var(--ink)}
+html[data-theme="dark"] .tp-c,
+html[data-theme="dark"] .search-hint,
+html[data-theme="dark"] .results-meta,
+html[data-theme="dark"] .b-state,
+html[data-theme="dark"] .src-line{color:#a9bcae}
+html[data-theme="dark"] .tp-ico{background:var(--tint);color:#a9d3ba}
+html[data-theme="dark"] .f-lab{color:#c9b98f}
+html[data-theme="dark"] .f-group select{background:var(--field);color:var(--ink)}
+html[data-theme="dark"] .b-open{background:var(--panel);color:var(--ink)}
+
+</style>
+<script>
+/*design2*/ (function(){
+  var btn=document.getElementById("themeBtn");if(!btn)return;
+  function sync(){var t=document.documentElement.getAttribute("data-theme")||"light";
+    btn.setAttribute("aria-pressed",t==="dark"?"true":"false");
+    btn.setAttribute("aria-label",t==="dark"?"التبديل إلى الوضع النهاري":"التبديل إلى الوضع الليلي");}
+  btn.addEventListener("click",function(){
+    var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+    document.documentElement.setAttribute("data-theme",t);
+    try{localStorage.setItem("rawda_theme",t);}catch(e){}
+    sync();});
+  sync();
+  var at=document.getElementById("allTopicsBtn");
+  if(at&&typeof window.openAllTopics==="function")at.addEventListener("click",window.openAllTopics);
+})();
+</script>
 </body>
 </html>
