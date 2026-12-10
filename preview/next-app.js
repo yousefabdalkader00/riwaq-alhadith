@@ -1460,6 +1460,8 @@ document.getElementById("srcBtn").onclick=()=>{
     <p>لم نعثر على مصدر آلي موثوق للنسخ ضمن المصادر التي تحققنا منها، لذلك لا تُعرض أحكام نسخ آليًا.</p>
     <h4>التخزين المؤقت والعمل دون إنترنت</h4>
     <p>مسند أحمد وسنن الدارمي يُحمَّلان من ملفات الموقع نفسه عند أول فتح أو بحث. بقية الكتب و«الأربعون القدسية» تُجلب من مصادرها عبر الإنترنت عند أول فتح ثم تُخزَّن على جهازك (IndexedDB) للفتح الفوري لاحقًا؛ الشروح تُجلب من OpenITI وقت الفتح وتحتاج اتصالًا.</p>
+    <h4>الخصوصية</h4>
+    <p>لا حسابات ولا تسجيل دخول، ولا نرسل أي شيء تكتبه إلى خادم. المفضلة والملاحظات ومواضع القراءة والإحصاءات تُحفظ في متصفح جهازك فقط، ويمكنك تصديرها أو مسحها في أي وقت من «بياناتي». لا إعلانات ولا بكسلات تتبّع؛ يُستخدم عدّاد زيارات بسيط بلا كوكيز لتقدير عدد القراء.</p>
     <h4>تخزين الجهاز</h4>
     <p>الكتب المحفوظة على جهازك تُفتح أسرع. يمكنك مسحها، وستُجلب من الإنترنت مرة أخرى عند الحاجة.</p>
     <div class="danger-box"><div id="clearAsk"><button type="button" class="danger-btn" id="clearCache">مسح الكتب المحفوظة على جهازي…</button></div></div>`;
@@ -1563,16 +1565,60 @@ function toggleFav(book,h,btn){
   if(btn){const on=!was;btn.classList.toggle("on",on);btn.textContent=on?"★ في المفضلة":"☆ مفضلة";btn.setAttribute("aria-pressed",String(on));}
   renderFavSection();
 }
+function myData(){
+  return {app:"rawdat-alhadith", v:2, exported:new Date().toISOString(),
+    favorites:favs, notes:notesMap(), progress:prog, stats:stats};
+}
+function openMyData(){
+  lastFocus=document.activeElement;
+  const nf=favs.length, nn=Object.keys(notesMap()).length, np=Object.keys(prog||{}).length, nr=(stats&&stats.total)||0;
+  modalBody.innerHTML=`<h3>بياناتي على هذا الجهاز</h3>
+    <p class="src-line" style="margin:6px 0 12px">المفضلة: ${arNum(nf)} · الملاحظات: ${arNum(nn)} · مواضع القراءة: ${arNum(np)} · أحاديث مقروءة: ${arNum(nr)}</p>
+    <p class="src-line" style="margin:0 0 12px">كل هذه البيانات محفوظة على جهازك فقط. يمكنك تصديرها كملف، أو استيراد ملف صدّرته سابقًا.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="mini-btn" id="expBtn">تصدير بياناتي</button>
+      <button type="button" class="mini-btn" id="impBtn">استيراد ملف</button>
+      <button type="button" class="mini-btn" id="dataClose">إغلاق</button>
+    </div>
+    <input type="file" id="impFile" accept="application/json,.json" style="display:none">`;
+  modalBack.classList.remove("hidden");
+  document.getElementById("dataClose").onclick=closeModal;
+  document.getElementById("expBtn").onclick=()=>{
+    const blob=new Blob([JSON.stringify(myData(),null,1)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="rawdat-my-data-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a);a.click();a.remove();
+    toast("تم تصدير ملف بياناتك");
+  };
+  const fi=document.getElementById("impFile");
+  document.getElementById("impBtn").onclick=()=>fi.click();
+  fi.onchange=()=>{
+    const f=fi.files&&fi.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const d=JSON.parse(rd.result);
+        if(Array.isArray(d.favorites)){favs=d.favorites;store.set(FAV_KEY,favs);}
+        if(d.notes&&typeof d.notes==="object"){notes=d.notes;store.set(NOTES_KEY,notes);}
+        if(d.progress&&typeof d.progress==="object"){prog=d.progress;store.set(PROG_KEY,prog);}
+        if(d.stats&&typeof d.stats==="object"){stats=d.stats;store.set(STATS_KEY,stats);}
+        closeModal();renderFavSection();renderStats();toast("تم استيراد بياناتك");
+      }catch(e){toast("الملف غير صالح");}
+    };
+    rd.readAsText(f);
+  };
+}
 function renderFavSection(){
   const el=document.getElementById("favSec");if(!el)return;
-  if(!favs.length){el.innerHTML="";return;}
-  el.innerHTML=`<section class="fav-sec"><h3>المفضلة (${arNum(favs.length)})</h3>`+
+  if(!favs.length){el.innerHTML=`<div class="mydata-row"><button type="button" class="mini-btn" id="myDataBtn">بياناتي (تصدير/استيراد)</button></div>`;const b=document.getElementById("myDataBtn");if(b)b.onclick=openMyData;return;}
+  el.innerHTML=`<div class="mydata-row"><button type="button" class="mini-btn" id="myDataBtn">بياناتي (تصدير/استيراد)</button></div><section class="fav-sec"><h3>المفضلة (${arNum(favs.length)})</h3>`+
     favs.slice(0,50).map((f,i)=>{
       const b=BOOKS.find(x=>x.id===f.b);
       return `<div class="fav-item"><button type="button" class="fav-open" data-fi="${i}"><span class="fav-book">${b?esc(b.name):esc(f.b)} · حديث ${arNum(f.n)}</span><span class="fav-snip">${esc(f.s||"")}</span></button><button type="button" class="fav-del" data-del="${i}" aria-label="إزالة من المفضلة">×</button></div>`;
     }).join("")+`</section>`;
   el.querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>{const f=favs[+b.dataset.fi];if(f)openBook(f.b,f.n);});
   el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del;favs.splice(i,1);store.set(FAV_KEY,favs);renderFavSection();toast("أُزيل من المفضلة");});
+  const mdb=document.getElementById("myDataBtn");if(mdb)mdb.onclick=openMyData;
 }
 
 /* ---- ٢) المتابعة من حيث توقفت ---- */
