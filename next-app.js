@@ -766,6 +766,15 @@ function gradeClass(h){
   const t=(h.g||[]).map(x=>x[1]).join(" ");
   return {sahih:/صحيح/.test(t),hasan:/حسن/.test(t),weak:!!h.weak};
 }
+function qTerms(q){return String(q||"").split(/\s+/).filter(Boolean);}
+const AR2EN=s=>String(s||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+function rowScore(norm,q,terms){
+  if(!norm)return 0;
+  if(norm.includes(q))return 3;
+  if(terms.length>1){for(const t of terms)if(!norm.includes(t))return 0;return 2;}
+  return 0;
+}
+function isNumQuery(q){return /^[0-9٠-٩]+$/.test(String(q||"").trim());}
 function baseResults(){
   const q=normalize(state.query||"");
   const book=state.currentBook;
@@ -778,11 +787,17 @@ function baseResults(){
     }
     return pool;
   }
+  const terms=qTerms(q);
+  const numeric=isNumQuery(state.query);
   if(!book){
     for(const b of BOOKS){
       const l=state.books[b.id];
       if(!l)continue;
-      for(const h of l)if(q&&h.norm.includes(q))pool.push({book:b,h});
+      for(const h of l){
+        const sc=q?rowScore(h.norm,q,terms):0;
+        if(sc)pool.push({book:b,h,sc});
+        else if(numeric&&AR2EN(h.n)===AR2EN(state.query))pool.push({book:b,h,sc:4});
+      }
     }
     return pool;
   }
@@ -808,13 +823,22 @@ function baseResults(){
   if(state.scope==="all"&&q){
     for(const b of BOOKS){
       const bl=state.books[b.id];if(!bl)continue;
-      for(const h of bl)if(h.norm.includes(q))pool.push({book:b,h});
+      for(const h of bl){
+        const sc=rowScore(h.norm,q,terms);
+        if(sc)pool.push({book:b,h,sc});
+        else if(numeric&&AR2EN(h.n)===AR2EN(state.query))pool.push({book:b,h,sc:4});
+      }
     }
   }else{
     let arr=l;
     if(state.chapter)arr=l.slice(state.chapter.from,state.chapter.to+1);
     if(!q&&state.resumeFrom){const ri=arr.findIndex(x=>String(x.n)===String(state.resumeFrom));if(ri>0)arr=arr.slice(ri);}
-    for(const h of arr)if(!q||h.norm.includes(q))pool.push({book,h});
+    for(const h of arr){
+      if(!q){pool.push({book,h});continue;}
+      const sc=rowScore(h.norm,q,terms);
+      if(sc)pool.push({book,h,sc});
+      else if(numeric&&AR2EN(h.n)===AR2EN(state.query))pool.push({book,h,sc:4});
+    }
   }
   return pool;
 }
@@ -829,6 +853,7 @@ function applyFilters(pool){
   if(state.sort==="num")r=r.slice().sort((a,b)=>(a.book.id===b.book.id?0:BOOKS.indexOf(a.book)-BOOKS.indexOf(b.book))||(+a.h.n-+b.h.n));
   else if(state.sort==="short")r=r.slice().sort((a,b)=>a.h.t.length-b.h.t.length);
   else if(state.sort==="long")r=r.slice().sort((a,b)=>b.h.t.length-a.h.t.length);
+  else r=r.slice().sort((a,b)=>(b.sc||0)-(a.sc||0));
   return r;
 }
 
@@ -854,7 +879,7 @@ function renderFilters(pool){
     html+=`<div class="f-group" role="group" aria-label="الكتب"><span class="f-lab">الكتب (اختياري)</span><div class="seg">`+BOOKS.filter(b=>counts[b.id]).map(b=>`<button type="button" class="chip${state.fBooks.has(b.id)?" on":""}" data-fb="${b.id}" aria-pressed="${state.fBooks.has(b.id)}">${state.fBooks.has(b.id)?"✓ ":""}${b.name} (${arNum(counts[b.id])})</button>`).join("")+`</div></div>`;
   }
   html+=seg("grade","الحكم",[["","الكل"],["sahih","صحيح"],["hasan","حسن"],["weak","ضعيف"]],state.fGrade);
-  html+=`<div class="f-group f-sel"><label class="f-lab" for="fSort">الترتيب</label><select id="fSort"><option value="">الافتراضي</option><option value="num"${state.sort==="num"?" selected":""}>برقم الحديث</option><option value="short"${state.sort==="short"?" selected":""}>الأقصر أولًا</option><option value="long"${state.sort==="long"?" selected":""}>الأطول أولًا</option></select></div>
+  html+=`<div class="f-group f-sel"><label class="f-lab" for="fSort">الترتيب</label><select id="fSort"><option value="">الأكثر صلة</option><option value="num"${state.sort==="num"?" selected":""}>برقم الحديث</option><option value="short"${state.sort==="short"?" selected":""}>الأقصر أولًا</option><option value="long"${state.sort==="long"?" selected":""}>الأطول أولًا</option></select></div>
   <div class="src-links">التصفية بالحكم تعرض فقط الأحاديث التي سجّل مصدر البيانات حكمًا لها؛ التطبيق لا يحكم على أي حديث بنفسه.</div></section>`;
   el.innerHTML=html;
   el.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{const id=b.dataset.fb;state.fBooks.has(id)?state.fBooks.delete(id):state.fBooks.add(id);refreshList();});
@@ -908,6 +933,7 @@ function refreshList(){
     if(state.tab==="qudsi")base="أحاديث قدسية مطابقة · المصدر: الأربعون القدسية (hadith-api). التغطية بحسب المصدر وقد لا تكون شاملة.";
     else if(state.tab==="weak")base="أحاديث حكم عليها أحد المحدثين بالضعف في المصدر.";
     else if(state.topic)base="موضوع: "+esc(state.topic[0])+" · البحث في الكتب التسعة";
+    if(q&&isNumQuery(state.query))base+=" · بحث برقم الحديث";
     else if(state.chapter)base="باب: "+esc(state.chapter.name)+" · من «"+esc(book.name)+"»";
     else if(q){
       const inAll=(state.scope==="all"||!book);
@@ -982,12 +1008,15 @@ function renderPage(){
 function highlightHTML(h,q){
   if(!q)return esc(h.t);
   const {norm,map}=normalizeWithMap(h.t);
-  const ranges=[];let idx=0;
-  for(;;){
-    const i=norm.indexOf(q,idx);
-    if(i<0)break;
-    ranges.push([map[i],map[Math.min(i+q.length-1,map.length-1)]+1]);
-    idx=i+q.length;
+  const ranges=[];
+  for(const t of qTerms(q)){
+    let idx=0;
+    for(;;){
+      const i=norm.indexOf(t,idx);
+      if(i<0)break;
+      ranges.push([map[i],map[Math.min(i+t.length-1,map.length-1)]+1]);
+      idx=i+t.length;
+    }
   }
   if(!ranges.length)return esc(h.t);
   // دمج المتداخلات
