@@ -341,3 +341,7 @@ html[data-theme="dark"] .lib-row .mini-btn{background:var(--panel);color:var(--i
 .h-card a[href]{display:inline-flex;align-items:center;min-height:34px;padding:0 4px}
 /* متن حديث اليوم: مقاس وتباعد أريح للتشكيل */
 .dc-t{font-size:16.5px!important;line-height:2.6!important}
+/* أزرار داخل بطاقة الحديث تبان كأزرار مش نص عريان */
+.h-card .mini-btn{background:var(--field);border:1px solid var(--line);border-radius:11px;
+  min-height:36px;padding:6px 12px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.h-card .mini-btn.hidden{display:none!important}
