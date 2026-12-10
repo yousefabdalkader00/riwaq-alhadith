@@ -2186,6 +2186,20 @@ if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);appl
 window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;},topicHit,topicRe,normKeepTa,
   get bms(){return bms;},get lists(){return lists;},get goal(){return goal;},get acts(){return acts;},
   openBm,openBmList,openLists,openAddToList,openGoal,openActivity,isBm,inList,logAct};
+/* ---- حالة الاتصال بالإنترنت ---- */
+function renderNetBar(){
+  let el=document.getElementById("netBar");
+  if(navigator.onLine){if(el)el.remove();return;}
+  if(!el){
+    el=document.createElement("div");
+    el.id="netBar";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+    el.textContent="لا يوجد اتصال — تعرض النسخة المحفوظة على جهازك";
+    document.body.appendChild(el);
+  }
+}
+window.addEventListener("online",()=>{renderNetBar();try{toast("رجع الاتصال بالإنترنت");}catch(e){}});
+window.addEventListener("offline",renderNetBar);
+renderNetBar();
 const DEEP=parseDeepLink();
 const MC=/[?&]c=([ab])/.exec(location.search);
 if(MC)state.colorStyle=MC[1];
