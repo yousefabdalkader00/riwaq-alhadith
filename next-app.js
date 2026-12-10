@@ -580,7 +580,7 @@ function renderBookView(){
   app.innerHTML=`
     <div class="book-head"><h2>${book.name}</h2></div>
     <div class="book-sub">${arNum(list.length)} حديثًا · المصدر: ${book.srcLabel||(book.src==="fawaz"?SRC_FAWAZ:SRC_AB)}</div>
-    ${book.src==="embed-ahmad"?`<div class="src-line" style="text-align:center">استخراج آلي من ملف الشاملة، فُحص ذاتيًا ولم يُقابَل بعد بشاهد مستقل؛ ١٠ أرقام مطبوعة غير مكتوبة في ملف الشاملة نفسه نصُّها مدموج في الأحاديث المجاورة، و٩١ حديث «الملحق المستدرك» مرقمة «ملحق N».</div>`:""}
+    ${book.src==="embed-ahmad"?`<div class="src-line" style="text-align:center">استخراج آلي من ملف الشاملة، فُحص ذاتيًا ولم يُقابَل بعد بشاهد مستقل؛ ١٠ أرقام مطبوعة غير مكتوبة في ملف الشاملة نفسه نصُّها مدموج في الأحاديث المجاورة، و٩١ حديث «الملحق المستدرك» مرقمة بأرقام تبدأ بكلمة «ملحق».</div>`:""}
     ${book.note?`<div class="notice"><b>تنبيه عن اكتمال المصدر:</b> ${book.note}</div>`:""}
     ${searchBoxHTML("ابحث بالكلمة أو الجملة…")}
     <div class="book-tools"><button type="button" class="mini-btn" id="chaptersBtn">الأبواب</button><button type="button" class="mini-btn${state.matnOnly?" on":""}" id="matnBtn">${state.matnOnly?"العرض الكامل":"وضع المتون"}</button><span id="resumeWrap" class="resume-chip"></span>${state.matnOnly?`<span class="style-pick" role="group" aria-label="شكل وضع المتون"><button type="button" class="mini-btn${state.matnStyle===1?" on":""}" data-ms="1">شكل ١</button><button type="button" class="mini-btn${state.matnStyle===2?" on":""}" data-ms="2">شكل ٢</button><span class="style-sep"></span><button type="button" class="mini-btn${state.colorStyle==="a"?" on":""}" data-cs="a">ألوان أ</button><button type="button" class="mini-btn${state.colorStyle==="b"?" on":""}" data-cs="b">ألوان ب</button></span>`:""}</div>
@@ -1440,7 +1440,7 @@ document.getElementById("srcBtn").onclick=()=>{
     ${BOOKS.map(b=>`<div class="src-row"><span class="s-name">${b.name}</span><span class="s-val">${b.src==="fawaz"?"نسخة إلكترونية مطابقة لبيانات دار السلام":b.src==="embed-ahmad"?"الشاملة ٢٥٧٩٤ — ط الرسالة":b.src==="embed-darimi"?"الشاملة ٢١٧٩٥ — ت حسين أسد":"نسخة إلكترونية من بيانات دار السلام"}</span></div>`).join("")}
     <ul>
       <li>الكتب السبعة الأولى: نصوصها من نسخة إلكترونية مطابقة لبيانات دار السلام، ورخصتها الملك العام.</li>
-      <li>مسند أحمد (٢٧٬٧٦٨ سجلًا): «مسند أحمد — طبعة مؤسسة الرسالة، تحقيق شعيب الأرنؤوط وعادل مرشد وآخرين، 1421هـ» من المكتبة الشاملة (الكتاب ٢٥٧٩٤، ترقيم موافق للمطبوع)، عبر معالجة آلية لمشروع بيانات أحاديث مفتوحة (رخصة المشاع الإبداعي: نَسب المُصنَّف ٤.٠). <b>تنبيه:</b> الاستخراج آلي من الملف الإلكتروني وفُحص ذاتيًا فقط ولم يُقابَل بعد بشاهد مستقل؛ ١٠ أرقام مطبوعة غير مكتوبة في ملف الشاملة نصُّها مدموج في الأحاديث المجاورة (عيب في الملف الأصلي)، وأحاديث «الملحق المستدرك» الـ٩١ مرقمة «ملحق N».</li>
+      <li>مسند أحمد (٢٧٬٧٦٨ سجلًا): «مسند أحمد — طبعة مؤسسة الرسالة، تحقيق شعيب الأرنؤوط وعادل مرشد وآخرين، 1421هـ» من المكتبة الشاملة (الكتاب ٢٥٧٩٤، ترقيم موافق للمطبوع)، عبر معالجة آلية لمشروع بيانات أحاديث مفتوحة (رخصة المشاع الإبداعي: نَسب المُصنَّف ٤.٠). <b>تنبيه:</b> الاستخراج آلي من الملف الإلكتروني وفُحص ذاتيًا فقط ولم يُقابَل بعد بشاهد مستقل؛ ١٠ أرقام مطبوعة غير مكتوبة في ملف الشاملة نصُّها مدموج في الأحاديث المجاورة (عيب في الملف الأصلي)، وأحاديث «الملحق المستدرك» الـ٩١ مرقمة بأرقام تبدأ بكلمة «ملحق».</li>
       <li>سنن الدارمي كاملًا (٣٬٥٤٥ حديثًا): «مسند الدارمي — تحقيق حسين سلامة أسد» من المكتبة الشاملة (الكتاب ٢١٧٩٥)، عبر المعالجة نفسها.</li>
       <li>حديث «من أحب أن تسره صحيفته فليكثر فيها من الاستغفار» (يظهر في الإشعار اليومي): نصه من «المعجم الأوسط للطبراني» رقم ٨٣٩ عبر النسخة الرقمية لمبادرة النصوص الإسلامية المفتوحة، والحكم إحالة فقط دون نقل نص الكتاب: صححه الألباني في صحيح الجامع 5955.</li>
     </ul>
@@ -1484,7 +1484,7 @@ document.getElementById("srcBtn").onclick=()=>{
       else out.push(k);
     }
     modalBody.replaceChildren(...out);
-    const first=modalBody.querySelector("details");if(first)first.open=true;
+    const first=modalBody.querySelector("details");if(first)first.open=true;const licSec=[...modalBody.querySelectorAll("details")].find(d=>/الترخيص/.test((d.querySelector("summary")||{}).textContent||""));if(licSec)licSec.open=true;
   })();
   modalBack.classList.remove("hidden");
   modalBody.setAttribute("role","dialog");modalBody.setAttribute("aria-modal","true");modalBody.setAttribute("aria-labelledby","modalTitle");
