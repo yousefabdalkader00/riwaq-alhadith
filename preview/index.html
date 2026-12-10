@@ -816,12 +816,15 @@ footer{background:var(--paper);color:var(--ink)}
     <div class="app-title"><img class="brand-mark" src="icon-192.png" alt="" width="38" height="38" decoding="async">رَوضة الحديث</div>
     <div class="topbar-tools">
     <button id="themeBtn" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري"><span class="ico-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></span><span class="ico-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg></span></button>
+    <button id="moreBtn" class="icon-btn more-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="toolsMenu" aria-label="أدوات إضافية" title="أدوات إضافية"><span aria-hidden="true">⋯</span></button>
+    <div class="tools-menu" id="toolsMenu" role="group" aria-label="أدوات الصفحة">
     <button id="installBtn" class="icon-btn hidden" aria-label="تثبيت الموقع كتطبيق">تثبيت التطبيق</button>
     <button id="fontDec" class="icon-btn font-btn" aria-label="تصغير الخط" title="تصغير الخط">أ−</button>
     <button id="fontInc" class="icon-btn font-btn" aria-label="تكبير الخط" title="تكبير الخط">أ+</button>
     <button id="leadBtn" class="icon-btn" type="button" title="تباعد الأسطر" aria-label="تغيير تباعد الأسطر">تباعد</button>
     <button id="readBtn" class="icon-btn" type="button" title="وضع القراءة" aria-label="وضع القراءة" aria-pressed="false">قراءة</button>
     <button id="srcBtn" class="icon-btn" title="عن المصادر" aria-label="المصادر وحدود التغطية">المصادر</button>
+    </div>
     </div>
   </div>
 </header>
@@ -1412,6 +1415,67 @@ html[data-theme="dark"] .dc-s a{color:var(--gold-soft)}
 /* محاذاة اللوجو والنص لبداية الصف (يمين في العربية) */
 .app-title{justify-content:flex-start;text-align:start}
 
+/* ===== الهيدر على الموبايل: سطر واحد + قائمة أدوات ===== */
+.more-btn{display:none;min-width:34px;width:34px;padding:0;place-items:center;font-size:17px;line-height:1}
+.tools-menu{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (min-width:601px){.more-btn{display:none!important}}
+@media (max-width:600px){
+  .topbar-inner{flex-wrap:nowrap!important;gap:6px!important;align-items:center!important;padding:9px 12px 8px!important}
+  .topbar-tools{position:relative;flex-wrap:nowrap!important;gap:6px!important;align-items:center!important}
+  .app-title{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
+    white-space:nowrap!important;font-size:16px!important;gap:8px!important}
+  .brand-mark{width:30px!important;height:30px!important}
+  .more-btn{display:inline-grid!important}
+  .notif-btn .nb-label{display:none!important}
+  .notif-btn{padding:0!important;min-width:34px!important;width:34px!important;justify-content:center!important;gap:0!important}
+  .tools-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;right:auto;z-index:80;
+    background:#fff;border:1px solid rgba(20,83,45,.18);border-radius:14px;padding:8px;
+    box-shadow:0 10px 28px rgba(12,40,26,.22);grid-template-columns:1fr 1fr;gap:6px;
+    width:min(250px,calc(100vw - 24px))}
+  .topbar.menu-open .tools-menu{display:grid}
+  .tools-menu .icon-btn{background:var(--field);color:#14532d;border:1px solid rgba(20,83,45,.12);
+    font-size:12.5px;min-height:36px;justify-content:center;width:100%;text-align:center}
+  html[data-theme="dark"] .tools-menu{background:#10241b;border-color:rgba(200,162,74,.35)}
+  html[data-theme="dark"] .tools-menu .icon-btn{background:rgba(255,255,255,.08);color:#f0e4c6;border-color:rgba(255,255,255,.16)}
+}
+/* إزالة هوامش/ارتفاعات قديمة على أزرار الهيدر */
+.topbar-tools{margin:0!important;height:auto!important;min-height:0!important;row-gap:0!important}
+.topbar-tools>*{margin:0!important}
+@media (max-width:600px){
+  #themeBtn{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important}
+  .topbar-tools .icon-btn,.topbar-tools .notif-btn{height:34px!important;min-height:34px!important;margin:0!important}
+}
+
+/* ===== اقتراحات البحث تطلع برة كارت الهيرو ===== */
+.home-hero{overflow:visible!important;
+  background:radial-gradient(circle at 88% 112%,rgba(184,147,74,.22),rgba(184,147,74,0) 42%),
+             linear-gradient(155deg,var(--forest-3) 0%,var(--forest) 55%,var(--forest-2) 100%)!important}
+.home-hero::after{display:none!important}
+.home-hero .sugg{z-index:60;box-shadow:0 16px 34px rgba(8,32,20,.28)}
+html[data-theme="dark"] .home-hero .sugg{box-shadow:0 16px 34px rgba(0,0,0,.55)}
+
+/* ===== صف «بياناتي (تصدير/استيراد)» ككارت ===== */
+.mydata-row{margin:14px 0 6px;display:flex;justify-content:stretch}
+.mydata-row .mini-btn{width:100%;min-height:46px;border-radius:14px;background:var(--panel);
+  border:1px solid var(--line);font-weight:700;font-size:13.5px;color:var(--ink);
+  box-shadow:0 2px 10px rgba(20,83,45,.08);display:flex;align-items:center;justify-content:center;gap:8px}
+html[data-theme="dark"] .mydata-row .mini-btn{background:var(--panel);color:var(--ink)}
+
+/* اقتراحات البحث: خلفية فاتحة ونص واضح */
+.home-hero .sugg{background:#fffdf6!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+.home-hero .sugg .sg-row,.home-hero .sugg button,.home-hero .sugg div{color:var(--ink)}
+html[data-theme="dark"] .home-hero .sugg{background:var(--panel)!important;color:var(--ink)!important}
+/* متن حديث اليوم: مساحة أكبر للتشكيل */
+.dc-t{line-height:2.3!important;padding-bottom:4px}
+.home-hero .sugg .sugg-item{background:transparent!important;color:var(--ink)!important;border:0!important;
+  border-radius:10px;box-shadow:none!important;font-weight:600}
+.home-hero .sugg .sugg-item:hover,.home-hero .sugg .sugg-item:focus-visible{background:rgba(20,83,45,.08)!important}
+.home-hero .sugg .sugg-kind{background:rgba(20,83,45,.10)!important;color:var(--forest)!important}
+.home-hero .sugg .sugg-h{color:var(--soft)!important}
+html[data-theme="dark"] .home-hero .sugg .sugg-item:hover{background:rgba(255,255,255,.08)!important}
+/* مساحة لمس مريحة لرابط «اقرأ الحديث كاملًا» */
+.dc-s a{display:inline-flex;align-items:center;min-height:36px;padding:0 2px}
+
 </style>
 <script>
 /*design2*/ (function(){
@@ -1440,6 +1504,22 @@ html[data-theme="dark"] .dc-s a{color:var(--gold-soft)}
     if(!on&&x)x.remove();
   }
   b.addEventListener("click",function(){setRead(!document.body.classList.contains("reading"));});
+})();
+</script>
+<script>
+(function(){
+  var top=document.querySelector('.topbar'), more=document.getElementById('moreBtn'), menu=document.getElementById('toolsMenu');
+  if(!top||!more||!menu)return;
+  function close(){top.classList.remove('menu-open');more.setAttribute('aria-expanded','false');}
+  more.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=top.classList.toggle('menu-open');
+    more.setAttribute('aria-expanded',open?'true':'false');
+  });
+  menu.addEventListener('click',function(e){ if(e.target.closest('button')) close(); });
+  document.addEventListener('click',function(e){ if(!top.contains(e.target)) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  window.addEventListener('resize',function(){ if(innerWidth>600) close(); });
 })();
 </script>
 </body>
