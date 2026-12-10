@@ -507,6 +507,7 @@ function renderHome(){
     </div>
     <div id="statsCard"></div>
     <div id="favSec"></div>
+    <div id="libSec"></div>
     <div class="sec-head"><h2>تصفّح الموضوعات</h2><button type="button" class="sec-more" id="allTopicsBtn">كل المواضيع</button></div>
     <div class="topics" id="topics"></div>
     <div class="filters" id="filters"></div>
@@ -530,7 +531,7 @@ function renderHome(){
   }
   updateCards();checkCached();
   bindSearch(document.getElementById("q"),"all");
-  renderStats();renderFavSection();renderTopics();
+  renderStats();renderFavSection();renderLibSection();renderTopics();
   loadTopicCounts();
   if(state.query||state.topic)refreshList();
 }
@@ -902,7 +903,7 @@ function refreshList(){
   const grid=document.getElementById("grid");
   const hideAux=!!(state.query||state.topic);
   if(grid)grid.style.display=hideAux?"none":"";
-  for(const aid of ["favSec","topics","statsCard"]){const a=document.getElementById(aid);if(a)a.style.display=hideAux?"none":"";}
+  for(const aid of ["favSec","libSec","topics","statsCard"]){const a=document.getElementById(aid);if(a)a.style.display=hideAux?"none":"";}
   listEl.innerHTML="";state.page=0;
   const mw=document.getElementById("moreWrap");if(mw)mw.innerHTML="";
   const book=state.currentBook,q=state.query;
@@ -1210,6 +1211,8 @@ function hadithCard(book,h,q,qudsiNum){
       ${fbOK?`<button type="button" class="mini-btn" data-fb aria-expanded="false">${fbc.btn}</button>`:""}
       <button type="button" class="mini-btn fav-star${fav?" on":""}" data-fav aria-pressed="${fav}">${fav?"★ في المفضلة":"☆ مفضلة"}</button>
       <button type="button" class="mini-btn${hasNote(book,h)?" on":""}" data-note aria-label="ملاحظتي على هذا الحديث">${hasNote(book,h)?"ملاحظة ✎":"ملاحظة"}</button>
+      <button type="button" class="mini-btn${isBm(book.id,h.n)?" on":""}" data-bm aria-pressed="${isBm(book.id,h.n)}" aria-label="علامة مرجعية على هذا الحديث">${isBm(book.id,h.n)?"علامة 🔖":"علامة"}</button>
+      <button type="button" class="mini-btn" data-addlist aria-label="أضف الحديث إلى قائمة قراءة">قائمة</button>
       <button type="button" class="mini-btn" data-prev aria-label="الحديث السابق">السابق</button>
       <button type="button" class="mini-btn" data-next aria-label="الحديث التالي">التالي</button>
       <button type="button" class="mini-btn" data-img aria-label="مشاركة الحديث كصورة">صورة</button>
@@ -1244,6 +1247,10 @@ function hadithCard(book,h,q,qudsiNum){
   if(nx)nx.onclick=()=>step(1);
   const nb=el.querySelector("[data-note]");
   if(nb)nb.onclick=()=>openNote(book,h);
+  const bb=el.querySelector("[data-bm]");
+  if(bb)bb.onclick=()=>openBm(book,h);
+  const alb=el.querySelector("[data-addlist]");
+  if(alb)alb.onclick=()=>openAddToList(book,h);
   const fv=el.querySelector("[data-fav]");
   if(fv)fv.onclick=ev=>toggleFav(book,h,ev.currentTarget);
   const im=el.querySelector("[data-img]");
@@ -1501,6 +1508,7 @@ function saveNote(book,h,txt){
   const m=notesMap(),k=noteKey(book,h);
   if(txt&&txt.trim())m[k]=txt.trim(); else delete m[k];
   store.set(NOTES_KEY,m);
+  if(txt&&txt.trim())logAct("note",book,h,"");
 }
 function openNote(book,h){
   lastFocus=document.activeElement;
@@ -1559,21 +1567,22 @@ if(!Array.isArray(favs))favs=[];
 const isFav=(b,n)=>favs.some(f=>f.b===b&&String(f.n)===String(n));
 function toggleFav(book,h,btn){
   const was=isFav(book.id,h.n);
-  if(was){favs=favs.filter(f=>!(f.b===book.id&&String(f.n)===String(h.n)));toast("أُزيل من المفضلة");}
-  else{favs.unshift({b:book.id,n:h.n,s:h.t.replace(/\s+/g," ").slice(0,90),ts:Date.now()});toast("أُضيف إلى المفضلة");}
+  if(was){favs=favs.filter(f=>!(f.b===book.id&&String(f.n)===String(h.n)));toast("أُزيل من المفضلة");logAct("unfav",book,h,"");}
+  else{favs.unshift({b:book.id,n:h.n,s:h.t.replace(/\s+/g," ").slice(0,90),ts:Date.now()});toast("أُضيف إلى المفضلة");logAct("fav",book,h,"");}
   store.set(FAV_KEY,favs);
   if(btn){const on=!was;btn.classList.toggle("on",on);btn.textContent=on?"★ في المفضلة":"☆ مفضلة";btn.setAttribute("aria-pressed",String(on));}
   renderFavSection();
 }
 function myData(){
-  return {app:"rawdat-alhadith", v:2, exported:new Date().toISOString(),
-    favorites:favs, notes:notesMap(), progress:prog, stats:stats};
+  return {app:"rawdat-alhadith", v:3, exported:new Date().toISOString(),
+    favorites:favs, notes:notesMap(), progress:prog, stats:stats,
+    bookmarks:bms, lists:lists, goal:goal, activity:acts};
 }
 function openMyData(){
   lastFocus=document.activeElement;
   const nf=favs.length, nn=Object.keys(notesMap()).length, np=Object.keys(prog||{}).length, nr=(stats&&stats.total)||0;
   modalBody.innerHTML=`<h3>بياناتي على هذا الجهاز</h3>
-    <p class="src-line" style="margin:6px 0 12px">المفضلة: ${arNum(nf)} · الملاحظات: ${arNum(nn)} · مواضع القراءة: ${arNum(np)} · أحاديث مقروءة: ${arNum(nr)}</p>
+    <p class="src-line" style="margin:6px 0 12px">المفضلة: ${arNum(nf)} · العلامات: ${arNum(bms.length)} · القوائم: ${arNum(lists.length)} · الملاحظات: ${arNum(nn)} · مواضع القراءة: ${arNum(np)} · أحاديث مقروءة: ${arNum(nr)}</p>
     <p class="src-line" style="margin:0 0 12px">كل هذه البيانات محفوظة على جهازك فقط. يمكنك تصديرها كملف، أو استيراد ملف صدّرته سابقًا.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button type="button" class="mini-btn" id="expBtn">تصدير بياناتي</button>
@@ -1602,7 +1611,11 @@ function openMyData(){
         if(d.notes&&typeof d.notes==="object"){notes=d.notes;store.set(NOTES_KEY,notes);}
         if(d.progress&&typeof d.progress==="object"){prog=d.progress;store.set(PROG_KEY,prog);}
         if(d.stats&&typeof d.stats==="object"){stats=d.stats;store.set(STATS_KEY,stats);}
-        closeModal();renderFavSection();renderStats();toast("تم استيراد بياناتك");
+        if(Array.isArray(d.bookmarks)){bms=d.bookmarks;store.set(BM_KEY,bms);}
+        if(Array.isArray(d.lists)){lists=d.lists.filter(l=>l&&typeof l==="object"&&Array.isArray(l.items));store.set(LISTS_KEY,lists);}
+        if(d.goal&&typeof d.goal==="object"){goal={daily:parseInt(d.goal.daily,10)||0};store.set(GOAL_KEY,goal);}
+        if(Array.isArray(d.activity)){acts=d.activity.slice(0,300);store.set(ACT_KEY,acts);}
+        closeModal();renderFavSection();renderLibSection();renderStats();toast("تم استيراد بياناتك");
       }catch(e){toast("الملف غير صالح");}
     };
     rd.readAsText(f);
@@ -1620,6 +1633,185 @@ function renderFavSection(){
   el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del;favs.splice(i,1);store.set(FAV_KEY,favs);renderFavSection();toast("أُزيل من المفضلة");});
   const mdb=document.getElementById("myDataBtn");if(mdb)mdb.onclick=openMyData;
 }
+
+/* ---- ٦) المكتبة الشخصية: علامات مرجعية، قوائم قراءة، هدف، سجل نشاط ---- */
+const BM_KEY="rawda_bm", LISTS_KEY="rawda_lists", GOAL_KEY="rawda_goal", ACT_KEY="rawda_activity";
+let bms=store.get(BM_KEY,[]); if(!Array.isArray(bms))bms=[];
+let lists=store.get(LISTS_KEY,[]); if(!Array.isArray(lists))lists=[];
+let goal=store.get(GOAL_KEY,null); if(!goal||typeof goal!=="object")goal={daily:0};
+let acts=store.get(ACT_KEY,[]); if(!Array.isArray(acts))acts=[];
+const ACT_NAMES={read:"قراءة حديث",fav:"إضافة إلى المفضلة",unfav:"إزالة من المفضلة",note:"ملاحظة على حديث",bm:"علامة مرجعية",list:"إضافة إلى قائمة قراءة"};
+function logAct(type,book,h,label){
+  const rec={t:Date.now(),type:type,b:book?book.id:"",n:h?String(h.n):"",label:label||""};
+  acts.unshift(rec);
+  if(acts.length>300)acts.length=300;
+  store.set(ACT_KEY,acts);
+}
+const bmOf=(b,n)=>bms.find(x=>x.b===b&&String(x.n)===String(n));
+const isBm=(b,n)=>!!bmOf(b,n);
+function renderLibSection(){
+  const el=document.getElementById("libSec");if(!el)return;
+  let today=0;
+  try{today=(stats&&stats.days&&stats.days[dayStr(new Date())])||0;}catch(e){}
+  const gTxt=goal&&goal.daily>0?`هدف اليوم: ${arNum(today)} من ${arNum(goal.daily)}`:"ضع هدف قراءة يومي";
+  el.innerHTML=`<div class="lib-row">
+    <button type="button" class="mini-btn" id="libBm">علاماتي (${arNum(bms.length)})</button>
+    <button type="button" class="mini-btn" id="libLists">قوائم القراءة (${arNum(lists.length)})</button>
+    <button type="button" class="mini-btn" id="libGoal">${gTxt}</button>
+    <button type="button" class="mini-btn" id="libAct">سجل النشاط</button>
+  </div>`;
+  document.getElementById("libBm").onclick=openBmList;
+  document.getElementById("libLists").onclick=openLists;
+  document.getElementById("libGoal").onclick=openGoal;
+  document.getElementById("libAct").onclick=openActivity;
+}
+function openBm(book,h){
+  lastFocus=document.activeElement;
+  const cur=bmOf(book.id,h.n);
+  modalBody.innerHTML=`<h3>علامة مرجعية — حديث ${arNum(h.n)} · ${esc(book.name)}</h3>
+    <p class="src-line" style="margin:6px 0 10px">الوسم يساعدك على إيجاد الحديث لاحقًا (مثل: «مراجعة» أو «للخطبة»). اختياري، وكل شيء يُحفظ على جهازك فقط.</p>
+    <input id="bmLabel" type="text" maxlength="60" value="${cur?esc(cur.label||""):""}" placeholder="وسم اختياري" style="width:100%;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px">
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button type="button" class="mini-btn" id="bmSave">${cur?"حفظ الوسم":"إضافة العلامة"}</button>
+      ${cur?'<button type="button" class="mini-btn" id="bmDel">حذف العلامة</button>':""}
+      <button type="button" class="mini-btn" id="bmClose">إغلاق</button>
+    </div>`;
+  modalBack.classList.remove("hidden");
+  const box=document.getElementById("bmLabel");if(box)box.focus();
+  document.getElementById("bmClose").onclick=closeModal;
+  document.getElementById("bmSave").onclick=()=>{
+    const label=(box.value||"").trim();
+    const ex=bmOf(book.id,h.n);
+    if(ex){ex.label=label;ex.ts=Date.now();}
+    else{bms.unshift({b:book.id,n:String(h.n),s:(h.t||"").replace(/\s+/g," ").slice(0,90),label:label,ts:Date.now()});logAct("bm",book,h,label);}
+    store.set(BM_KEY,bms);closeModal();renderLibSection();refreshList();toast(ex?"حُفظ الوسم":"أُضيفت العلامة المرجعية");
+  };
+  const dl=document.getElementById("bmDel");
+  if(dl)dl.onclick=()=>{
+    bms=bms.filter(x=>!(x.b===book.id&&String(x.n)===String(h.n)));
+    store.set(BM_KEY,bms);closeModal();renderLibSection();refreshList();toast("حُذفت العلامة");
+  };
+}
+function openBmList(){
+  lastFocus=document.activeElement;
+  const body=bms.length?bms.map((f,i)=>{
+    const b=BOOKS.find(x=>x.id===f.b);
+    return `<div class="bm-item"><button type="button" class="bm-open" data-bi="${i}"><span class="bm-book">${b?esc(b.name):esc(f.b)} · حديث ${arNum(f.n)}</span>${f.label?`<span class="bm-label">${esc(f.label)}</span>`:""}<span class="bm-snip">${esc(f.s||"")}</span></button><button type="button" class="bm-del" data-bd="${i}" aria-label="حذف العلامة">×</button></div>`;
+  }).join(""):`<p class="src-line">لا توجد علامات بعد. افتح أي حديث واضغط «علامة».</p>`;
+  modalBody.innerHTML=`<h3>علاماتي المرجعية (${arNum(bms.length)})</h3>${body}
+    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="mini-btn" id="bmListClose">إغلاق</button></div>`;
+  modalBack.classList.remove("hidden");
+  document.getElementById("bmListClose").onclick=closeModal;
+  modalBody.querySelectorAll("[data-bi]").forEach(btn=>btn.onclick=()=>{const f=bms[+btn.dataset.bi];if(f){closeModal();openBook(f.b,Number(f.n));}});
+  modalBody.querySelectorAll("[data-bd]").forEach(btn=>btn.onclick=()=>{bms.splice(+btn.dataset.bd,1);store.set(BM_KEY,bms);renderLibSection();openBmList();toast("حُذفت العلامة");});
+}
+function openLists(renameIdx,delIdx){
+  lastFocus=document.activeElement;
+  const rows=lists.length?lists.map((l,i)=>{
+    const head=(i===renameIdx)
+      ?`<div class="list-head"><input id="renameIn" type="text" maxlength="50" value="${esc(l.name)}" style="flex:1;min-width:120px;font-family:var(--ui);font-size:14.5px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px"><button type="button" class="mini-btn" data-lrsave="${i}">حفظ</button><button type="button" class="mini-btn" data-lrcancel="${i}">إلغاء</button></div>`
+      :`<div class="list-head"><b>${esc(l.name)}</b><span class="list-count">${arNum(l.items.length)} حديث</span></div>`;
+    const items=l.items.length?l.items.map((it,j)=>{const b=BOOKS.find(x=>x.id===it.b);return `<div class="bm-item"><button type="button" class="bm-open" data-lo="${i}:${j}"><span class="bm-book">${b?esc(b.name):esc(it.b)} · حديث ${arNum(it.n)}</span><span class="bm-snip">${esc(it.s||"")}</span></button><button type="button" class="bm-del" data-lr="${i}:${j}" aria-label="إزالة من القائمة">×</button></div>`;}).join(""):`<p class="src-line">القائمة فاضية. من أي حديث اضغط «قائمة» لتضيفه.</p>`;
+    const acts=(i===delIdx)
+      ?`<div class="list-acts"><span class="src-line">تأكيد حذف القائمة «${esc(l.name)}»؟ الأحاديث نفسها لا تُحذف.</span><button type="button" class="mini-btn danger-btn" data-ldelyes="${i}">نعم، احذف</button><button type="button" class="mini-btn" data-ldelno="${i}">تراجع</button></div>`
+      :`<div class="list-acts"><button type="button" class="mini-btn" data-lrn="${i}">تغيير الاسم</button><button type="button" class="mini-btn" data-ldel="${i}">حذف القائمة</button></div>`;
+    return `<div class="list-box">${head}${items}${acts}</div>`;
+  }).join(""):`<p class="src-line">لا توجد قوائم بعد. أنشئ قائمة ثم أضف إليها أحاديث.</p>`;
+  modalBody.innerHTML=`<h3>قوائم القراءة</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="listNew" type="text" maxlength="50" placeholder="اسم قائمة جديدة" style="flex:1;min-width:150px;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px"><button type="button" class="mini-btn" id="listAdd">إنشاء</button></div>
+    ${rows}
+    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="mini-btn" id="listsClose">إغلاق</button></div>`;
+  modalBack.classList.remove("hidden");
+  document.getElementById("listsClose").onclick=closeModal;
+  const ni=document.getElementById("listNew");
+  document.getElementById("listAdd").onclick=()=>{
+    const nm=(ni.value||"").trim();
+    if(!nm){toast("اكتب اسم القائمة");return;}
+    lists.push({id:"l"+Date.now().toString(36),name:nm,ts:Date.now(),items:[]});
+    store.set(LISTS_KEY,lists);renderLibSection();openLists();toast("أُنشئت القائمة");
+  };
+  modalBody.querySelectorAll("[data-lo]").forEach(btn=>btn.onclick=()=>{const[i,j]=btn.dataset.lo.split(":").map(Number);const it=lists[i]&&lists[i].items[j];if(it){closeModal();openBook(it.b,Number(it.n));}});
+  modalBody.querySelectorAll("[data-lr]").forEach(btn=>btn.onclick=()=>{const[i,j]=btn.dataset.lr.split(":").map(Number);if(lists[i])lists[i].items.splice(j,1);store.set(LISTS_KEY,lists);renderLibSection();openLists();toast("أُزيل من القائمة");});
+  modalBody.querySelectorAll("[data-lrn]").forEach(btn=>btn.onclick=()=>openLists(+btn.dataset.lrn,-1));
+  modalBody.querySelectorAll("[data-lrcancel]").forEach(btn=>btn.onclick=()=>openLists(-1,-1));
+  modalBody.querySelectorAll("[data-lrsave]").forEach(btn=>btn.onclick=()=>{
+    const i=+btn.dataset.lrsave,l=lists[i],inp=document.getElementById("renameIn");
+    const nm=inp?(inp.value||"").trim():"";
+    if(l&&nm){l.name=nm.slice(0,50);store.set(LISTS_KEY,lists);renderLibSection();toast("تم تغيير الاسم");}
+    openLists(-1,-1);
+  });
+  modalBody.querySelectorAll("[data-ldel]").forEach(btn=>btn.onclick=()=>openLists(-1,+btn.dataset.ldel));
+  modalBody.querySelectorAll("[data-ldelno]").forEach(btn=>btn.onclick=()=>openLists(-1,-1));
+  modalBody.querySelectorAll("[data-ldelyes]").forEach(btn=>btn.onclick=()=>{lists.splice(+btn.dataset.ldelyes,1);store.set(LISTS_KEY,lists);renderLibSection();openLists();toast("حُذفت القائمة");});
+}
+function openAddToList(book,h){
+  lastFocus=document.activeElement;
+  const rows=lists.length?lists.map((l,i)=>`<div class="list-pick"><span>${esc(l.name)}</span><button type="button" class="mini-btn${inList(l,book.id,h.n)?" on":""}" data-pick="${i}">${inList(l,book.id,h.n)?"موجود ✓":"أضف"}</button></div>`).join(""):`<p class="src-line">لا توجد قوائم بعد. أنشئ واحدة من هنا.</p>`;
+  modalBody.innerHTML=`<h3>أضف حديث ${arNum(h.n)} إلى قائمة</h3>${rows}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><input id="listNew2" type="text" maxlength="50" placeholder="اسم قائمة جديدة" style="flex:1;min-width:140px;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px"><button type="button" class="mini-btn" id="listAdd2">إنشاء وإضافة</button></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="mini-btn" id="pickClose">إغلاق</button></div>`;
+  modalBack.classList.remove("hidden");
+  document.getElementById("pickClose").onclick=closeModal;
+  const ni=document.getElementById("listNew2");
+  document.getElementById("listAdd2").onclick=()=>{
+    const nm=(ni.value||"").trim();
+    if(!nm){toast("اكتب اسم القائمة");return;}
+    lists.push({id:"l"+Date.now().toString(36),name:nm,ts:Date.now(),items:[{b:book.id,n:String(h.n),s:(h.t||"").replace(/\s+/g," ").slice(0,90),ts:Date.now()}]});
+    store.set(LISTS_KEY,lists);logAct("list",book,h,nm);closeModal();renderLibSection();refreshList();toast("أُضيف إلى «"+nm+"»");
+  };
+  modalBody.querySelectorAll("[data-pick]").forEach(btn=>btn.onclick=()=>{
+    const l=lists[+btn.dataset.pick];if(!l)return;
+    if(inList(l,book.id,h.n)){l.items=l.items.filter(x=>!(x.b===book.id&&String(x.n)===String(h.n)));toast("أُزيل من «"+l.name+"»");}
+    else{l.items.push({b:book.id,n:String(h.n),s:(h.t||"").replace(/\s+/g," ").slice(0,90),ts:Date.now()});logAct("list",book,h,l.name);toast("أُضيف إلى «"+l.name+"»");}
+    store.set(LISTS_KEY,lists);renderLibSection();refreshList();openAddToList(book,h);
+  });
+}
+function openGoal(){
+  lastFocus=document.activeElement;
+  const cur=goal&&goal.daily?goal.daily:0;
+  modalBody.innerHTML=`<h3>هدف القراءة اليومي</h3>
+    <p class="src-line" style="margin:6px 0 10px">عدد الأحاديث التي تريد المرور عليها كل يوم. يُحسب من قراءتك الفعلية داخل الموقع، ويظهر في شريط إحصاءاتك.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${[0,3,5,10,20].map(n=>`<button type="button" class="mini-btn${cur===n?" on":""}" data-gv="${n}">${n===0?"بلا هدف":arNum(n)}</button>`).join("")}</div>
+    <input id="goalIn" type="number" min="0" max="200" inputmode="numeric" value="${cur}" style="width:120px;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px">
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="mini-btn" id="goalSave">حفظ الهدف</button><button type="button" class="mini-btn" id="goalClose">إغلاق</button></div>`;
+  modalBack.classList.remove("hidden");
+  const inp=document.getElementById("goalIn");
+  modalBody.querySelectorAll("[data-gv]").forEach(b=>b.onclick=()=>{inp.value=b.dataset.gv;});
+  document.getElementById("goalClose").onclick=closeModal;
+  document.getElementById("goalSave").onclick=()=>{
+    let n=parseInt(inp.value,10);if(!(n>=0))n=0;if(n>200)n=200;
+    goal={daily:n,ts:Date.now()};store.set(GOAL_KEY,goal);
+    closeModal();renderStats();renderLibSection();toast(n?("هدفك اليومي: "+arNum(n)+" حديثًا"):"أُلغي الهدف اليومي");
+  };
+}
+function openActivity(askClear){
+  lastFocus=document.activeElement;
+  const day=dayStr(new Date());
+  const cnt={};for(const a of acts){cnt[a.type]=(cnt[a.type]||0)+1;}
+  const todayN=acts.filter(a=>dayStr(new Date(a.t))===day).length;
+  const rows=acts.slice(0,30).map(a=>{
+    const b=BOOKS.find(x=>x.id===a.b);
+    const d=new Date(a.t);
+    const hh=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    const nm=ACT_NAMES[a.type]||a.type;
+    return `<div class="act-item"><span class="act-when">${esc(dayStr(d))} ${hh}</span><span class="act-what">${esc(nm)}${a.n?` — حديث ${arNum(a.n)}${b?" · "+esc(b.name):""}`:""}${a.label?" · "+esc(a.label):""}</span></div>`;
+  }).join("");
+  const summary=Object.keys(ACT_NAMES).map(k=>cnt[k]?`${ACT_NAMES[k]}: ${arNum(cnt[k])}`:"").filter(Boolean).join(" · ");
+  modalBody.innerHTML=`<h3>سجل النشاط</h3>
+    <p class="src-line" style="margin:6px 0 10px">نشاطك على هذا الجهاز فقط. آخر ${arNum(Math.min(acts.length,30))} من ${arNum(acts.length)} حركة. اليوم: ${arNum(todayN)} حركة.</p>
+    ${summary?`<p class="src-line" style="margin:0 0 10px">${esc(summary)}</p>`:""}
+    ${rows||`<p class="src-line">لا نشاط مسجل بعد.</p>`}
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${askClear?`<span class="src-line">تأكيد مسح سجل النشاط؟ لا يؤثر على المفضلة ولا الملاحظات ولا الإحصاءات.</span><button type="button" class="mini-btn danger-btn" id="actYes">نعم، امسح</button><button type="button" class="mini-btn" id="actNo">تراجع</button>`:`<button type="button" class="mini-btn danger-btn" id="actClear">مسح السجل</button>`}<button type="button" class="mini-btn" id="actClose">إغلاق</button></div>`;
+  modalBack.classList.remove("hidden");
+  document.getElementById("actClose").onclick=closeModal;
+  const ac=document.getElementById("actClear");
+  if(ac)ac.onclick=()=>openActivity(true);
+  const an=document.getElementById("actNo");
+  if(an)an.onclick=()=>openActivity(false);
+  const ay=document.getElementById("actYes");
+  if(ay)ay.onclick=()=>{acts=[];store.set(ACT_KEY,acts);renderLibSection();openActivity(false);toast("مُسح السجل");};
+}
+function inList(l,b,n){return l.items.some(x=>x.b===b&&String(x.n)===String(n));}
 
 /* ---- ٢) المتابعة من حيث توقفت ---- */
 const PROG_KEY="rawdat_prog";
@@ -1929,6 +2121,7 @@ function markRead(book,h){
   if(stats.read[k])return;
   stats.read[k]=t;stats.total++;stats.days[t]=(stats.days[t]||0)+1;
   store.set(STATS_KEY,stats);renderStats();
+  try{logAct("read",book,h,"");}catch(e){}
 }
 function streak(){
   let s=0;const d=new Date();
@@ -1939,7 +2132,16 @@ function streak(){
 function renderStats(){
   const el=document.getElementById("statsCard");if(!el)return;
   if(!stats.total){el.innerHTML="";return;}
-  el.innerHTML=`<div class="stats-card">قرأت <b>${arNum(stats.total)}</b> حديثًا · اليوم: <b>${arNum(stats.days[dayStr(new Date())]||0)}</b> · أيام متتالية: <b>${arNum(streak())}</b></div>`;
+  const td=stats.days[dayStr(new Date())]||0;
+  let g="";
+  try{
+    const gd=(typeof goal!=="undefined"&&goal&&goal.daily)?goal.daily:0;
+    if(gd>0){
+      const pct=Math.min(100,Math.round(td/gd*100));
+      g=`<div class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${gd}" aria-valuenow="${td}" aria-label="تقدم هدف اليوم"><i style="width:${pct}%"></i></div><div class="goal-note">هدف اليوم: ${arNum(td)} من ${arNum(gd)}${td>=gd?" — تم ✓":""}</div>`;
+    }
+  }catch(e){}
+  el.innerHTML=`<div class="stats-card">قرأت <b>${arNum(stats.total)}</b> حديثًا · اليوم: <b>${arNum(td)}</b> · أيام متتالية: <b>${arNum(streak())}</b>${g}</div>`;
 }
 
 /* ---- تتبع القراءة والموضع ---- */
@@ -1981,7 +2183,9 @@ const leadBtn=document.getElementById("leadBtn");
 if(leadBtn)leadBtn.onclick=()=>{leadIdx=(leadIdx+1)%LEAD_STEPS.length;store.set(LEAD_KEY,leadIdx);applyLead();toast("تباعد الأسطر: "+LEAD_NAMES[leadIdx]);};
 if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);applyFont();fontSample();toast("حجم الخط: "+FONT_NAMES[fontIdx]);}};
 
-window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;},topicHit,topicRe,normKeepTa};
+window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;},topicHit,topicRe,normKeepTa,
+  get bms(){return bms;},get lists(){return lists;},get goal(){return goal;},get acts(){return acts;},
+  openBm,openBmList,openLists,openAddToList,openGoal,openActivity,isBm,inList,logAct};
 const DEEP=parseDeepLink();
 const MC=/[?&]c=([ab])/.exec(location.search);
 if(MC)state.colorStyle=MC[1];
