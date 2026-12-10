@@ -255,3 +255,14 @@ body.reading #netBar{bottom:64px}
 .dc-s{font-size:12.5px;color:var(--soft)}
 .dc-s a{color:var(--blue);font-weight:700;text-decoration:none}
 html[data-theme="dark"] .dc-s a{color:var(--gold-soft)}
+
+/* ---------- لوجو الهيدر ---------- */
+.brand-mark{width:38px;height:38px;flex:0 0 auto;border-radius:11px;object-fit:cover;
+  border:1.5px solid var(--accent);background:#0f3b2e;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+@media(max-width:760px){.brand-mark{width:34px;height:34px}}
+@media(max-width:420px){.brand-mark{width:30px;height:30px;border-radius:9px}}
+/* إلغاء صندوق «حديث» النصي القديم نهائيًا لصالح صورة الشعار */
+.app-title::before{content:none!important;display:none!important;width:0!important;min-width:0!important;
+  height:0!important;padding:0!important;border:0!important;margin:0!important}
+/* محاذاة اللوجو والنص لبداية الصف (يمين في العربية) */
+.app-title{justify-content:flex-start;text-align:start}

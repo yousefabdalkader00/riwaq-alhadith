@@ -45,7 +45,8 @@ open(os.path.join(OUT, "next-app.js"), "w", encoding="utf-8").write(app)
 
 # ---------- ملفات مساعدة ----------
 for name in ("d-topics.json","d-daily.json","sharh-patch.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
-             "icon-maskable-512.png", "favicon.ico", "favicon-192.png", "apple-touch-icon.png"):
+             "icon-1024.png", "icon-maskable-512.png", "favicon.ico", "favicon-192.png", "apple-touch-icon.png",
+             "og-image.jpg", "rawda-lockup.png"):
     src = os.path.join(SRC, name)
     if os.path.exists(src):
         shutil.copy2(src, os.path.join(OUT, name))

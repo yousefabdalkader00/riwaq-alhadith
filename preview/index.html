@@ -8,15 +8,16 @@
 <meta name="description" content="رَوضة الحديث: ابحث في الحديث النبوي في الكتب التسعة (صحيح البخاري، صحيح مسلم، سنن أبي داود، الترمذي، النسائي، ابن ماجه، مسند أحمد، سنن الدارمي) بالكلمة أو الجملة، مع نسبة كل حديث إلى مصدره.">
 <meta name="robots" content="index, follow, max-snippet:-1">
 <meta name="keywords" content="رَوضة الحديث, روضة الحديث, روضة الحديث الكتب التسعة, البحث في الحديث, الكتب التسعة, صحيح البخاري, صحيح مسلم, سنن أبي داود, سنن الترمذي, سنن النسائي, سنن ابن ماجه, مسند أحمد, سنن الدارمي">
-<link rel="icon" href="https://yousefabdalkader00.github.io/rawdat-alhadith/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" href="https://yousefabdalkader00.github.io/rawdat-alhadith/favicon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="https://yousefabdalkader00.github.io/rawdat-alhadith/apple-touch-icon.png">
-<meta property="og:image" content="https://yousefabdalkader00.github.io/rawdat-alhadith/og-image.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-192.png" sizes="192x192">
+<link rel="icon" type="image/png" href="icon-512.png" sizes="512x512">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta property="og:image" content="og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1254">
+<meta property="og:image:height" content="1254">
 <meta property="og:image:alt" content="رَوضة الحديث — البحث في الكتب التسعة">
-<meta name="twitter:image" content="https://yousefabdalkader00.github.io/rawdat-alhadith/og-image.png">
+<meta name="twitter:image" content="og-image.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -352,13 +353,6 @@ body{background:var(--paper);color:var(--ink);line-height:1.85}
 .topbar{background:var(--blue);border-bottom:3px solid var(--accent);box-shadow:0 2px 14px rgba(27,67,50,.18)}
 .topbar-inner{padding:12px 18px 10px;gap:6px 8px;max-width:760px}
 .app-title{color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;letter-spacing:0}
-.app-title::before{
-  content:"حديث";width:auto;min-width:46px;height:38px;padding:0 11px 3px;border-radius:11px;flex:0 0 auto;
-  display:grid;place-items:center;
-  background:linear-gradient(150deg,#2d6a4f,#1b4332);
-  border:1.5px solid var(--accent);color:#ecdcae;
-  font-family:var(--naskh);font-size:16px;line-height:1;letter-spacing:0;
-}
 .icon-btn{background:rgba(255,255,255,.13);color:#f0e4c6;border:1px solid rgba(255,255,255,.22);border-radius:11px;font-weight:600}
 .icon-btn:active{background:rgba(255,255,255,.24)}
 .back-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
@@ -436,7 +430,7 @@ footer a{color:#e6cf94}
 @media(max-width:760px){
   .topbar-inner{padding:10px 14px 8px}
   .app-title{font-size:16.5px}
-  .app-title::before{min-width:42px;height:34px;font-size:14.5px;padding:0 9px 2px}
+  .brand-mark{width:34px;height:34px}
   .icon-btn{font-size:12px;padding:6px 10px;min-height:32px;border-radius:10px}
   .hero{border-radius:16px;padding:18px 16px 14px}
   .hero h1{font-size:26px}
@@ -481,7 +475,7 @@ footer{background:var(--paper);color:var(--ink)}
 @media(max-width:430px){
   .topbar-inner{padding:10px 12px 8px;gap:4px 5px}
   .app-title{font-size:14.5px;gap:7px}
-  .app-title::before{min-width:34px;height:30px;font-size:12.5px;padding:0 7px 2px;border-radius:9px}
+  .brand-mark{width:30px;height:30px;border-radius:9px}
   .icon-btn{font-size:11px;padding:5px 8px;min-height:30px;border-radius:9px}
   .back-btn{font-size:12px;padding:5px 8px;min-height:30px}
 }
@@ -818,7 +812,7 @@ footer{background:var(--paper);color:var(--ink)}
 <header class="topbar">
   <div class="topbar-inner">
     <button id="backBtn" class="back-btn hidden" aria-label="رجوع إلى الصفحة الرئيسية" title="رجوع">→</button>
-    <div class="app-title">رَوضة الحديث</div>
+    <div class="app-title"><img class="brand-mark" src="icon-192.png" alt="" width="38" height="38" decoding="async">رَوضة الحديث</div>
     <div class="topbar-tools">
     <button id="themeBtn" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري"><span class="ico-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></span><span class="ico-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg></span></button>
     <button id="installBtn" class="icon-btn hidden" aria-label="تثبيت الموقع كتطبيق">تثبيت التطبيق</button>
@@ -1405,6 +1399,17 @@ body.reading #netBar{bottom:64px}
 .dc-s{font-size:12.5px;color:var(--soft)}
 .dc-s a{color:var(--blue);font-weight:700;text-decoration:none}
 html[data-theme="dark"] .dc-s a{color:var(--gold-soft)}
+
+/* ---------- لوجو الهيدر ---------- */
+.brand-mark{width:38px;height:38px;flex:0 0 auto;border-radius:11px;object-fit:cover;
+  border:1.5px solid var(--accent);background:#0f3b2e;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+@media(max-width:760px){.brand-mark{width:34px;height:34px}}
+@media(max-width:420px){.brand-mark{width:30px;height:30px;border-radius:9px}}
+/* إلغاء صندوق «حديث» النصي القديم نهائيًا لصالح صورة الشعار */
+.app-title::before{content:none!important;display:none!important;width:0!important;min-width:0!important;
+  height:0!important;padding:0!important;border:0!important;margin:0!important}
+/* محاذاة اللوجو والنص لبداية الصف (يمين في العربية) */
+.app-title{justify-content:flex-start;text-align:start}
 
 </style>
 <script>
