@@ -823,6 +823,8 @@ footer{background:var(--paper);color:var(--ink)}
     <button id="installBtn" class="icon-btn hidden" aria-label="تثبيت الموقع كتطبيق">تثبيت التطبيق</button>
     <button id="fontDec" class="icon-btn font-btn" aria-label="تصغير الخط" title="تصغير الخط">أ−</button>
     <button id="fontInc" class="icon-btn font-btn" aria-label="تكبير الخط" title="تكبير الخط">أ+</button>
+    <button id="leadBtn" class="icon-btn" type="button" title="تباعد الأسطر" aria-label="تغيير تباعد الأسطر">تباعد</button>
+    <button id="readBtn" class="icon-btn" type="button" title="وضع القراءة" aria-label="وضع القراءة" aria-pressed="false">قراءة</button>
     <button id="srcBtn" class="icon-btn" title="عن المصادر" aria-label="المصادر وحدود التغطية">المصادر</button>
     </div>
   </div>
@@ -1329,6 +1331,20 @@ html[data-theme="dark"] .f-lab{color:#c9b98f}
 html[data-theme="dark"] .f-group select{background:var(--field);color:var(--ink)}
 html[data-theme="dark"] .b-open{background:var(--panel);color:var(--ink)}
 
+/* ---------- تباعد الأسطر وملاحظات الحديث ---------- */
+.h-text,.h-excerpt,.isnad-text,.sharh-box{line-height:var(--hlead,2.2)}
+.mini-btn.on[data-note]{background:var(--tint);color:var(--blue);border-color:var(--accent)}
+html[data-theme="dark"] .mini-btn.on[data-note]{background:#1b2a22;color:#d3b169}
+#noteBox:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+
+/* ---------- وضع القراءة ---------- */
+body.reading .topbar,body.reading .tabbar,body.reading .search-hint{display:none !important}
+body.reading .wrap{max-width:680px;padding-top:14px;padding-bottom:90px}
+body.reading .h-card{border-color:transparent;box-shadow:none;background:transparent;padding-inline:4px}
+body.reading .h-card .h-actions,body.reading .h-card .src-links{opacity:.9}
+#readExit{position:fixed;inset:auto auto 14px 14px;z-index:60;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;box-shadow:var(--shadow-2);min-height:auto}
+html[data-theme="dark"] #readExit{background:var(--gold);color:#1a1408}
+
 </style>
 <script>
 /*design2*/ (function(){
@@ -1344,6 +1360,19 @@ html[data-theme="dark"] .b-open{background:var(--panel);color:var(--ink)}
   sync();
   var at=document.getElementById("allTopicsBtn");
   if(at&&typeof window.openAllTopics==="function")at.addEventListener("click",window.openAllTopics);
+})();
+</script>
+<script>
+/*design2*/ (function(){
+  var b=document.getElementById("readBtn");if(!b)return;
+  function setRead(on){
+    document.body.classList.toggle("reading",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+    var x=document.getElementById("readExit");
+    if(on&&!x){var el=document.createElement("button");el.id="readExit";el.type="button";el.textContent="إنهاء وضع القراءة";el.onclick=function(){setRead(false);};document.body.appendChild(el);}
+    if(!on&&x)x.remove();
+  }
+  b.addEventListener("click",function(){setRead(!document.body.classList.contains("reading"));});
 })();
 </script>
 </body>

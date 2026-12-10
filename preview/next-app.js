@@ -1209,6 +1209,9 @@ function hadithCard(book,h,q,qudsiNum){
       ${sharh?`<button type="button" class="mini-btn" data-sharh aria-expanded="false">الشرح</button>`:(fbOK?"":`<span class="no-sharh">لا يوجد شرح لهذا الحديث بعد</span>`)}
       ${fbOK?`<button type="button" class="mini-btn" data-fb aria-expanded="false">${fbc.btn}</button>`:""}
       <button type="button" class="mini-btn fav-star${fav?" on":""}" data-fav aria-pressed="${fav}">${fav?"★ في المفضلة":"☆ مفضلة"}</button>
+      <button type="button" class="mini-btn${hasNote(book,h)?" on":""}" data-note aria-label="ملاحظتي على هذا الحديث">${hasNote(book,h)?"ملاحظة ✎":"ملاحظة"}</button>
+      <button type="button" class="mini-btn" data-prev aria-label="الحديث السابق">السابق</button>
+      <button type="button" class="mini-btn" data-next aria-label="الحديث التالي">التالي</button>
       <button type="button" class="mini-btn" data-img aria-label="مشاركة الحديث كصورة">صورة</button>
       <button type="button" class="mini-btn" data-link aria-label="نسخ رابط الحديث">رابط الحديث</button>
     </div>
@@ -1231,6 +1234,16 @@ function hadithCard(book,h,q,qudsiNum){
   if(sb)sb.onclick=ev=>toggleSharh(ev.currentTarget,book,h,el.querySelector(".sharh-box:not(.fb-box)"));
   const fbb=el.querySelector("[data-fb]");
   if(fbb)fbb.onclick=ev=>toggleFB(ev.currentTarget,book,h,el.querySelector(".fb-box"));
+  const pv=el.querySelector("[data-prev]"),nx=el.querySelector("[data-next]");
+  const step=async(d)=>{
+    const arr=state.books[book.id]||[];const i=arr.findIndex(x=>String(x.n)===String(h.n));
+    const j=i+d;if(i<0||j<0||j>=arr.length){toast(d<0?"هذا أول حديث في الكتاب":"هذا آخر حديث في الكتاب");return;}
+    await openBook(book.id,arr[j].n);
+  };
+  if(pv)pv.onclick=()=>step(-1);
+  if(nx)nx.onclick=()=>step(1);
+  const nb=el.querySelector("[data-note]");
+  if(nb)nb.onclick=()=>openNote(book,h);
   const fv=el.querySelector("[data-fav]");
   if(fv)fv.onclick=ev=>toggleFav(book,h,ev.currentTarget);
   const im=el.querySelector("[data-img]");
@@ -1476,6 +1489,38 @@ document.getElementById("srcBtn").onclick=()=>{
   };
   document.getElementById("clearCache").onclick=showAsk;
 };
+/* ---- ملاحظاتي على الحديث (تُحفظ على الجهاز فقط) ---- */
+const NOTES_KEY="rawda_notes";
+let notes=null;
+function notesMap(){if(!notes){try{notes=store.get(NOTES_KEY,{})||{};}catch(e){notes={};}if(typeof notes!=="object")notes={};}return notes;}
+const noteKey=(book,h)=>book.id+":"+h.n;
+function hasNote(book,h){return !!notesMap()[noteKey(book,h)];}
+function saveNote(book,h,txt){
+  const m=notesMap(),k=noteKey(book,h);
+  if(txt&&txt.trim())m[k]=txt.trim(); else delete m[k];
+  store.set(NOTES_KEY,m);
+}
+function openNote(book,h){
+  lastFocus=document.activeElement;
+  const k=noteKey(book,h), cur=notesMap()[k]||"";
+  modalBody.innerHTML=`<h3>ملاحظتي على حديث ${arNum(h.n)} — ${esc(book.name)}</h3>
+    <p class="src-line" style="margin:6px 0 10px">تُحفظ على جهازك فقط، ولا تُرسل لأي مكان.</p>
+    <textarea id="noteBox" rows="5" style="width:100%;font-family:var(--ui);font-size:15px;line-height:1.9;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px" placeholder="اكتب ملاحظتك هنا…">${esc(cur)}</textarea>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button type="button" class="mini-btn" id="noteSave">حفظ الملاحظة</button>
+      ${cur?'<button type="button" class="mini-btn" id="noteDel">حذف الملاحظة</button>':""}
+      <button type="button" class="mini-btn" id="noteClose">إغلاق</button>
+    </div>`;
+  modalBack.classList.remove("hidden");
+  const box=document.getElementById("noteBox");if(box)box.focus();
+  document.getElementById("noteSave").onclick=()=>{
+    saveNote(book,h,box.value);closeModal();toast(hasNote(book,h)?"تم حفظ الملاحظة":"حُذفت الملاحظة");
+    refreshList();
+  };
+  const dl=document.getElementById("noteDel");
+  if(dl)dl.onclick=()=>{saveNote(book,h,"");closeModal();toast("حُذفت الملاحظة");refreshList();};
+  document.getElementById("noteClose").onclick=closeModal;
+}
 let lastFocus=null;
 function closeModal(){modalBack.classList.add("hidden");if(lastFocus&&lastFocus.focus)lastFocus.focus();}
 modalBack.onclick=e=>{if(e.target===modalBack)closeModal();};
@@ -1556,6 +1601,12 @@ const FONT_NAMES=["صغير جدًا","صغير","عادي","كبير","كبير
 let fontIdx=store.get(FONT_KEY,2);
 if(!(fontIdx>=0&&fontIdx<FONT_STEPS.length))fontIdx=2;
 function applyFont(){document.documentElement.style.setProperty("--hsize",FONT_STEPS[fontIdx]+"px");}
+/* ---- تباعد الأسطر ---- */
+const LEAD_KEY="rawda_lead", LEAD_STEPS=[1.9,2.2,2.5], LEAD_NAMES=["مريح","أوسع","الأوسع"];
+let leadIdx=store.get(LEAD_KEY,1);
+if(!(leadIdx>=0&&leadIdx<LEAD_STEPS.length))leadIdx=1;
+function applyLead(){document.documentElement.style.setProperty("--hlead",LEAD_STEPS[leadIdx]);}
+applyLead();
 
 /* ---- ٤) مشاركة الحديث كصورة ---- */
 function hadithImage(book,h){
@@ -1865,6 +1916,7 @@ function observeCard(el,book,h){
 }
 
 applyFont();
+applyLead();
 function fontSample(){
   if(document.querySelector(".h-card .h-text"))return;
   let s=document.getElementById("fontSample");
@@ -1879,6 +1931,8 @@ function fontSample(){
 }
 const fIn=document.getElementById("fontInc"),fDe=document.getElementById("fontDec");
 if(fIn)fIn.onclick=()=>{if(fontIdx<FONT_STEPS.length-1){fontIdx++;store.set(FONT_KEY,fontIdx);applyFont();fontSample();toast("حجم الخط: "+FONT_NAMES[fontIdx]);}};
+const leadBtn=document.getElementById("leadBtn");
+if(leadBtn)leadBtn.onclick=()=>{leadIdx=(leadIdx+1)%LEAD_STEPS.length;store.set(LEAD_KEY,leadIdx);applyLead();toast("تباعد الأسطر: "+LEAD_NAMES[leadIdx]);};
 if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);applyFont();fontSample();toast("حجم الخط: "+FONT_NAMES[fontIdx]);}};
 
 window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;},topicHit,topicRe,normKeepTa};
