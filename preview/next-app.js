@@ -498,7 +498,7 @@ function renderHome(){
       <div class="kicker">الكتب التسعة · بحث فيها جميعًا</div>
       <h1>رَوضة الحديث</h1>
       <p>ابحث بالكلمة أو الجملة في الكتب التسعة كلها من مصادر موثقة معلنة، مع إفصاح واضح عن حدود تغطية كل مصدر، وبحث يتجاهل التشكيل وصور الحروف.</p>
-      <div class="hero-search">${searchBoxHTML("ابحث في كل الكتب… مثال: من كانت هجرته")}</div>
+      <div class="hero-search">${searchBoxHTML("ابحث في الكتب التسعة…")}</div>
     </section>
     <div class="home-stats">
       <div class="hs"><b>${arNum(BOOKS.length)}</b><span>كتب</span></div>
