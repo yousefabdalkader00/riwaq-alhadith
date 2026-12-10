@@ -1800,6 +1800,20 @@ html[data-theme="dark"] .home-hero .sugg .sugg-item:hover{background:rgba(255,25
 /* مساحة لمس مريحة لرابط «اقرأ الحديث كاملًا» */
 .dc-s a{display:inline-flex;align-items:center;min-height:36px;padding:0 2px}
 
+/* ===== صف «علاماتي / قوائم القراءة / الهدف / سجل النشاط» ككروت ===== */
+.lib-row{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;margin:12px 0 6px!important}
+.lib-row .mini-btn{width:100%;min-height:48px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
+  color:var(--ink);font-weight:700;font-size:13px;line-height:1.5;padding:8px 10px;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 2px 10px rgba(20,83,45,.07)}
+.lib-row .mini-btn:active{transform:scale(.985)}
+html[data-theme="dark"] .lib-row .mini-btn{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.dc-t{text-align:start!important;line-height:2.45!important}
+/* مساحة لمس لرابط المصدر داخل بطاقة الحديث */
+.h-card a[href]{display:inline-flex;align-items:center;min-height:34px;padding:0 4px}
+/* متن حديث اليوم: مقاس وتباعد أريح للتشكيل */
+.dc-t{font-size:16.5px!important;line-height:2.6!important}
+
 </style>
 <script>
 /*design2*/ (function(){
