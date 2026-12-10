@@ -1723,7 +1723,7 @@ function countTopics(){
 }
 /* تحميل أعداد المواضيع المحسوبة بنفس خوارزمية المطابقة (تُولَّد من البيانات) */
 function loadTopicCounts(){
-  return fetch(BASE+"d-topics.json",{cache:"force-cache"})
+  return fetch((window.__RAWDA_TOPICS_URL||BASE+"d-topics.json"),{cache:"force-cache"})
     .then(r=>r.ok?r.json():null)
     .then(d=>{
       if(!d||!d.counts)return null;

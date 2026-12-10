@@ -29,7 +29,7 @@ html = re.sub(r'<div id="nbSheet".*?\n</div>\n', "", html, count=1, flags=re.S)
 # 3) وجّه كل ملفات البيانات للموقع الحي + غيّر رقم نسخة السكربت
 html = html.replace(
     '<script src="next-app.js?v=52"></script>',
-    '<script>window.__RAWDA_BASE="' + LIVE + '";</script>\n<script src="next-app.js?v=52p"></script>',
+    '<script>window.__RAWDA_BASE="' + LIVE + '";window.__RAWDA_TOPICS_URL="d-topics.json";</script>\n<script src="next-app.js?v=52p"></script>',
 )
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(html)
 
@@ -44,7 +44,7 @@ app = app.replace(
 open(os.path.join(OUT, "next-app.js"), "w", encoding="utf-8").write(app)
 
 # ---------- ملفات مساعدة ----------
-for name in ("sharh-patch.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
+for name in ("d-topics.json","sharh-patch.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
              "icon-maskable-512.png", "favicon.ico", "favicon-192.png", "apple-touch-icon.png"):
     src = os.path.join(SRC, name)
     if os.path.exists(src):
