@@ -48,6 +48,28 @@ function normalizeWithMap(s){
   }
   return {norm:out, map};
 }
+/* ==================== مطابقة الموضوعات (حدود الكلمة) ====================
+   البحث الحر بالاحتواء يجعل «الرحم» تطابق «الرحمن» و«الحد» تطابق «الحديث».
+   هنا نطابق كلمة كاملة مع السماح بحرف عطف/جرّ واحد و«ال» التعريف فقط. */
+const TOPIC_RE_CACHE={};
+function topicRe(term){
+  const t=normalize(term);
+  if(!t)return null;
+  if(TOPIC_RE_CACHE[t])return TOPIC_RE_CACHE[t];
+  /* مطابقة كلمة كاملة مع حرف عطف/جرّ واحد قبلها فقط — بلا «ال» اختيارية لئلا تطابق «أمه» كلمة «الأمة» */
+  const body=t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const re=new RegExp("(?:^|\\s)[وبكلف]?"+body+"(?:$|\\s)");
+  TOPIC_RE_CACHE[t]=re;
+  return re;
+}
+function topicHit(norm,terms){
+  if(!norm)return false;
+  for(const term of terms){
+    const re=topicRe(term);
+    if(re&&re.test(norm))return true;
+  }
+  return false;
+}
 const AR_DIGITS="٠١٢٣٤٥٦٧٨٩";
 const arNum=n=>String(n).replace(/\d/g,d=>AR_DIGITS[d]);
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -146,7 +168,9 @@ async function idbClear(){
 async function fetchWithProgress(url,onP){
   const res=await fetch(/^https?:/.test(url)?url:BASE+url);
   if(!res.ok)throw new Error("HTTP "+res.status);
-  const total=+res.headers.get("content-length")||0;
+  const enc=(res.headers.get("content-encoding")||"identity").toLowerCase();
+  /* مع gzip/br يكون content-length حجمًا مضغوطًا بينما العدّاد يفكّ الضغط، فتظهر نسبة أكبر من ١٠٠٪ */
+  const total=(enc==="identity")?+res.headers.get("content-length")||0:0;
   if(!res.body||!total){
     onP&&onP(0,0);
     return await res.text();
@@ -188,14 +212,41 @@ async function gunzipB64(b64){
   return new TextDecoder("utf-8").decode(buf);
 }
 
+/* بديل فك الضغط للمتصفحات القديمة التي لا تدعم DecompressionStream */
+let pakoP=null;
+function ensurePako(){
+  if(window.pako)return Promise.resolve(window.pako);
+  if(pakoP)return pakoP;
+  pakoP=new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako_inflate.min.js";
+    s.onload=()=>window.pako?res(window.pako):rej(new Error("pako"));
+    s.onerror=()=>{try{s.remove();}catch(e){}pakoP=null;rej(new Error("pako"));};
+    document.head.appendChild(s);
+  });
+  return pakoP;
+}
+async function gunzipBytes(bytes){
+  if(typeof DecompressionStream!=="undefined"){
+    const ds=new DecompressionStream("gzip");
+    const buf=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+    return new TextDecoder("utf-8").decode(buf);
+  }
+  const pako=await ensurePako();
+  return pako.ungzip(bytes,{to:"string"});
+}
 async function fetchGz(url){
   const urls=Array.isArray(url)?url:[url];
-  const rs=await Promise.all(urls.map(u=>fetch(BASE+u)));
-  for(const r of rs)if(!r.ok)throw new Error("HTTP "+r.status);
+  let rs;
+  try{rs=await Promise.all(urls.map(u=>fetch(BASE+u)));}
+  catch(e){throw new Error("تعذّر الاتصال بالشبكة لتحميل ملفات الموقع.");}
+  for(const r of rs)if(!r.ok)throw new Error("تعذّر تحميل ملفات الموقع (HTTP "+r.status+").");
   const bl=await Promise.all(rs.map(r=>r.blob()));
-  const ds=new DecompressionStream("gzip");
-  const buf=await new Response(new Blob(bl).stream().pipeThrough(ds)).arrayBuffer();
-  return new TextDecoder("utf-8").decode(buf);
+  try{
+    return await gunzipBytes(new Uint8Array(await new Blob(bl).arrayBuffer()));
+  }catch(e){
+    throw new Error("تعذّر فك ضغط ملفات الموقع على هذا المتصفح. حدّث المتصفح (كروم أو سفاري حديث) ثم أعد المحاولة.");
+  }
 }
 let SHARH_MAP=null,SPLIT_MAP=null,CHAPTERS=null,mapsPromise=null;
 function ensureMaps(){
@@ -204,14 +255,28 @@ function ensureMaps(){
     const [a,c,d]=await Promise.all([
       fetchGz("d-sharhmap.gz"),loadMatn(),fetchGz("d-chapters.gz")]);
     SHARH_MAP=JSON.parse(a);SPLIT_MAP=c;CHAPTERS=JSON.parse(d);
-  })();
+  })().catch((e)=>{
+    /* لا نحتفظ بوعد مرفوض: أي فشل شبكة لازم يسمح بمحاولة جديدة عند الضغط على «إعادة المحاولة» */
+    mapsPromise=null;SHARH_MAP=null;SPLIT_MAP=null;CHAPTERS=null;
+    throw e;
+  });
   return mapsPromise;
 }
 async function loadMatn(){
+  if(window.MATN)return matnParsed(window.MATN);
   for(let i=1;i<=4;i++){
-    await new Promise((res,rej)=>{const s=document.createElement("script");s.src="d-matn-"+i+".js?v=3";s.onload=res;s.onerror=()=>rej(new Error("matn data "+i));document.head.appendChild(s);});
+    await new Promise((res,rej)=>{
+      const s=document.createElement("script");
+      s.src="d-matn-"+i+".js?v=3";
+      s.onload=res;
+      s.onerror=()=>{try{s.remove();}catch(e){}rej(new Error("matn data "+i));};
+      document.head.appendChild(s);
+    });
   }
-  const raw=window.MATN||{},out={};
+  return matnParsed(window.MATN||{});
+}
+function matnParsed(raw){
+  const out={};
   for(const b in raw){
     const key=b.split("#")[0]==="ahmad"?"ahmed":b.split("#")[0];
     const o=out[key]||(out[key]={});
@@ -425,6 +490,7 @@ function renderHome(){
   updateCards();checkCached();
   bindSearch(document.getElementById("q"),"all");
   renderStats();renderFavSection();renderTopics();
+  loadTopicCounts();
   if(state.query||state.topic)refreshList();
 }
 
@@ -663,10 +729,10 @@ function baseResults(){
   const book=state.currentBook;
   let pool=[];
   if(state.topic&&!state.query){
-    const terms=state.topic[1].map(t=>normalize(t));
+    const terms=state.topic[1];
     for(const b of BOOKS){
       const bl=state.books[b.id];if(!bl)continue;
-      for(const h of bl){for(const t of terms){if(h.norm.includes(t)){pool.push({book:b,h});break;}}}
+      for(const h of bl){if(topicHit(h.norm,terms))pool.push({book:b,h});}
     }
     return pool;
   }
@@ -1543,7 +1609,7 @@ const TOPICS=[
 ["التوبة",["التوبة","تاب"]],
 ["القرآن",["القرآن","سورة","آية"]],
 ["الرزق والتجارة",["الرزق","رزق","التجارة","البيوع","البيع"]],
-["بر الوالدين",["الوالدين","أبيه","أمه"]],
+["بر الوالدين",["الوالدين","والديه","والدي","بر الوالدين","أمه وأبيه"]],
 ["الصبر",["الصبر","صبر","يصبر","صابر"]],
 ["الاستغفار",["الاستغفار","أستغفر"]],
 ["النية",["النية","نوى","النيات"]],
@@ -1598,7 +1664,34 @@ const TP_ICO_S="0,5,8,0,3,4,3,3,8,6,3,5,1,3,3,1,9,3,3,3,1,3,7,7,8,7,3,7,7,3,0,0,
 const TOPIC_COUNTS={0:2017,1:266,2:158,3:1182,4:261,5:187,6:508,7:98,8:943,9:659,10:441,11:297,12:1244,13:45,14:121,15:1033,16:145,17:50,18:140,19:216,20:16,21:35,22:196,23:22,24:586,25:34,26:53,27:501,28:48,29:424,30:387,31:1024,32:472,33:136,34:87,35:115,36:48,37:37,38:242,39:322,40:98,41:125,42:1172,43:1942,44:2244,45:897,46:42,47:1411,48:1294,49:213,50:484,51:302};
 const tpDesign=()=>{try{return new URLSearchParams(location.search).get("tpd")||"a";}catch(e){return "a";}};
 const arCount=n=>arNum(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬"));
-const tpCount=i=>TOPIC_COUNTS[i]||0;
+let TOPIC_COUNTS_LIVE=null;
+const tpCount=i=>{
+  if(TOPIC_COUNTS_LIVE&&typeof TOPIC_COUNTS_LIVE[i]==="number")return TOPIC_COUNTS_LIVE[i];
+  return TOPIC_COUNTS[i]||0;
+};
+function countTopics(){
+  const out={};
+  for(const b of BOOKS)if(!state.books[b.id])return null;
+  for(let i=0;i<TOPICS.length;i++){
+    const terms=TOPICS[i][1];let c=0;
+    for(const b of BOOKS){const l=state.books[b.id];for(const h of l){if(topicHit(h.norm,terms))c++;}}
+    out[i]=c;
+  }
+  return out;
+}
+/* تحميل أعداد المواضيع المحسوبة بنفس خوارزمية المطابقة (تُولَّد من البيانات) */
+function loadTopicCounts(){
+  return fetch(BASE+"d-topics.json",{cache:"force-cache"})
+    .then(r=>r.ok?r.json():null)
+    .then(d=>{
+      if(!d||!d.counts)return null;
+      TOPIC_COUNTS_LIVE=d.counts;
+      const el=document.getElementById("topics");
+      if(el&&!state.query)renderTopics();
+      return d;
+    })
+    .catch(()=>null);
+}
 const tpSorted=()=>TOPICS.map((t,i)=>({t,i})).sort((a,b)=>tpCount(b.i)-tpCount(a.i));
 const tpIco=n=>{const k=TOPICS.findIndex(t=>t[0]===n);const v=+((TP_ICO_S.split(",")[k])||1);return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(TP_ICONS[v]||TP_ICONS[1])+'</svg>';};
 function tpCardsHTML(list,attr,design){
