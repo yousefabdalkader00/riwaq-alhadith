@@ -117,6 +117,7 @@ body{font-family:var(--ui);background:#fff;color:var(--ink);line-height:1.8;min-
 .search-hint{display:none}
 #statsCard{order:5!important}
 #favSec{order:6!important}
+#libSec{order:6!important}
 #topics{order:7!important}
 #filters{order:8!important}
 #rmeta{order:9!important}
@@ -273,7 +274,7 @@ body{font-family:var(--ui);background:#fff;color:var(--ink);line-height:1.8;min-
 .hero{display:none!important}
 #fontDec,#fontInc{display:none}
 body.has-h #fontDec,body.has-h #fontInc{display:inline-block}
-#statsCard:empty,#favSec:empty,#filters:empty,#rmeta:empty,#moreWrap:empty,#list:empty{display:none}
+#statsCard:empty,#favSec:empty,#libSec:empty,#filters:empty,#rmeta:empty,#moreWrap:empty,#list:empty{display:none}
 .sec-h{margin:14px 0 10px}
 .topics .sec-h{margin-top:16px}
 .b-ex{background:var(--field);color:var(--ink);font-size:15.5px;line-height:1.9;padding:10px 12px;min-height:0;border-radius:12px;margin:0 14px 14px;width:auto}
@@ -1008,6 +1009,27 @@ dress();
       var c = JSON.parse(localStorage.getItem(CACHE) || 'null');
       if (c && c.k === today && c.i && c.i.t) return Promise.resolve(c.i);
     } catch (e) {}
+    function fromWindow(today) {
+      return fetch('d-daily.json', { cache: 'force-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+        .then(function (w) {
+          if (!w || !w.days) throw new Error('shape');
+          for (var i = 0; i < w.days.length; i++) {
+            var x = w.days[i];
+            if (x && x.d === today && x.t) {
+              var o = { t: x.t, b: x.b, n: x.n, l: x.l };
+              try { localStorage.setItem(CACHE, JSON.stringify({ k: today, i: o })); } catch (e) {}
+              return o;
+            }
+          }
+          throw new Error('not-covered');
+        });
+    }
+    return fromWindow(today).catch(function () { return fetchFull(today); });
+  }
+
+  /* الطريق البطيء: الملف الكامل، ويُستخدم فقط لو اليوم مش مغطّى في d-daily.json */
+  function fetchFull(today) {
     return fetch('hadith-daily.json', { cache: 'force-cache' })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
       .then(function (items) {
@@ -1344,6 +1366,45 @@ body.reading .h-card{border-color:transparent;box-shadow:none;background:transpa
 body.reading .h-card .h-actions,body.reading .h-card .src-links{opacity:.9}
 #readExit{position:fixed;inset:auto auto 14px 14px;z-index:60;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;box-shadow:var(--shadow-2);min-height:auto}
 html[data-theme="dark"] #readExit{background:var(--gold);color:#1a1408}
+
+/* ---------- المكتبة الشخصية: علامات، قوائم، هدف، سجل نشاط ---------- */
+.lib-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.goal-bar{height:8px;border-radius:999px;background:rgba(0,0,0,.09);margin:9px 0 5px;overflow:hidden}
+.goal-bar i{display:block;height:100%;background:var(--blue);border-radius:999px;transition:width .3s}
+.goal-note{font-size:13px;color:var(--soft)}
+html[data-theme="dark"] .goal-bar{background:#22302a}
+html[data-theme="dark"] .goal-bar i{background:var(--gold)}
+.bm-item{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.bm-open{flex:1;min-width:0;text-align:start;background:none;border:0;display:flex;flex-direction:column;gap:2px;color:var(--ink);font-family:var(--ui);padding:0}
+.bm-book{font-weight:700;font-size:14px}
+.bm-label{font-size:12.5px;color:var(--blue);font-weight:700}
+.bm-snip{font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.bm-del{border:0;background:none;color:var(--soft);font-size:20px;line-height:1;padding:4px 8px}
+.list-box{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+.list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.list-count{font-size:12.5px;color:var(--soft)}
+.list-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.list-pick{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.act-item{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.act-when{color:var(--soft);min-width:96px;font-variant-numeric:tabular-nums}
+.mini-btn.on[data-bm]{background:var(--tint);color:var(--blue);border-color:var(--accent)}
+html[data-theme="dark"] .bm-label{color:var(--gold-soft)}
+html[data-theme="dark"] .mini-btn.on[data-bm]{background:#1b2a22;color:#d3b169}
+
+/* ---------- حالة الاتصال ---------- */
+#netBar{position:fixed;inset:auto 0 62px 0;z-index:70;background:var(--gold);color:#1a1408;text-align:center;
+  font-family:var(--ui);font-size:13px;font-weight:700;padding:7px 12px;box-shadow:var(--shadow-1)}
+body.reading #netBar{bottom:64px}
+
+/* ---------- حديث اليوم ---------- */
+.daily-card{background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--gold);
+  border-radius:var(--r-lg);padding:12px 14px;margin:12px 0}
+.dc-k{font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.2px}
+.dc-t{font-family:var(--naskh);font-size:17.5px;line-height:2;margin:6px 0 4px;color:var(--ink)}
+.dc-t.dc-long{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.dc-s{font-size:12.5px;color:var(--soft)}
+.dc-s a{color:var(--blue);font-weight:700;text-decoration:none}
+html[data-theme="dark"] .dc-s a{color:var(--gold-soft)}
 
 </style>
 <script>

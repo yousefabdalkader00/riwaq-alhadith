@@ -44,7 +44,7 @@ app = app.replace(
 open(os.path.join(OUT, "next-app.js"), "w", encoding="utf-8").write(app)
 
 # ---------- ملفات مساعدة ----------
-for name in ("d-topics.json","sharh-patch.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
+for name in ("d-topics.json","d-daily.json","sharh-patch.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
              "icon-maskable-512.png", "favicon.ico", "favicon-192.png", "apple-touch-icon.png"):
     src = os.path.join(SRC, name)
     if os.path.exists(src):

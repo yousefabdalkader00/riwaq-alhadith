@@ -505,6 +505,7 @@ function renderHome(){
       <div class="hs"><b>${arNum(TOPICS.length)}</b><span>موضوعًا</span></div>
       <div class="hs"><b id="hsRows">${arNum(totalRows()||TOTAL_ROWS)}</b><span>حديثًا في المصادر</span></div>
     </div>
+    <div id="dailyCard"></div>
     <div id="statsCard"></div>
     <div id="favSec"></div>
     <div id="libSec"></div>
@@ -531,7 +532,7 @@ function renderHome(){
   }
   updateCards();checkCached();
   bindSearch(document.getElementById("q"),"all");
-  renderStats();renderFavSection();renderLibSection();renderTopics();
+  renderStats();renderFavSection();renderLibSection();renderDaily();renderTopics();
   loadTopicCounts();
   if(state.query||state.topic)refreshList();
 }
@@ -1471,6 +1472,7 @@ document.getElementById("srcBtn").onclick=()=>{
     <p>لا حسابات ولا تسجيل دخول، ولا نرسل أي شيء تكتبه إلى خادم. المفضلة والملاحظات ومواضع القراءة والإحصاءات تُحفظ في متصفح جهازك فقط، ويمكنك تصديرها أو مسحها في أي وقت من «بياناتي». لا إعلانات ولا بكسلات تتبّع؛ يُستخدم عدّاد زيارات بسيط بلا كوكيز لتقدير عدد القراء.</p>
     <h4>تخزين الجهاز</h4>
     <p>الكتب المحفوظة على جهازك تُفتح أسرع. يمكنك مسحها، وستُجلب من الإنترنت مرة أخرى عند الحاجة.</p>
+    <p id="storeEst" class="src-line">جارٍ حساب المساحة المستخدمة على جهازك…</p>
     <div class="danger-box"><div id="clearAsk"><button type="button" class="danger-btn" id="clearCache">مسح الكتب المحفوظة على جهازي…</button></div></div>`;
   (function(){
     const kids=[...modalBody.children];const out=[];let cur=null;
@@ -1497,6 +1499,18 @@ document.getElementById("srcBtn").onclick=()=>{
     document.getElementById("clearNo").focus();
   };
   document.getElementById("clearCache").onclick=showAsk;
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      navigator.storage.estimate().then(e=>{
+        const el=document.getElementById("storeEst");if(!el)return;
+        const used=((e.usage||0)/1048576),quota=((e.quota||0)/1048576);
+        el.textContent="المساحة المستخدمة على جهازك: "+arNum(used.toFixed(1))+" م.ب"+(quota?(" من أصل "+arNum(Math.round(quota))+" م.ب متاحة"):"");
+      }).catch(()=>{});
+    }else{
+      const el=document.getElementById("storeEst");
+      if(el)el.textContent="متصفحك لا يوضّح المساحة المستخدمة.";
+    }
+  }catch(e){}
 };
 /* ---- ملاحظاتي على الحديث (تُحفظ على الجهاز فقط) ---- */
 const NOTES_KEY="rawda_notes";
@@ -1649,6 +1663,33 @@ function logAct(type,book,h,label){
 }
 const bmOf=(b,n)=>bms.find(x=>x.b===b&&String(x.n)===String(n));
 const isBm=(b,n)=>!!bmOf(b,n);
+/* ---- حديث اليوم على الرئيسية (نفس مصدر التنبيه اليومي) ---- */
+function cairoToday(){
+  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+  catch(e){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+}
+async function renderDaily(){
+  const el=document.getElementById("dailyCard");if(!el)return;
+  const today=cairoToday();
+  let it=null;
+  try{const c=JSON.parse(localStorage.getItem("rawdat_daily_v1")||"null");if(c&&c.k===today&&c.i&&c.i.t)it=c.i;}catch(e){}
+  if(!it){
+    try{
+      const w=await (await fetch("d-daily.json",{cache:"force-cache"})).json();
+      const row=(w&&w.days||[]).find(x=>x&&x.d===today);
+      if(row&&row.t)it={t:row.t,b:row.b,n:row.n,l:row.l};
+    }catch(e){}
+  }
+  if(!it){el.innerHTML="";return;}
+  const long=(it.t||"").length>230;
+  el.innerHTML=`<section class="daily-card" aria-label="حديث اليوم">
+    <div class="dc-k">حديث اليوم</div>
+    <p class="dc-t${long?" dc-long":""}">«${esc(it.t)}»</p>
+    <div class="dc-s">${esc(it.b)} · حديث ${arNum(it.n)}${it.l?` · <a href="#h=${esc(it.l)}">اقرأ الحديث كاملًا</a>`:""}</div>
+  </section>`;
+  const a=el.querySelector("a");
+  if(a)a.onclick=ev=>{ev.preventDefault();const m=/^([a-z]+):([0-9]+)$/.exec(String(it.l||""));if(m)openBook(m[1]==="ahmad"?"ahmed":m[1],m[2]);};
+}
 function renderLibSection(){
   const el=document.getElementById("libSec");if(!el)return;
   let today=0;
