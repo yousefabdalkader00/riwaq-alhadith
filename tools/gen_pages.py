@@ -52,14 +52,14 @@ def page(bid, name, n, text):
     e = html.escape
     return ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>%s | رَوضة الحديث</title><meta name="description" content="%s">'
+            '<title>%s | رواق الحديث</title><meta name="description" content="%s">'
             '<link rel="canonical" href="%s"><meta property="og:type" content="article">'
-            '<meta property="og:site_name" content="رَوضة الحديث"><meta property="og:locale" content="ar_AR">'
+            '<meta property="og:site_name" content="رواق الحديث"><meta property="og:locale" content="ar_AR">'
             '<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
             '<meta property="og:url" content="%s"><meta name="twitter:card" content="summary">'
             '<style>body{font-family:serif;max-width:640px;margin:0 auto;padding:18px;line-height:2;background:#fff;color:#222}'
             'h1{font-size:18px;color:#555}p{font-size:20px}a{display:inline-block;margin-top:12px;padding:10px 18px;background:#444;color:#fff;border-radius:8px;text-decoration:none}</style>'
-            '</head><body><h1>%s</h1><p>%s</p><a href="%s">افتح في رَوضة الحديث</a>'
+            '</head><body><h1>%s</h1><p>%s</p><a href="%s">افتح في رواق الحديث</a>'
             '<script>location.replace(%s)</script></body></html>\n') % (
         e(title), e(desc), e(url), e(title), e(desc), e(url), e(title), e(cut(t, 700)), e(dest, True), json.dumps(dest))
 

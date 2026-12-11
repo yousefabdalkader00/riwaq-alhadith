@@ -294,7 +294,7 @@ def send(body, link, test_id):
     payload = {
         "app_id": APP_ID,
         "target_channel": "push",
-        "headings": {"en": "رَوضة الحديث", "ar": "رَوضة الحديث"},
+        "headings": {"en": "رواق الحديث", "ar": "رواق الحديث"},
         "contents": {"en": body, "ar": body},
         "url": link,
         "chrome_web_icon": SITE + "favicon-192.png",
