@@ -14,7 +14,7 @@ import sitecfg  # noqa: E402
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(SRC, "preview")
-LIVE = "https://yousefabdalkader00.github.io/riwaq-alhadith/"
+LIVE = sitecfg.SITE_URL
 
 os.makedirs(OUT, exist_ok=True)
 
