@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>شرح الحديث — نسخة تجريبية | رواق الحديث</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fbfbfb;color:#1d1d1f;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;line-height:1.9;-webkit-text-size-adjust:100%}
+a{color:#1d1d1f}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+header.top{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.brand{font-weight:700;font-size:1.15rem;letter-spacing:.2px}
+.badge{font-size:.72rem;background:#efefef;border:1px solid #e0e0e0;color:#555;border-radius:999px;padding:3px 10px;font-weight:600}
+h1{font-size:1.35rem;margin:14px 0 4px;font-weight:700}
+.sub{color:#666;font-size:.92rem;margin:0 0 16px}
+.card{background:#fff;border:1px solid #e6e6e6;border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.lab{display:block;font-size:.85rem;color:#555;margin-bottom:6px;font-weight:600}
+select,input[type=number]{width:100%;min-width:0;text-overflow:ellipsis;padding:11px 12px;font:inherit;font-size:1rem;border:1px solid #dcdcdc;border-radius:10px;background:#fff;color:#1d1d1f}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px;min-width:0}
+.row>div:first-child{flex:2 1 240px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid #d9d9d9;background:#fff;color:#1d1d1f;padding:11px 16px;font-weight:600}
+button.primary{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:.85rem;padding:6px 12px;border-radius:999px;background:#f4f4f4;border:1px solid #e4e4e4;font-weight:600}
+.chip:hover{background:#ececec}
+.meta{font-size:.85rem;color:#6a6a6a}
+.status{font-size:.88rem;color:#555;margin-top:10px;min-height:1.4em}
+.bar{height:4px;background:#eee;border-radius:99px;overflow:hidden;margin-top:8px;display:none}
+.bar.on{display:block}
+.bar i{display:block;height:100%;width:0;background:#1d1d1f;transition:width .2s}
+.hadith{font-size:1.06rem;line-height:2.05;margin:0}
+.hadith .isn{color:#777;font-size:.95rem}
+.sharh{background:#f7f7f8;border:1px solid #e8e8e8;border-right:3px solid #1d1d1f;border-radius:12px;padding:14px 16px;margin-top:14px}
+.sharh p{margin:0 0 12px;font-size:1.03rem;line-height:2.05;text-align:justify}
+.sharh p:last-child{margin-bottom:0}
+.src{font-size:.82rem;color:#666;margin-top:12px;padding-top:10px;border-top:1px dashed #ddd}
+.src b{color:#333}
+.tag{display:inline-block;font-size:.75rem;background:#f0f0f0;border:1px solid #e2e2e2;border-radius:6px;padding:1px 7px;margin-left:6px;color:#555}
+.err{background:#fdf5f5;border:1px solid #f0d8d8;color:#8a2b2b;border-radius:10px;padding:10px 12px;font-size:.9rem}
+.note{font-size:.85rem;color:#666;background:#f6f6f6;border:1px solid #ececec;border-radius:10px;padding:10px 12px;margin-top:14px}
+footer{font-size:.8rem;color:#777;text-align:center;margin-top:24px;line-height:1.9}
+footer a{color:#555}
+.hide{display:none}
+@media(prefers-color-scheme:dark){body{background:#fbfbfb;color:#1d1d1f}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">رواق الحديث</div>
+    <div class="badge">نسخة تجريبية — مش اللينك الرسمي</div>
+  </header>
+
+  <h1>شرح الحديث</h1>
+  <p class="sub">اختر الكتاب ورقم الحديث وشوف الشرح كامل تحت الحديث. المتاح دلوقتي: فتح الباري (البخاري) وشرح الزرقاني (الموطأ)، والباقي لسه تحت المراجعة لأن ترقيمه ما اتطابقش مع ترقيم الموقع.</p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label class="lab" for="book">الكتاب</label>
+        <select id="book"></select>
+      </div>
+      <div>
+        <label class="lab" for="num">رقم الحديث</label>
+        <input id="num" type="number" min="1" inputmode="numeric" value="132" placeholder="مثال: 132">
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="go" type="button">اعرض الشرح</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="status" id="status"></div>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="meta" id="bmeta" style="margin-top:10px"></div>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="note">
+    الصفحة دي بتجيب نص الشرح من ملفات مشروع <b>mishkat-data</b> المفتوح على GitHub عن طريق CDN (jsDelivr)، يعني مفيش أي ملفات كبيرة مرفوعة على الموقع نفسه.
+    أول مرة تفتح كتاب، المتصفح بيحمّل ملف الشرح بتاعه (حجمه مكتوب فوق)، وبعد كده بيبقى مخزّن عنده.
+  </div>
+
+  <footer>
+    <div><a href="https://yousefabdalkader00.github.io/riwaq-alhadith/">الموقع الرسمي: رواق الحديث</a></div>
+    <div>نصوص الشروح من نسخ رقمية للمطبوع (مكتبة شاملة) عبر مشروع mishkat-data — <a href="https://github.com/msh3ban74/mishkat-data" target="_blank" rel="noopener">github.com/msh3ban74/mishkat-data</a></div>
+  </footer>
+</div>
+
+<script>
+"use strict";
+var BOOKS = [
+  {id:"bukhari", fz:"bukhari", name:"صحيح البخاري", st:"فتح الباري بشرح صحيح البخاري", au:"الحافظ ابن حجر العسقلاني", entries:7008, total:7563, size:"~11.6 ميجا", chips:[1,132,2851,5000]},
+  {id:"malik",   fz:"malik",   name:"موطأ مالك",     st:"شرح الزرقاني على الموطأ",      au:"محمد بن عبد الباقي الزرقاني", entries:1103, total:1858, size:"~2 ميجا",  chips:[1,217,654]}
+];
+var CDN = [
+  function(f){return "https://cdn.jsdelivr.net/gh/msh3ban74/mishkat-data@main/"+f;},
+  function(f){return "https://raw.githubusercontent.com/msh3ban74/mishkat-data/main/"+f;}
+];
+var FZ = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-";
+var S = {book:null, sharh:{}, sharhLoad:{}, text:{}, textLoad:{}};
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* ---------- تحميل مع نسبة تقدّم ---------- */
+function setStatus(t){$("status").textContent=t||"";}
+function setBar(p){
+  var b=$("bar");
+  if(p==null||p<0){b.className="bar";return;}
+  b.className="bar on";
+  b.firstElementChild.style.width=Math.max(2,Math.min(100,Math.round(p*100)))+"%";
+}
+function fetchProgress(url,label){
+  return fetch(url,{mode:"cors",cache:"force-cache"}).then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    var total = +r.headers.get("content-length") || 0, got = 0;
+    if(!r.body || !r.body.getReader) return r.arrayBuffer();
+    var reader = r.body.getReader(), chunks = [], buf;
+    function pump(){
+      return reader.read().then(function(res){
+        if(res.done) return;
+        chunks.push(res.value); got += res.value.length;
+        if(total){ setBar(got/total); setStatus(label+" … "+mb(got)+" من "+mb(total)); }
+        else setStatus(label+" … "+mb(got));
+        return pump();
+      });
+    }
+    return pump().then(function(){
+      var out = new Uint8Array(got), off = 0;
+      chunks.forEach(function(c){ out.set(c, off); off += c.length; });
+      return out.buffer;
+    });
+  });
+}
+function mb(n){return (n/1048576).toFixed(1)+" ميجا";}
+
+function gunzipIfNeeded(buf){
+  var u8 = new Uint8Array(buf);
+  if(!(u8.length>2 && u8[0]===0x1f && u8[1]===0x8b)) return Promise.resolve(buf);
+  if(typeof DecompressionStream==="undefined")
+    return Promise.reject(new Error("متصفحك مش بيدعم فك ضغط gzip داخل الصفحة"));
+  var stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).arrayBuffer();
+}
+function jsonFrom(buf){ return JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buf))); }
+
+function loadSharh(book){
+  if(S.sharh[book.id]) return Promise.resolve(S.sharh[book.id]);
+  if(S.sharhLoad[book.id]) return S.sharhLoad[book.id];
+  var file = "sharh_"+book.id+".json.gz";
+  setBar(0);
+  S.sharhLoad[book.id] = (function tryAt(i){
+    return fetchProgress(CDN[i](file), "بنحمّل "+book.st+" ("+book.size+")")
+      .then(gunzipIfNeeded).then(jsonFrom)
+      .then(function(j){
+        var m = Object.create(null), n = 0;
+        (j.entries||[]).forEach(function(e){
+          var k = String(e.num).trim();
+          if(k && e.sharh){ m[k] = e.sharh; n++; }
+        });
+        if(!n) throw new Error("الملف فاضي");
+        S.sharh[book.id] = m;
+        setBar(-1); setStatus("");
+        return m;
+      })
+      .catch(function(err){
+        if(i+1 < CDN.length) return tryAt(i+1);
+        setBar(-1); setStatus("");
+        throw err;
+      });
+  })(0);
+  return S.sharhLoad[book.id];
+}
+
+function loadText(book){
+  if(S.text[book.id]) return Promise.resolve(S.text[book.id]);
+  if(S.textLoad[book.id]) return S.textLoad[book.id];
+  S.textLoad[book.id] = fetchProgress(FZ+book.fz+".min.json","بنحمّل نص "+book.name)
+    .then(jsonFrom)
+    .then(function(j){
+      var m = Object.create(null);
+      (j.hadiths||[]).forEach(function(h){
+        var k = String(h.hadithnumber).trim();
+        (m[k] = m[k] ? m[k]+"\n"+h.text : h.text);
+      });
+      S.text[book.id] = m; setBar(-1); setStatus("");
+      return m;
+    });
+  return S.textLoad[book.id];
+}
+
+/* ---------- تنضيف نص الشرح ---------- */
+var DIAC = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g;
+function norm(s){
+  return String(s).replace(DIAC,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+    .replace(/[^\u0621-\u063a\u0641-\u064a0-9 ]+/g," ").replace(/\s+/g," ").trim();
+}
+function cleanSharh(raw, hadithText){
+  var lines = String(raw).split("\n").map(function(l){return l.trim();}).filter(Boolean);
+  /* شيل عنوان الباب/الكتاب اللي بيلزق في آخر الشرح */
+  while(lines.length>1 && /^[٠-٩0-9]{1,5}\s*[-–—.]?\s*(باب|كتاب)(\s|$)/.test(lines[lines.length-1])) lines.pop();
+  /* شيل سطر «الحديث أطرافه في» وحوّله ملاحظة صغيرة */
+  var atraf = null;
+  lines = lines.filter(function(l){
+    if(/^\[?\s*الحديث\s+أطرافه/.test(l)){ atraf = l.replace(/^\[|\]$/g,""); return false; }
+    return true;
+  });
+  /* لو أول سطر هو نص الحديث نفسه، شيله (لأننا بنعرض نص الحديث فوق) */
+  if(hadithText && lines.length>1){
+    var hw = norm(hadithText).split(" ").slice(0,6).join(" ");
+    if(hw && norm(lines[0]).indexOf(hw) > -1) lines.shift();
+  }
+  /* شيل علامة ] الزايدة في أول سطر */
+  if(lines[0]) lines[0] = lines[0].replace(/^\]\s*/,"");
+  return {paras: lines, atraf: atraf};
+}
+
+/* ---------- العرض ---------- */
+function render(){
+  var book = S.book, n = $("num").value.trim();
+  var out = $("out");
+  if(!n || +n < 1){ out.innerHTML = '<div class="card"><div class="err">اكتب رقم الحديث.</div></div>'; return; }
+  out.innerHTML = '<div class="card"><div class="meta">بنحمّل…</div></div>';
+
+  var pSharh = loadSharh(book);
+  var pText  = loadText(book).catch(function(){ return null; });
+
+  Promise.all([pSharh, pText]).then(function(r){
+    var map = r[0], tmap = r[1];
+    var hadithText = tmap ? (tmap[n] || null) : null;
+    var raw = map[n] || null;
+
+    var html = "";
+    if(hadithText){
+      html += '<div class="card"><div class="lab">نص الحديث — '+esc(book.name)+' رقم '+esc(n)+'</div>'+
+              '<p class="hadith">'+esc(hadithText).replace(/\n/g,"<br>")+'</p></div>';
+    }else{
+      html += '<div class="card"><div class="meta">نص الحديث مش متاح للرقم ده من مصدر النص'+(tmap?"":" (تعذّر تحميل نص الكتاب)")+'.</div></div>';
+    }
+
+    if(raw){
+      var c = cleanSharh(raw, hadithText);
+      html += '<div class="card"><div class="lab">الشرح'+'<span class="tag">'+esc(book.st)+'</span></div>'+
+              '<div class="sharh">'+ c.paras.map(function(p){return "<p>"+esc(p)+"</p>";}).join("") +
+              '<div class="src"><b>'+esc(book.st)+'</b> — '+esc(book.au)+
+              (c.atraf ? ' <span class="tag">'+esc(c.atraf)+'</span>' : '')+
+              '<br>النص من نسخة رقمية للمطبوع عبر مشروع mishkat-data.</div></div></div>';
+    }else{
+      html += '<div class="card"><div class="err">مفيش شرح لهذا الرقم في '+esc(book.st)+'.</div>'+
+              '<div class="meta" style="margin-top:8px">الكتاب ده فيه شرح لـ '+book.entries.toLocaleString("ar-EG")+' حديث من '+book.total.toLocaleString("ar-EG")+'. جرّب رقم من اللي تحت.</div></div>';
+    }
+    out.innerHTML = html;
+  }).catch(function(err){
+    out.innerHTML = '<div class="card"><div class="err">تعذّر تحميل الشرح: '+esc(err.message||err)+
+      '<br>الملف بييجي من CDN عام؛ لو النت قطع أو الـ CDN اتحجب، أعد المحاولة.</div></div>';
+  });
+}
+
+function fillBooks(){
+  var sel = $("book");
+  sel.innerHTML = BOOKS.map(function(b){return '<option value="'+b.id+'">'+esc(b.name)+' — '+esc(b.st)+'</option>';}).join("");
+  sel.value = BOOKS[0].id;
+  S.book = BOOKS[0];
+}
+function bookMeta(){
+  var b = S.book;
+  $("bmeta").textContent = b.st+" — "+b.au+" · شرح متاح لـ "+b.entries.toLocaleString("ar-EG")+" حديث من "+b.total.toLocaleString("ar-EG")+" · حجم الملف "+b.size;
+  $("chips").innerHTML = b.chips.map(function(n){return '<button type="button" class="chip" data-n="'+n+'">'+b.name+' '+n+'</button>';}).join("");
+  Array.prototype.forEach.call($("chips").children, function(el){
+    el.onclick = function(){ $("num").value = el.getAttribute("data-n"); render(); };
+  });
+}
+
+function boot(){
+  fillBooks(); bookMeta();
+  var q = new URLSearchParams(location.search);
+  if(q.get("b")){
+    var b = BOOKS.filter(function(x){return x.id===q.get("b");})[0];
+    if(b){ S.book = b; $("book").value = b.id; bookMeta(); }
+  }
+  if(q.get("n")){ $("num").value = q.get("n"); setTimeout(render,60); }
+  $("book").onchange = function(){
+    S.book = BOOKS.filter(function(x){return x.id===$("book").value;})[0];
+    bookMeta();
+    $("num").value = S.book.chips[1] || S.book.chips[0];
+    $("out").innerHTML = "";
+    setStatus("");
+  };
+  $("go").onclick = render;
+  $("num").addEventListener("keydown", function(e){ if(e.key==="Enter") render(); });
+}
+boot();
+</script>
+</body>
+</html>

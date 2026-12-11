@@ -7,11 +7,8 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import sitecfg  # noqa: E402
-
-PROD = sitecfg.SITE_URL
-PREV = sitecfg.PREVIEW_URL
+PROD = "https://yousefabdalkader00.github.io/riwaq-alhadith/"
+PREV = "https://yousefabdalkader00.github.io/riwaq-alhadith-preview/"
 ROBOTS = '<meta name="robots" content="noindex, nofollow">'
 ROBOTS_RE = re.compile(r'<meta name="robots" content="[^"]*">')
 

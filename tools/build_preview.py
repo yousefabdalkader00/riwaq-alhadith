@@ -7,14 +7,10 @@
 import os
 import re
 import shutil
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import sitecfg  # noqa: E402
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(SRC, "preview")
-LIVE = sitecfg.SITE_URL
+LIVE = "https://yousefabdalkader00.github.io/riwaq-alhadith/"
 
 os.makedirs(OUT, exist_ok=True)
 
@@ -55,7 +51,7 @@ for pat in ("book-*.html", "topic-*.html", "books.html", "archive.html", "sitema
 
 for name in ("d-topics.json","d-daily.json","sharh-patch.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
              "icon-1024.png", "icon-maskable-512.png", "favicon.ico", "favicon-192.png", "apple-touch-icon.png",
-             sitecfg.SHARE_IMAGE, "riwaq-lockup.png"):
+             "og-image.jpg", "riwaq-lockup.png"):
     src = os.path.join(SRC, name)
     if os.path.exists(src):
         shutil.copy2(src, os.path.join(OUT, name))

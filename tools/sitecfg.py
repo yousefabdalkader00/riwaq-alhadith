@@ -14,6 +14,4 @@ REPO = CFG["repo"]
 SITE_URL = CFG["site_url"]
 SHARE_IMAGE = CFG.get("share_image", "")
 DESCRIPTION = CFG.get("description", "")
-PREVIEW_REPO = CFG.get("preview_repo", REPO + "-preview")
-PREVIEW_URL = CFG.get("preview_url", "https://%s.github.io/%s/" % (OWNER, PREVIEW_REPO))
 RAW_BASE = "https://raw.githubusercontent.com/%s/%s/main/" % (OWNER, REPO)
