@@ -1,7 +1,7 @@
 {
   "id": "/rawdat-alhadith/",
-  "name": "رَوضة الحديث",
-  "short_name": "رَوضة الحديث",
+  "name": "رواق الحديث",
+  "short_name": "رواق الحديث",
   "description": "البحث في الحديث النبوي في الكتب التسعة",
   "start_url": "/rawdat-alhadith/",
   "scope": "/rawdat-alhadith/",

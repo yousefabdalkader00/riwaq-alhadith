@@ -497,7 +497,7 @@ function renderHome(){
   app.innerHTML=`
     <section class="home-hero">
       <div class="kicker">الكتب التسعة · بحث فيها جميعًا</div>
-      <h1>رَوضة الحديث</h1>
+      <h1>رواق الحديث</h1>
       <p>ابحث بالكلمة أو الجملة في الكتب التسعة كلها من مصادر موثقة معلنة، مع إفصاح واضح عن حدود تغطية كل مصدر، وبحث يتجاهل التشكيل وصور الحروف.</p>
       <div class="hero-search">${searchBoxHTML("ابحث في الكتب التسعة…")}</div>
     </section>
@@ -1991,7 +1991,7 @@ function hadithImage(book,h){
   ctx.strokeStyle="#d5d9de";ctx.lineWidth=3;ctx.strokeRect(14,14,W-28,H-28);
   ctx.fillStyle="#333a45";ctx.textAlign="center";
   ctx.font="700 46px 'Tajawal','Noto Naskh Arabic',sans-serif";
-  ctx.fillText("رَوضة الحديث",W/2,86);
+  ctx.fillText("رواق الحديث",W/2,86);
   ctx.strokeStyle="#e6e8eb";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(pad,116);ctx.lineTo(W-pad,116);ctx.stroke();
   ctx.fillStyle="#1f2328";ctx.textAlign="right";
@@ -2009,7 +2009,7 @@ function hadithImage(book,h){
   }
   const sn=srcInfo(book)[0];
   ctx.fillText("المصدر: "+sn,W-pad,y);y+=44;
-  if(cut){ctx.fillText("(للنص الكامل: موقع رَوضة الحديث)",W-pad,y);y+=44;}
+  if(cut){ctx.fillText("(للنص الكامل: موقع رواق الحديث)",W-pad,y);y+=44;}
   return new Promise(res=>cv.toBlob(b=>res(b),"image/png"));
 }
 async function shareImage(book,h,btn){
