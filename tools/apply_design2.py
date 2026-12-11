@@ -65,7 +65,7 @@ open(HTML, "w", encoding="utf-8").write(html)
 app = open(APP, encoding="utf-8").read()
 OLD_HOME = """    <section class="hero">
       <div class="kicker">الكتب التسعة · بحث فيها جميعًا</div>
-      <h1>رَوضة الحديث</h1>
+      <h1>رواق الحديث</h1>
       <p>ابحث بالكلمة أو الجملة في الكتب التسعة كلها من مصادر موثقة معلنة، مع إفصاح واضح عن حدود تغطية كل مصدر، وبحث يتجاهل التشكيل وصور الحروف.</p>
     </section>
     ${searchBoxHTML("ابحث في كل الكتب… مثال: من كانت هجرته")}
@@ -80,7 +80,7 @@ OLD_HOME = """    <section class="hero">
     <div class="books-grid" id="grid"></div>`;"""
 NEW_HOME = """    <section class="home-hero">
       <div class="kicker">الكتب التسعة · بحث فيها جميعًا</div>
-      <h1>رَوضة الحديث</h1>
+      <h1>رواق الحديث</h1>
       <p>ابحث بالكلمة أو الجملة في الكتب التسعة كلها من مصادر موثقة معلنة، مع إفصاح واضح عن حدود تغطية كل مصدر، وبحث يتجاهل التشكيل وصور الحروف.</p>
       <div class="hero-search">${searchBoxHTML("ابحث في كل الكتب… مثال: من كانت هجرته")}</div>
     </section>
