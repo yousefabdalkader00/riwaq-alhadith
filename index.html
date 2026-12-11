@@ -48,7 +48,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
 html,body{max-width:100%;overflow-x:hidden}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-:root{--paper:#ffffff;--panel:#ffffff;--ink:#292D28;--soft:#77796F;--line:#E5DFD2;--blue:#193D32;--blue2:#122E26;--tint:#EDF0EA;--field:#F7F4EC;--accent:#193D32;--warn:#374151;--hsize:18px}
+:root{--paper:#ffffff;--panel:#ffffff;--ink:#292D28;--soft:#5F6157;--line:#E5DFD2;--blue:#193D32;--blue2:#122E26;--tint:#EDF0EA;--field:#F7F4EC;--accent:#193D32;--warn:#374151;--hsize:18px}
 button{font-family:var(--ui);cursor:pointer;color:inherit}
 input,select{font-family:var(--ui)}
 .hidden{display:none !important}
@@ -96,7 +96,7 @@ input,select{font-family:var(--ui)}
 .seg,.topics-seg{display:flex;flex-wrap:wrap}
 .cnt{font-size:14px;margin-top:4px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-:root{--paper:#fff;--panel:#fff;--ink:#292D28;--soft:#77796F;--line:#E5DFD2;--blue:#193D32;--blue2:#122E26;--tint:#EDF0EA;--field:#F7F4EC;--accent:#193D32;--warn:#44546a;--ui:"IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;--naskh:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;--clampfade:linear-gradient(to top,#fff,rgba(255,255,255,0))}
+:root{--paper:#fff;--panel:#fff;--ink:#292D28;--soft:#5F6157;--line:#E5DFD2;--blue:#193D32;--blue2:#122E26;--tint:#EDF0EA;--field:#F7F4EC;--accent:#193D32;--warn:#44546a;--ui:"IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;--naskh:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;--clampfade:linear-gradient(to top,#fff,rgba(255,255,255,0))}
 body{font-family:var(--ui);background:#fff;color:var(--ink);line-height:1.8;min-height:100vh}
 ::selection{background:#cfe0f6;color:var(--ink)}
 .topbar{background:#fff;position:sticky;top:0;z-index:30}
@@ -339,7 +339,7 @@ body.has-h #fontDec,body.has-h #fontInc{display:inline-block}
 /* ================== الجلد الجديد — رَوضة الحديث ================== */
 :root{
   --paper:#F5F1E7; --panel:#fffdf8;
-  --ink:#292D28; --soft:#77796F; --line:#E5DFD2;
+  --ink:#292D28; --soft:#5F6157; --line:#E5DFD2;
   --blue:#193D32; --blue2:#122E26; --tint:#eef2ea; --field:#f3efe3;
   --accent:#B49A62; --warn:#8a5a2b;
   --ui:"IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
@@ -754,7 +754,7 @@ footer{background:var(--paper);color:var(--ink)}
 .nb-head-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:linear-gradient(150deg,#315344,#193D32);color:#E3D5B4;box-shadow:0 2px 8px rgba(20,83,45,.2)}
 .nb-head-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .nb-head h3{margin:0;font-size:16.5px;font-weight:700;flex:1;line-height:1.5}
-.nb-x{border:0;background:#f4f1e8;color:#77796F;width:32px;height:32px;border-radius:10px;font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto}
+.nb-x{border:0;background:#f4f1e8;color:#5F6157;width:32px;height:32px;border-radius:10px;font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto}
 .nb-status{display:flex;align-items:flex-start;gap:10px;border-radius:14px;padding:12px 14px;border:1px solid #e7e0cd;background:#FAF7EF}
 .nb-status[data-state="on"]{background:#eff6f1;border-color:#bcd8c6}
 .nb-status[data-state="blocked"],
@@ -1405,7 +1405,7 @@ dress();
 .matn-h{font-size:13px;font-weight:700;color:#193D32;margin-bottom:6px}
 .matn-t{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;font-size:calc(var(--hsize) + 2px);line-height:2.05;font-weight:600;color:#1c2b23}
 .matn-block .mini-btn{margin-top:8px}
-.matn-none{color:#77796F;font-size:14px;line-height:1.9}
+.matn-none{color:#5F6157;font-size:14px;line-height:1.9}
 .matn-only .isnad-text{margin:0 0 10px;padding:10px 12px;background:#f7f3e8;border:1px dashed #ddd0b0;border-radius:10px;font-size:calc(var(--hsize) - 3px);line-height:2;color:#4b5563}
 .style-pick{display:inline-flex;gap:6px;margin-inline-start:6px}
 .style-pick .mini-btn{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px}
@@ -1436,7 +1436,7 @@ dress();
 .cc-a .matn-only.mo2{background:#ffffff;border-color:#E5DFD2;box-shadow:inset 0 0 0 4px #ffffff,inset 0 0 0 5px #eef0f2}
 .cc-a .mo2-side{background:#f8fafc;border-inline-end-color:#E5DFD2}
 .cc-a .mo2-n{color:#193D32;background:#ffffff;border-color:#cbd5e1;box-shadow:none}
-.cc-a .mo2-meta{color:#77796F}
+.cc-a .mo2-meta{color:#5F6157}
 .cc-a .mo2-t{color:#292D28}
 .cc-a .mo2-bar{background:#F7F4EC;border-top-color:#E5DFD2}
 .cc-a .mo2-bar .mini-btn{color:#193D32}
@@ -1449,7 +1449,7 @@ dress();
 .cc-a .mo1-bar a.mini-btn{background:#193D32;color:#ffffff}
 .cc-a .matn-block{background:#ffffff;border-color:#E5DFD2}
 .cc-a .matn-t{color:#292D28}
-.cc-a .matn-none{color:#77796F}
+.cc-a .matn-none{color:#5F6157}
 /* ==== colour variant B: warm ==== */
 .cc-b .matn-only.mo2{background:#fdfaf2;border-color:#e4d6b8}
 .cc-b .mo2-side{background:#faf4e6;border-inline-end-color:#e4d6b8}
@@ -1492,7 +1492,7 @@ dress();
   --paper:var(--ivory);
   --panel:var(--cream);
   --ink:var(--charcoal);
-  --soft:#77796F;
+  --soft:#5F6157;
   --line:#E5DFD2;
   --blue:var(--forest);
   --blue2:var(--forest-2);
