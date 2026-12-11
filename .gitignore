@@ -1,4 +1,4 @@
-preview/
-prod-h/
-*.pyc
 __pycache__/
+*.pyc
+.DS_Store
+prod-h/
