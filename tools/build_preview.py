@@ -44,6 +44,11 @@ app = app.replace(
 open(os.path.join(OUT, "next-app.js"), "w", encoding="utf-8").write(app)
 
 # ---------- ملفات مساعدة ----------
+import glob
+for pat in ("book-*.html", "topic-*.html", "books.html", "archive.html", "sitemap.html"):
+    for f in glob.glob(os.path.join(SRC, pat)):
+        shutil.copy2(f, os.path.join(OUT, os.path.basename(f)))
+
 for name in ("d-topics.json","d-daily.json","sharh-patch.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
              "icon-1024.png", "icon-maskable-512.png", "favicon.ico", "favicon-192.png", "apple-touch-icon.png",
              "og-image.jpg", "rawda-lockup.png"):

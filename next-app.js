@@ -222,7 +222,8 @@ async function fetchWithProgress(url,onP){
 
 /* ==================== نماذج البيانات ==================== */
 /* النموذج الموحد: {n:رقم, t:نص, norm:مُطبَّع, g:[[عالم,حكم_عربي,ضعيف?]], weak:هل ضعّفه أحد} */
-const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"a",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null};
+const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"a",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null,searchMode:"all"};
+try{const _sm=localStorage.getItem("rawda_smode");if(_sm&&["all","phrase","any","isnad"].indexOf(_sm)>=0)state.searchMode=_sm;}catch(e){}
 
 /* تضعيف بالأحكام العربية (طبعة الرسالة / تحقيق حسين أسد) */
 function isWeakGradeAr(g){
@@ -506,6 +507,7 @@ function renderHome(){
       <div class="hs"><b id="hsRows">${arNum(totalRows()||TOTAL_ROWS)}</b><span>حديثًا في المصادر</span></div>
     </div>
     <div id="dailyCard"></div>
+    <div id="exploreSec"></div>
     <div id="statsCard"></div>
     <div id="favSec"></div>
     <div id="libSec"></div>
@@ -532,7 +534,7 @@ function renderHome(){
   }
   updateCards();checkCached();
   bindSearch(document.getElementById("q"),"all");
-  renderStats();renderFavSection();renderLibSection();renderDaily();renderTopics();
+  renderStats();renderFavSection();renderLibSection();renderDaily();renderExplore();renderTopics();
   loadTopicCounts();
   if(state.query||state.topic)refreshList();
 }
@@ -770,12 +772,15 @@ function gradeClass(h){
 }
 function qTerms(q){return String(q||"").split(/\s+/).filter(Boolean);}
 const AR2EN=s=>String(s||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
-function rowScore(norm,q,terms){
+function rowScore(norm,q,terms,mode){
   if(!norm)return 0;
+  if(mode==="phrase")return norm.includes(q)?3:0;
+  if(mode==="any"){for(const t of terms)if(norm.includes(t))return 2;return 0;}
   if(norm.includes(q))return 3;
   if(terms.length>1){for(const t of terms)if(!norm.includes(t))return 0;return 2;}
   return 0;
 }
+function searchText(h){return state.searchMode==="isnad"?String(h.norm||"").slice(0,260):h.norm;}
 function isNumQuery(q){return /^[0-9٠-٩]+$/.test(String(q||"").trim());}
 function baseResults(){
   const q=normalize(state.query||"");
@@ -796,7 +801,7 @@ function baseResults(){
       const l=state.books[b.id];
       if(!l)continue;
       for(const h of l){
-        const sc=q?rowScore(h.norm,q,terms):0;
+        const sc=q?rowScore(searchText(h),q,terms,state.searchMode):0;
         if(sc)pool.push({book:b,h,sc});
         else if(numeric&&AR2EN(h.n)===AR2EN(state.query))pool.push({book:b,h,sc:4});
       }
@@ -826,7 +831,7 @@ function baseResults(){
     for(const b of BOOKS){
       const bl=state.books[b.id];if(!bl)continue;
       for(const h of bl){
-        const sc=rowScore(h.norm,q,terms);
+        const sc=rowScore(searchText(h),q,terms,state.searchMode);
         if(sc)pool.push({book:b,h,sc});
         else if(numeric&&AR2EN(h.n)===AR2EN(state.query))pool.push({book:b,h,sc:4});
       }
@@ -837,7 +842,7 @@ function baseResults(){
     if(!q&&state.resumeFrom){const ri=arr.findIndex(x=>String(x.n)===String(state.resumeFrom));if(ri>0)arr=arr.slice(ri);}
     for(const h of arr){
       if(!q){pool.push({book,h});continue;}
-      const sc=rowScore(h.norm,q,terms);
+      const sc=rowScore(searchText(h),q,terms,state.searchMode);
       if(sc)pool.push({book,h,sc});
       else if(numeric&&AR2EN(h.n)===AR2EN(state.query))pool.push({book,h,sc:4});
     }
@@ -880,6 +885,9 @@ function renderFilters(pool){
     const counts={};for(const x of pool)counts[x.book.id]=(counts[x.book.id]||0)+1;
     html+=`<div class="f-group" role="group" aria-label="الكتب"><span class="f-lab">الكتب (اختياري)</span><div class="seg">`+BOOKS.filter(b=>counts[b.id]).map(b=>`<button type="button" class="chip${state.fBooks.has(b.id)?" on":""}" data-fb="${b.id}" aria-pressed="${state.fBooks.has(b.id)}">${state.fBooks.has(b.id)?"✓ ":""}${b.name} (${arNum(counts[b.id])})</button>`).join("")+`</div></div>`;
   }
+  if(state.query){
+    html+=seg("mode","طريقة البحث",[["all","كل الكلمات"],["phrase","عبارة تامة"],["any","أي كلمة"],["isnad","في الإسناد"]],state.searchMode);
+  }
   html+=seg("grade","الحكم",[["","الكل"],["sahih","صحيح"],["hasan","حسن"],["weak","ضعيف"]],state.fGrade);
   html+=`<div class="f-group f-sel"><label class="f-lab" for="fSort">الترتيب</label><select id="fSort"><option value="">الأكثر صلة</option><option value="num"${state.sort==="num"?" selected":""}>برقم الحديث</option><option value="short"${state.sort==="short"?" selected":""}>الأقصر أولًا</option><option value="long"${state.sort==="long"?" selected":""}>الأطول أولًا</option></select></div>
   <div class="src-links">التصفية بالحكم تعرض فقط الأحاديث التي سجّل مصدر البيانات حكمًا لها؛ التطبيق لا يحكم على أي حديث بنفسه.</div></section>`;
@@ -887,7 +895,8 @@ function renderFilters(pool){
   el.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{const id=b.dataset.fb;state.fBooks.has(id)?state.fBooks.delete(id):state.fBooks.add(id);refreshList();});
   el.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.seg,v=b.dataset.v;
-    if(k==="grade"){state.fGrade=v;refreshList();}
+    if(k==="mode"){state.searchMode=v;try{localStorage.setItem("rawda_smode",v);}catch(e){}refreshList();}
+    else if(k==="grade"){state.fGrade=v;refreshList();}
     else if(k==="tab"){state.tab=v;refreshList();}
     else if(k==="scope"){state.scope=v;runSearch();}
   });
@@ -1670,6 +1679,34 @@ function cairoToday(){
   try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
   catch(e){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 }
+function staticHadithHref(l){
+  const m=/^([a-z]+):([0-9]+)$/.exec(String(l||"").trim());
+  if(!m)return "#";
+  return "h/"+(m[1]==="ahmad"?"ahmed":m[1])+"/"+m[2]+".html";
+}
+function renderExplore(){
+  const el=document.getElementById("exploreSec");if(!el)return;
+  el.innerHTML=`<div class="sec-head"><h2>اكتشف</h2></div>
+    <div class="lib-row">
+      <button type="button" class="mini-btn" id="exRandom">حديث عشوائي</button>
+      <a class="mini-btn" href="archive.html">أرشيف حديث اليوم</a>
+      <a class="mini-btn" href="sitemap.html">خريطة الموقع</a>
+      <a class="mini-btn" href="books.html">فهرس الكتب</a>
+    </div>`;
+  const r=document.getElementById("exRandom");
+  if(r)r.onclick=async function(){
+    const loaded=BOOKS.filter(b=>state.books[b.id]);
+    let b=loaded.length?loaded[Math.floor(Math.random()*loaded.length)]:null;
+    try{
+      if(!b)b=BOOKS[Math.floor(Math.random()*BOOKS.length)];
+      const list=await loadBook(b);
+      if(!list||!list.length)return;
+      const h=list[Math.floor(Math.random()*list.length)];
+      const url="h/"+b.id+"/"+h.n+".html";
+      location.href=url;
+    }catch(e){toast("تعذّر فتح حديث عشوائي الآن — حاول تاني",5000);}
+  };
+}
 async function renderDaily(){
   const el=document.getElementById("dailyCard");if(!el)return;
   const today=cairoToday();
@@ -1687,10 +1724,9 @@ async function renderDaily(){
   el.innerHTML=`<section class="daily-card" aria-label="حديث اليوم">
     <div class="dc-k">حديث اليوم</div>
     <p class="dc-t${long?" dc-long":""}">«${esc(it.t)}»</p>
-    <div class="dc-s">${esc(it.b)} · حديث ${arNum(it.n)}${it.l?` · <a href="#h=${esc(it.l)}">اقرأ الحديث كاملًا</a>`:""}</div>
+    <div class="dc-s">${esc(it.b)} · حديث ${arNum(it.n)}${it.l?` · <a href="${staticHadithHref(it.l)}">اقرأ الحديث كاملًا</a>`:""}</div>
   </section>`;
-  const a=el.querySelector("a");
-  if(a)a.onclick=ev=>{ev.preventDefault();const m=/^([a-z]+):([0-9]+)$/.exec(String(it.l||""));if(m)openBook(m[1]==="ahmad"?"ahmed":m[1],m[2]);};
+
 }
 function renderLibSection(){
   const el=document.getElementById("libSec");if(!el)return;
