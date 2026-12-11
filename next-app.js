@@ -508,9 +508,6 @@ function renderHome(){
     </div>
     <div id="dailyCard"></div>
     <div id="exploreSec"></div>
-    <div id="statsCard"></div>
-    <div id="favSec"></div>
-    <div id="libSec"></div>
     <div class="sec-head"><h2>تصفّح الموضوعات</h2><button type="button" class="sec-more" id="allTopicsBtn">كل المواضيع</button></div>
     <div class="topics" id="topics"></div>
     <div class="filters" id="filters"></div>
@@ -1441,6 +1438,7 @@ function renderSharhFull(box,s,h){
 
 /* ==================== نافذة المصادر ==================== */
 const modalBack=document.getElementById("modalBack"),modalBody=document.getElementById("modalBody");
+(function(){const b=document.getElementById("myToolsBtn");if(b)b.onclick=openMyTools;})();
 document.getElementById("srcBtn").onclick=()=>{
   modalBody.innerHTML=`
     <div class="modal-head"><h3 id="modalTitle">المصادر وحدود التغطية</h3><button type="button" class="modal-close" id="closeModal" aria-label="إغلاق نافذة المصادر">إغلاق ✕</button></div>
@@ -1657,6 +1655,49 @@ function renderFavSection(){
   el.querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>{const f=favs[+b.dataset.fi];if(f)openBook(f.b,f.n);});
   el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del;favs.splice(i,1);store.set(FAV_KEY,favs);renderFavSection();toast("أُزيل من المفضلة");});
   const mdb=document.getElementById("myDataBtn");if(mdb)mdb.onclick=openMyData;
+}
+
+/* ---- أدواتي: نافذة واحدة تجمع المفضلة والعلامات والقوائم والهدف والسجل والإحصاءات ---- */
+function openFavList(){
+  lastFocus=document.activeElement;
+  const body=favs.length?favs.map((f,i)=>{
+    const b=BOOKS.find(x=>x.id===f.b);
+    return `<div class="bm-item"><button type="button" class="bm-open" data-fv="${i}"><span class="bm-book">${b?esc(b.name):esc(f.b)} · حديث ${arNum(f.n)}</span><span class="bm-snip">${esc(f.s||"")}</span></button><button type="button" class="bm-del" data-fvd="${i}" aria-label="إزالة من المفضلة">×</button></div>`;
+  }).join(""):`<p class="src-line">لا توجد أحاديث في المفضلة بعد. افتح أي حديث واضغط «مفضلة».</p>`;
+  modalBody.innerHTML=`<div class="modal-head"><h3 id="modalTitle">المفضلة (${arNum(favs.length)})</h3><button type="button" class="modal-close" id="closeModal" aria-label="إغلاق">إغلاق ✕</button></div>${body}
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="mini-btn" id="fvBack">رجوع لأدواتي</button></div>`;
+  modalBack.classList.remove("hidden");
+  document.getElementById("closeModal").onclick=closeModal;
+  document.getElementById("fvBack").onclick=openMyTools;
+  modalBody.querySelectorAll("[data-fv]").forEach(b=>b.onclick=()=>{const f=favs[+b.dataset.fv];if(f){closeModal();openBook(f.b,f.n);}});
+  modalBody.querySelectorAll("[data-fvd]").forEach(b=>b.onclick=()=>{const i=+b.dataset.fvd;favs.splice(i,1);store.set(FAV_KEY,favs);toast("أُزيل من المفضلة");openFavList();});
+}
+function openMyTools(){
+  lastFocus=document.activeElement;
+  const nf=favs.length,nb=bms.length,nl=lists.length;
+  const gd=(goal&&goal.daily)?goal.daily:0;
+  let td=0,tot=0,st=0;
+  try{td=(stats&&stats.days&&stats.days[dayStr(new Date())])||0;tot=(stats&&stats.total)||0;st=streak();}catch(e){}
+  const goalTxt=gd>0?`هدف اليوم: ${arNum(td)} من ${arNum(gd)}${td>=gd?" — تم ✓":""}`:"ضع هدف قراءة يومي";
+  modalBody.innerHTML=`<div class="modal-head"><h3 id="modalTitle">أدواتي وبياناتي</h3><button type="button" class="modal-close" id="closeModal" aria-label="إغلاق نافذة أدواتي">إغلاق ✕</button></div>
+    <p class="src-line" style="margin:6px 0 4px">كل شيء يُحفظ في متصفح جهازك فقط.</p>
+    <p class="src-line" style="margin:0 0 12px">قرأت <b>${arNum(tot)}</b> حديثًا · اليوم <b>${arNum(td)}</b> · أيام متتالية <b>${arNum(st)}</b></p>
+    <div class="lib-row" style="flex-wrap:wrap;gap:8px">
+      <button type="button" class="mini-btn" id="mtFav">المفضلة (${arNum(nf)})</button>
+      <button type="button" class="mini-btn" id="mtBm">علاماتي (${arNum(nb)})</button>
+      <button type="button" class="mini-btn" id="mtLists">قوائم القراءة (${arNum(nl)})</button>
+      <button type="button" class="mini-btn" id="mtGoal">${goalTxt}</button>
+      <button type="button" class="mini-btn" id="mtAct">سجل النشاط</button>
+      <button type="button" class="mini-btn" id="mtData">بياناتي (تصدير/استيراد)</button>
+    </div>`;
+  modalBack.classList.remove("hidden");
+  document.getElementById("closeModal").onclick=closeModal;
+  document.getElementById("mtFav").onclick=openFavList;
+  document.getElementById("mtBm").onclick=openBmList;
+  document.getElementById("mtLists").onclick=()=>openLists();
+  document.getElementById("mtGoal").onclick=openGoal;
+  document.getElementById("mtAct").onclick=()=>openActivity();
+  document.getElementById("mtData").onclick=openMyData;
 }
 
 /* ---- ٦) المكتبة الشخصية: علامات مرجعية، قوائم قراءة، هدف، سجل نشاط ---- */
