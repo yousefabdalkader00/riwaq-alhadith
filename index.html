@@ -1092,6 +1092,7 @@ footer{background:var(--paper);color:var(--ink)}
   var dismissed=false, fromBar=false, bar=null, barBtn=null;
   try{dismissed=sessionStorage.getItem('nbBarDismissed')==='1';}catch(e){}
   (function buildBar(){
+    return; /* أُلغي الشريط: التفعيل من زر التنبيه فقط، بلا أي طلب تلقائي */
     var app=document.getElementById('app');
     if(!app||!app.parentNode)return;
     bar=document.createElement('div');
