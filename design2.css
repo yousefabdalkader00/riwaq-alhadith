@@ -1054,3 +1054,45 @@ html[data-theme="dark"] .lib-row .mini-btn {
     font-size: 12.5px;
   }
 }
+/* إصلاح تباين الوضع الليلي (نصوص فاتحة على خلفية فاتحة أو العكس) */
+html[data-theme="dark"] #list > .h-card:only-child .h-text {
+  background: #131C17;
+  border-color: var(--line);
+}
+html[data-theme="dark"] #list > .h-card:only-child .h-text::before {
+  color: #a9d3ba;
+}
+html[data-theme="dark"] .wrap a {
+  color: #a9d3ba;
+}
+html[data-theme="dark"] .mini-btn, html[data-theme="dark"] .act, html[data-theme="dark"] .tab, html[data-theme="dark"] .sec-more, html[data-theme="dark"] .isnad-btn, html[data-theme="dark"] .more-btn {
+  color: #a9d3ba;
+}
+html[data-theme="dark"] .act.primary {
+  background: #1B2620;
+  border-color: #3A5A4B;
+  color: #a9d3ba;
+}
+html[data-theme="dark"] .h-actions-main .act:last-child {
+  background: #2C4A3B;
+  color: #E9E5D8;
+}
+html[data-theme="dark"] .search-go {
+  background: #2C4A3B;
+  color: #E9E5D8;
+}
+html[data-theme="dark"] p[style*="color:#5d6b62"] {
+  color: #9db0a4 !important;
+}
+html[data-theme="dark"] #seo-nav {
+  color: #9db0a4;
+}
+html[data-theme="dark"] #seo-nav a {
+  color: #a9d3ba !important;
+}
+html[data-theme="dark"] .sec-head button, html[data-theme="dark"] .sec-h button, html[data-theme="dark"] .sec-more, html[data-theme="dark"] #tpAll, html[data-theme="dark"] #topics button {
+  color: #a9d3ba;
+}
+html[data-theme="dark"] #seo-nav b, html[data-theme="dark"] #seo-nav strong {
+  color: #cfc9ba;
+}
