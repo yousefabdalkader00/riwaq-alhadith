@@ -39,6 +39,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" media="print" onload="this.media='all'"></noscript>
+<script id="legacyStorageMigration">
+/* ترحيل بيانات الزوار مرة واحدة: المفاتيح القديمة (rawda_/rawdat_) لسه موجودة في
+   متصفحات الناس، وبعد تغيير اسم الموقع بقى الكود بيقرا مفاتيح riwaq_*. من غير
+   السطر ده المفضلة والملاحظات والعلامات وقوائم القراءة وإحصاءات القراءة بتضيع.
+   ده المكان الوحيد في الكود اللي فيه أسماء المفاتيح القديمة، وبيتشغّل مرة واحدة
+   بس: بينسخ القيمة لو المفتاح الجديد فاضي، ومبيمسحش المفتاح القديم. */
+(function(){try{
+  var M={"riwaq_theme":"rawda_theme","riwaq_smode":"rawda_smode","riwaq_lead":"rawda_lead",
+    "riwaq_notes":"rawda_notes","riwaq_bm":"rawda_bm","riwaq_lists":"rawda_lists",
+    "riwaq_goal":"rawda_goal","riwaq_activity":"rawda_activity","riwaq_favs":"rawdat_favs",
+    "riwaq_recent":"rawdat_recent","riwaq_prog":"rawdat_prog","riwaq_font":"rawdat_font",
+    "riwaq_stats":"rawdat_stats","riwaq_daily_v1":"rawdat_daily_v1"};
+  for(var k in M){try{if(localStorage.getItem(k)===null){var v=localStorage.getItem(M[k]);if(v!==null)localStorage.setItem(k,v);}}catch(e){}}
+}catch(e){}})();
+</script>
 <script id="themeBoot">
 /*design2*/ (function(){try{var s=localStorage.getItem("riwaq_theme");
 var t=s||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
