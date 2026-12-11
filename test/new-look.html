@@ -1538,7 +1538,7 @@ function renderHadith(bookId,n){
       try{window.toggleFB(sb,{id:bookId},{n:+h.n},box);}catch(e){}
       if(!box.classList.contains("hidden"))box.scrollIntoView({behavior:"smooth",block:"center"});
     });
-    var fav=$("#hdFav"),key="rawdat_fav_"+bookId+"_"+h.n;
+    var fav=$("#hdFav"),key="riwaq_fav_"+bookId+"_"+h.n;
     try{if(localStorage.getItem(key))fav.textContent="★ محفوظ";}catch(e){}
     fav.addEventListener("click",function(){
       try{

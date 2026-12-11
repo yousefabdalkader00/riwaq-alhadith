@@ -5,7 +5,7 @@ try {
   importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 } catch (e) { /* لو السكربت محجوب، الموقع يفضل شغال بس من غير إشعارات */ }
 
-const CACHE = 'rawda-v4';
+const CACHE = 'riwaq-v4';
 const SHELL = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
@@ -16,7 +16,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && /^rawda/.test(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && /^riwaq/.test(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

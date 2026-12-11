@@ -1,7 +1,7 @@
-/* عامل خدمة واحد لنطاق /rawdat-alhadith/ : تخزين صفحة الموقع للعمل دون اتصال + عامل OneSignal للإشعارات. */
+/* عامل خدمة واحد لنطاق /riwaq-alhadith/ : تخزين صفحة الموقع للعمل دون اتصال + عامل OneSignal للإشعارات. */
 try { importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js"); } catch (e) { /* إن حُجب السكربت يبقى التطبيق يعمل بدون إشعارات */ }
 
-const CACHE = "rawdat-v1";
+const CACHE = "riwaq-v1";
 const ASSETS = ["manifest.webmanifest", "icon-192.png", "icon-512.png", "favicon-48.png"];
 
 self.addEventListener("install", (e) => {
@@ -10,7 +10,7 @@ self.addEventListener("install", (e) => {
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("rawdat-") && k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("riwaq-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -19,7 +19,7 @@ self.addEventListener("fetch", (e) => {
   const r = e.request;
   if (r.method !== "GET") return;
   const u = new URL(r.url);
-  if (u.origin !== self.location.origin || !u.pathname.startsWith("/rawdat-alhadith/")) return;
+  if (u.origin !== self.location.origin || !u.pathname.startsWith("/riwaq-alhadith/")) return;
   if (u.pathname.includes("OneSignal")) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

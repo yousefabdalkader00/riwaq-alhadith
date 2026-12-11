@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """يولّد صفحة ثابتة صغيرة لكل حديث (og:title / og:description بنص الحديث) لمعاينة واتساب."""
 import json, os, re, sys, zlib, urllib.request, html
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sitecfg  # noqa: E402
 
-SITE = "https://yousefabdalkader00.github.io/rawdat-alhadith/"
+SITE = sitecfg.SITE_URL
 APP = os.environ.get("APP_PAGE", "index.html")      # الصفحة التي تفتح الحديث
 OUT = os.environ.get("OUT_DIR", "h")
 ONLY = os.environ.get("ONLY", "")                   # "bukhari:16,muslim:1" للتجربة
@@ -14,7 +16,7 @@ FAWAZ_BOOKS = [("bukhari", "صحيح البخاري"), ("muslim", "صحيح مس
 def get(url):
     for i in range(4):
         try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "rawdat-gen"}), timeout=120).read()
+            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "riwaq-gen"}), timeout=120).read()
         except Exception as e:
             err = e
     raise err
@@ -52,14 +54,14 @@ def page(bid, name, n, text):
     e = html.escape
     return ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>%s | رواق الحديث</title><meta name="description" content="%s">'
+            '<title>%s | @NAME@</title><meta name="description" content="%s">'
             '<link rel="canonical" href="%s"><meta property="og:type" content="article">'
-            '<meta property="og:site_name" content="رواق الحديث"><meta property="og:locale" content="ar_AR">'
+            '<meta property="og:site_name" content="@NAME@"><meta property="og:locale" content="ar_AR">'
             '<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
             '<meta property="og:url" content="%s"><meta name="twitter:card" content="summary">'
             '<style>body{font-family:serif;max-width:640px;margin:0 auto;padding:18px;line-height:2;background:#fff;color:#222}'
             'h1{font-size:18px;color:#555}p{font-size:20px}a{display:inline-block;margin-top:12px;padding:10px 18px;background:#444;color:#fff;border-radius:8px;text-decoration:none}</style>'
-            '</head><body><h1>%s</h1><p>%s</p><a href="%s">افتح في رواق الحديث</a>'
+            '</head><body><h1>%s</h1><p>%s</p><a href="%s">افتح في @NAME@</a>'
             '<script>location.replace(%s)</script></body></html>\n') % (
         e(title), e(desc), e(url), e(title), e(desc), e(url), e(title), e(cut(t, 700)), e(dest, True), json.dumps(dest))
 
@@ -72,7 +74,7 @@ def main():
             if not clean(text): continue
             if only and "%s:%s" % (bid, n) not in only: continue
             s = page(bid, name, n, text)
-            open(os.path.join(d, "%s.html" % n), "w", encoding="utf-8").write(s)
+            open(os.path.join(d, "%s.html" % n), "w", encoding="utf-8").write(s.replace("@NAME@", sitecfg.NAME))
             total += 1; size += len(s.encode())
     print("pages", total, "bytes", size)
 

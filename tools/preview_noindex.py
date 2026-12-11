@@ -7,8 +7,8 @@ import os
 import re
 import sys
 
-PROD = "https://yousefabdalkader00.github.io/rawdat-alhadith/"
-PREV = "https://yousefabdalkader00.github.io/rawdat-alhadith-preview/"
+PROD = "https://yousefabdalkader00.github.io/riwaq-alhadith/"
+PREV = "https://yousefabdalkader00.github.io/riwaq-alhadith-preview/"
 ROBOTS = '<meta name="robots" content="noindex, nofollow">'
 ROBOTS_RE = re.compile(r'<meta name="robots" content="[^"]*">')
 

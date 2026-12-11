@@ -22,7 +22,7 @@ const BOOKS = [
 ];
 const TOTAL_ROWS = 67283; /* مجموع صفوف الكتب التسعة كما قيست من ملفات البيانات */
 const CACHE_VER = 16;
-const BASE=(typeof window!=="undefined"&&window.__RAWDA_BASE)||"";
+const BASE=(typeof window!=="undefined"&&window.__RIWAQ_BASE)||"";
 const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
 
 /* ==================== التطبيع (يُحسب مرة واحدة عند التحميل) ==================== */
@@ -223,7 +223,7 @@ async function fetchWithProgress(url,onP){
 /* ==================== نماذج البيانات ==================== */
 /* النموذج الموحد: {n:رقم, t:نص, norm:مُطبَّع, g:[[عالم,حكم_عربي,ضعيف?]], weak:هل ضعّفه أحد} */
 const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"a",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null,searchMode:"all"};
-try{const _sm=localStorage.getItem("rawda_smode");if(_sm&&["all","phrase","any","isnad"].indexOf(_sm)>=0)state.searchMode=_sm;}catch(e){}
+try{const _sm=localStorage.getItem("riwaq_smode");if(_sm&&["all","phrase","any","isnad"].indexOf(_sm)>=0)state.searchMode=_sm;}catch(e){}
 
 /* تضعيف بالأحكام العربية (طبعة الرسالة / تحقيق حسين أسد) */
 function isWeakGradeAr(g){
@@ -635,7 +635,7 @@ function bindSearch(input,defaultScope){
 }
 
 /* ==== محرك الاقتراحات (بحث أثناء الكتابة) ==== */
-const REC_KEY="rawdat_recent";
+const REC_KEY="riwaq_recent";
 let sugTimer=null,sugItems=[],sugIdx=-1,chaptersPromise=null;
 function ensureChapters(){
   if(CHAPTERS)return Promise.resolve(CHAPTERS);
@@ -892,7 +892,7 @@ function renderFilters(pool){
   el.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{const id=b.dataset.fb;state.fBooks.has(id)?state.fBooks.delete(id):state.fBooks.add(id);refreshList();});
   el.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.seg,v=b.dataset.v;
-    if(k==="mode"){state.searchMode=v;try{localStorage.setItem("rawda_smode",v);}catch(e){}refreshList();}
+    if(k==="mode"){state.searchMode=v;try{localStorage.setItem("riwaq_smode",v);}catch(e){}refreshList();}
     else if(k==="grade"){state.fGrade=v;refreshList();}
     else if(k==="tab"){state.tab=v;refreshList();}
     else if(k==="scope"){state.scope=v;runSearch();}
@@ -1522,7 +1522,7 @@ document.getElementById("srcBtn").onclick=()=>{
   }catch(e){}
 };
 /* ---- ملاحظاتي على الحديث (تُحفظ على الجهاز فقط) ---- */
-const NOTES_KEY="rawda_notes";
+const NOTES_KEY="riwaq_notes";
 let notes=null;
 function notesMap(){if(!notes){try{notes=store.get(NOTES_KEY,{})||{};}catch(e){notes={};}if(typeof notes!=="object")notes={};}return notes;}
 const noteKey=(book,h)=>book.id+":"+h.n;
@@ -1584,7 +1584,7 @@ const store={
 };
 
 /* ---- ١) المفضلة ---- */
-const FAV_KEY="rawdat_favs";
+const FAV_KEY="riwaq_favs";
 let favs=store.get(FAV_KEY,[]);
 if(!Array.isArray(favs))favs=[];
 const isFav=(b,n)=>favs.some(f=>f.b===b&&String(f.n)===String(n));
@@ -1597,7 +1597,7 @@ function toggleFav(book,h,btn){
   renderFavSection();
 }
 function myData(){
-  return {app:"rawdat-alhadith", v:3, exported:new Date().toISOString(),
+  return {app:"riwaq-alhadith", v:3, exported:new Date().toISOString(),
     favorites:favs, notes:notesMap(), progress:prog, stats:stats,
     bookmarks:bms, lists:lists, goal:goal, activity:acts};
 }
@@ -1618,7 +1618,7 @@ function openMyData(){
   document.getElementById("expBtn").onclick=()=>{
     const blob=new Blob([JSON.stringify(myData(),null,1)],{type:"application/json"});
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-    a.download="rawdat-my-data-"+new Date().toISOString().slice(0,10)+".json";
+    a.download="riwaq-my-data-"+new Date().toISOString().slice(0,10)+".json";
     document.body.appendChild(a);a.click();a.remove();
     toast("تم تصدير ملف بياناتك");
   };
@@ -1701,7 +1701,7 @@ function openMyTools(){
 }
 
 /* ---- ٦) المكتبة الشخصية: علامات مرجعية، قوائم قراءة، هدف، سجل نشاط ---- */
-const BM_KEY="rawda_bm", LISTS_KEY="rawda_lists", GOAL_KEY="rawda_goal", ACT_KEY="rawda_activity";
+const BM_KEY="riwaq_bm", LISTS_KEY="riwaq_lists", GOAL_KEY="riwaq_goal", ACT_KEY="riwaq_activity";
 let bms=store.get(BM_KEY,[]); if(!Array.isArray(bms))bms=[];
 let lists=store.get(LISTS_KEY,[]); if(!Array.isArray(lists))lists=[];
 let goal=store.get(GOAL_KEY,null); if(!goal||typeof goal!=="object")goal={daily:0};
@@ -1752,7 +1752,7 @@ async function renderDaily(){
   const el=document.getElementById("dailyCard");if(!el)return;
   const today=cairoToday();
   let it=null;
-  try{const c=JSON.parse(localStorage.getItem("rawdat_daily_v1")||"null");if(c&&c.k===today&&c.i&&c.i.t)it=c.i;}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem("riwaq_daily_v1")||"null");if(c&&c.k===today&&c.i&&c.i.t)it=c.i;}catch(e){}
   if(!it){
     try{
       const w=await (await fetch("d-daily.json",{cache:"force-cache"})).json();
@@ -1934,7 +1934,7 @@ function openActivity(askClear){
 function inList(l,b,n){return l.items.some(x=>x.b===b&&String(x.n)===String(n));}
 
 /* ---- ٢) المتابعة من حيث توقفت ---- */
-const PROG_KEY="rawdat_prog";
+const PROG_KEY="riwaq_prog";
 let prog=store.get(PROG_KEY,{});
 if(!prog||typeof prog!=="object")prog={};
 function saveProg(bookId,n){
@@ -1953,14 +1953,14 @@ function renderResumeChip(){
 }
 
 /* ---- ٣) حجم الخط ---- */
-const FONT_KEY="rawdat_font";
+const FONT_KEY="riwaq_font";
 const FONT_STEPS=[15.5,16.5,18,20,22.5];
 const FONT_NAMES=["صغير جدًا","صغير","عادي","كبير","كبير جدًا"];
 let fontIdx=store.get(FONT_KEY,2);
 if(!(fontIdx>=0&&fontIdx<FONT_STEPS.length))fontIdx=2;
 function applyFont(){document.documentElement.style.setProperty("--hsize",FONT_STEPS[fontIdx]+"px");}
 /* ---- تباعد الأسطر ---- */
-const LEAD_KEY="rawda_lead", LEAD_STEPS=[1.9,2.2,2.5], LEAD_NAMES=["مريح","أوسع","الأوسع"];
+const LEAD_KEY="riwaq_lead", LEAD_STEPS=[1.9,2.2,2.5], LEAD_NAMES=["مريح","أوسع","الأوسع"];
 let leadIdx=store.get(LEAD_KEY,1);
 if(!(leadIdx>=0&&leadIdx<LEAD_STEPS.length))leadIdx=1;
 function applyLead(){document.documentElement.style.setProperty("--hlead",LEAD_STEPS[leadIdx]);}
@@ -2161,7 +2161,7 @@ function countTopics(){
 }
 /* تحميل أعداد المواضيع المحسوبة بنفس خوارزمية المطابقة (تُولَّد من البيانات) */
 function loadTopicCounts(){
-  return fetch((window.__RAWDA_TOPICS_URL||BASE+"d-topics.json"),{cache:"force-cache"})
+  return fetch((window.__RIWAQ_TOPICS_URL||BASE+"d-topics.json"),{cache:"force-cache"})
     .then(r=>r.ok?r.json():null)
     .then(d=>{
       if(!d||!d.counts)return null;
@@ -2231,7 +2231,7 @@ async function runTopic(t,nopush){
 }
 
 /* ---- ٦) إحصائيات القراءة ---- */
-const STATS_KEY="rawdat_stats";
+const STATS_KEY="riwaq_stats";
 let stats=store.get(STATS_KEY,{total:0,days:{},read:{}});
 if(!stats||typeof stats!=="object")stats={total:0,days:{},read:{}};
 if(!stats.days)stats.days={};if(!stats.read)stats.read={};if(!stats.total)stats.total=0;

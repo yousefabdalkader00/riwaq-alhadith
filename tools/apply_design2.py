@@ -13,7 +13,7 @@ html = open(HTML, encoding="utf-8").read()
 
 # ---------- ١) سكربت مبكر لاختيار الوضع قبل الرسم ----------
 EARLY = """<script id="themeBoot">
-/*design2*/ (function(){try{var s=localStorage.getItem("rawda_theme");
+/*design2*/ (function(){try{var s=localStorage.getItem("riwaq_theme");
 var t=s||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
 </script>
@@ -50,7 +50,7 @@ TOGGLE = """<script>
   btn.addEventListener("click",function(){
     var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
     document.documentElement.setAttribute("data-theme",t);
-    try{localStorage.setItem("rawda_theme",t);}catch(e){}
+    try{localStorage.setItem("riwaq_theme",t);}catch(e){}
     sync();});
   sync();
 })();

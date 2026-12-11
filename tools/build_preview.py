@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""يبني نسخة معاينة من الموقع في مجلد preview/ تُنشر على ريبو rawdat-alhadith-preview.
+"""يبني نسخة معاينة من الموقع في مجلد preview/ تُنشر على ريبو riwaq-alhadith-preview.
 
-النسخة بتقرأ ملفات البيانات من الموقع الحي (__RAWDA_BASE) عشان ما نرفعش ٤٠ م.ب،
+النسخة بتقرأ ملفات البيانات من الموقع الحي (__RIWAQ_BASE) عشان ما نرفعش ٤٠ م.ب،
 وبتشيل سكربت الإشعارات نهائيًا عشان ما يتسجلش مشترك جديد على أصل تاني.
 """
 import os
@@ -10,7 +10,7 @@ import shutil
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(SRC, "preview")
-LIVE = "https://yousefabdalkader00.github.io/rawdat-alhadith/"
+LIVE = "https://yousefabdalkader00.github.io/riwaq-alhadith/"
 
 os.makedirs(OUT, exist_ok=True)
 
@@ -29,7 +29,7 @@ html = re.sub(r'<div id="nbSheet".*?\n</div>\n', "", html, count=1, flags=re.S)
 # 3) وجّه كل ملفات البيانات للموقع الحي + غيّر رقم نسخة السكربت
 html = html.replace(
     '<script src="next-app.js?v=52"></script>',
-    '<script>window.__RAWDA_BASE="' + LIVE + '";window.__RAWDA_TOPICS_URL="d-topics.json";</script>\n<script src="next-app.js?v=52p"></script>',
+    '<script>window.__RIWAQ_BASE="' + LIVE + '";window.__RIWAQ_TOPICS_URL="d-topics.json";</script>\n<script src="next-app.js?v=52p"></script>',
 )
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(html)
 
@@ -51,7 +51,7 @@ for pat in ("book-*.html", "topic-*.html", "books.html", "archive.html", "sitema
 
 for name in ("d-topics.json","d-daily.json","sharh-patch.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
              "icon-1024.png", "icon-maskable-512.png", "favicon.ico", "favicon-192.png", "apple-touch-icon.png",
-             "og-image.jpg", "rawda-lockup.png"):
+             "og-image.jpg", "riwaq-lockup.png"):
     src = os.path.join(SRC, name)
     if os.path.exists(src):
         shutil.copy2(src, os.path.join(OUT, name))

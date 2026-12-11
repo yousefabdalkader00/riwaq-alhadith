@@ -13,6 +13,8 @@ import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sitecfg  # noqa: E402
 
 W, H = 1200, 630
 GREEN = (20, 83, 45)        # #14532d
@@ -129,7 +131,7 @@ def variant_green(text, book, num):
 
     # كلمة الموقع فوق
     wm = fnt(KUFI_B, 34)
-    t = "رواق الحديث"
+    t = sitecfg.NAME
     tw = d.textlength(t, font=wm)
     d.text(((W - tw) / 2, 40), t, font=wm, fill=WHITE, direction="rtl", language="ar")
     d.line([(W / 2 - 64, 96), (W / 2 + 64, 96)], fill=GOLD, width=2)
@@ -161,7 +163,7 @@ def draw_source(d, y, book, num, color, path, size):
     d.text((cx - r - gap - wb, y), b, font=f, fill=color, direction="rtl", language="ar")
 
 
-def seal(draw, cx, cy, r, fg, bg=None, label="رواق الحديث"):
+def seal(draw, cx, cy, r, fg, bg=None, label=None):
     if bg:
         draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=bg)
     draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=fg, width=3)
@@ -190,7 +192,7 @@ def variant_paper(text, book, num):
     # ختم صغير فوق
     seal(d, W / 2, 112, 46, GREEN, label=None)
     f_lab = fnt(KUFI_B, 19)
-    lab = "رواق الحديث"
+    lab = sitecfg.NAME
     lw = d.textlength(lab, font=f_lab)
     d.text(((W - lw) / 2, 168), lab, font=f_lab, fill=GREEN, direction="rtl", language="ar")
 
@@ -214,7 +216,7 @@ def variant_brand():
     d.text(((W - w) / 2, 280), t, font=f, fill=WHITE, direction="rtl", language="ar")
     d.line([(W / 2 - 90, 432), (W / 2 + 90, 432)], fill=GOLD, width=3)
     f2 = fnt(KUFI_B, 30)
-    t2 = "رواق الحديث"
+    t2 = sitecfg.NAME
     w2 = d.textlength(t2, font=f2)
     d.text(((W - w2) / 2, 462), t2, font=f2, fill=PAPER, direction="rtl", language="ar")
     f3 = fnt(KUFI, 21)

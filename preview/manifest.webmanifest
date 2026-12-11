@@ -1,10 +1,10 @@
 {
-  "id": "/rawdat-alhadith/",
+  "id": "/riwaq-alhadith/",
   "name": "رواق الحديث",
   "short_name": "رواق الحديث",
   "description": "البحث في الحديث النبوي في الكتب التسعة",
-  "start_url": "/rawdat-alhadith/",
-  "scope": "/rawdat-alhadith/",
+  "start_url": "/riwaq-alhadith/",
+  "scope": "/riwaq-alhadith/",
   "display": "standalone",
   "orientation": "portrait",
   "dir": "rtl",

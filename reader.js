@@ -1,7 +1,7 @@
 /* رواق الحديث — صفحة الحديث: تحكمات القراءة والإجراءات (بدون أي تحميل بيانات) */
 (function () {
   "use strict";
-  var KEY = "rawda_reader_v1";
+  var KEY = "riwaq_reader_v1";
   var d = document.documentElement;
   var cfg = { size: 22, lh: 2.1, width: 760, font: "matn", theme: "light" };
   var stored = null;
@@ -138,14 +138,14 @@
     x.textAlign = "right"; x.fillStyle = "#292D28";
     for (var k = 0; k < lines.length; k++) { x.fillText(lines[k], W - 70, y + k * lh); }
     x.textAlign = "center"; x.fillStyle = "#77796F"; x.font = "26px sans-serif";
-    x.fillText("yousefabdalkader00.github.io/rawdat-alhadith", W / 2, H - 46);
+    x.fillText("yousefabdalkader00.github.io/riwaq-alhadith", W / 2, H - 46);
     c.toBlob(function (b) {
       var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "hadith-" + numAr() + ".png"; a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     }, "image/png");
   });
 
-  function saved() { try { return JSON.parse(localStorage.getItem("rawda_saved") || "[]"); } catch (e) { return []; } }
+  function saved() { try { return JSON.parse(localStorage.getItem("riwaq_saved") || "[]"); } catch (e) { return []; } }
   if (el("saveBtn")) {
     var sv = el("saveBtn"), id = acts.getAttribute("data-id");
     var on = saved().some(function (o) { return o.id === id; });
@@ -155,18 +155,18 @@
       for (var j = 0; j < a.length; j++) if (a[j].id === id) { i = j; break; }
       if (i >= 0) { a.splice(i, 1); sv.textContent = "حفظ"; }
       else { a.push({ id: id, t: bookName() + " — حديث " + numAr(), u: location.href }); sv.textContent = "محفوظ ✓"; }
-      try { localStorage.setItem("rawda_saved", JSON.stringify(a)); } catch (e) {}
+      try { localStorage.setItem("riwaq_saved", JSON.stringify(a)); } catch (e) {}
     });
   }
   if (el("noteBtn")) el("noteBtn").addEventListener("click", function () {
     var id = acts.getAttribute("data-id"), cur = "";
-    try { cur = (JSON.parse(localStorage.getItem("rawda_notes") || "{}"))[id] || ""; } catch (e) {}
+    try { cur = (JSON.parse(localStorage.getItem("riwaq_notes") || "{}"))[id] || ""; } catch (e) {}
     var v = prompt("ملاحظتك على هذا الحديث (تُحفظ على جهازك فقط):", cur);
     if (v === null) return;
     var o = {};
-    try { o = JSON.parse(localStorage.getItem("rawda_notes") || "{}"); } catch (e) {}
+    try { o = JSON.parse(localStorage.getItem("riwaq_notes") || "{}"); } catch (e) {}
     if (v.trim()) o[id] = v.trim(); else delete o[id];
-    try { localStorage.setItem("rawda_notes", JSON.stringify(o)); } catch (e) {}
+    try { localStorage.setItem("riwaq_notes", JSON.stringify(o)); } catch (e) {}
   });
 
   apply();

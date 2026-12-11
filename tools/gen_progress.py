@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """يبني صفحة تقدّم مستقلة (progress.html) من progress-status.json.
 الصفحة عربية، خفيفة، وبتتحدّث لوحدها كل ٣ دقايق. التشغيل: python3 tools/gen_progress.py"""
-import json, os, html, datetime
+import json, os, html, datetime, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sitecfg  # noqa: E402
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 st = json.load(open(os.path.join(SRC, "progress-status.json"), encoding="utf-8"))
@@ -23,7 +25,7 @@ doc = """<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="180">
-<title>تقدّم رواق الحديث ٢.٠</title>
+<title>تقدّم @NAME@ ٢.٠</title>
 <style>
 :root{--green:#0f3b2e;--green2:#155844;--blue:#1d4e6f;--gold:#b08d3f;--ivory:#fbf8f1;--ink:#1f2421;--soft:#6b756f;--line:#e2ddd0}
 *{box-sizing:border-box}
@@ -56,7 +58,7 @@ img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);displ
 .cap{font-size:12px;color:var(--soft);margin-top:6px}
 footer{font-size:12px;color:var(--soft);text-align:center;margin-top:14px}
 </style></head><body><div class="wrap">
-<header><h1>تقدّم رواق الحديث ٢.٠</h1><div class="sub">صفحة متابعة حيّة — بتتحدّث لوحدها بعد كل مرحلة</div></header>
+<header><h1>تقدّم @NAME@ ٢.٠</h1><div class="sub">صفحة متابعة حيّة — بتتحدّث لوحدها بعد كل مرحلة</div></header>
 <div class="now"><h2>آخر تحديث</h2><p>{{HEAD}}</p><div class="when">{{WHEN}}</div></div>
 <div class="card"><h2>لقطة من النسخة الجديدة</h2>
 <img src="shot.png" alt="لقطة من الموقع"><div class="cap">{{CAP}}</div></div>
@@ -73,5 +75,5 @@ doc = (doc.replace("{{HEAD}}", html.escape(st["headline"]))
 
 out = os.path.join(SRC, "progress", "index.html")
 os.makedirs(os.path.dirname(out), exist_ok=True)
-open(out, "w", encoding="utf-8").write(doc)
+open(out, "w", encoding="utf-8").write(doc.replace("@NAME@", sitecfg.NAME))
 print("progress/index.html written:", len(doc), "chars")

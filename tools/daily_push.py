@@ -18,12 +18,13 @@ import datetime
 import urllib.request
 import urllib.error
 from zoneinfo import ZoneInfo
+import sitecfg  # noqa: E402  (site.json هو مصدر الاسم والمسار)
 
 TZ = ZoneInfo("Africa/Cairo")
 STATE_PATH = "daily-push-state.json"
-SITE = "https://yousefabdalkader00.github.io/rawdat-alhadith/"
+SITE = sitecfg.SITE_URL
 IMAGE_URL = os.environ.get("PUSH_IMAGE_URL", "").strip()
-RAW = "https://raw.githubusercontent.com/yousefabdalkader00/rawdat-alhadith/main/"
+RAW = sitecfg.RAW_BASE
 APP_ID = "7a4e9513-4c4a-4083-a565-8f9540d21cb7"
 FAWAZ = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/"
 MAX_TEXT = 280
@@ -294,7 +295,7 @@ def send(body, link, test_id):
     payload = {
         "app_id": APP_ID,
         "target_channel": "push",
-        "headings": {"en": "رواق الحديث", "ar": "رواق الحديث"},
+        "headings": {"en": sitecfg.NAME, "ar": sitecfg.NAME},
         "contents": {"en": body, "ar": body},
         "url": link,
         "chrome_web_icon": SITE + "favicon-192.png",
