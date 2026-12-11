@@ -1,60 +1,184 @@
 /* ===== هوية رواق الحديث — صفحات فهرس الكتب والموضوعات ===== */
-:root{
-  --paper:#f7f4ec; --panel:#fffdf8;
-  --ink:#1f2a24; --soft:#4F5A50; --line:#e7dfcd;
-  --blue:#1b4332; --tint:#eef2ea; --field:#f3efe3;
-  --accent:#c8a24a;
+:root {
+  --paper: #f7f4ec;
+  --panel: #fffdf8;
+  --ink: #1f2a24;
+  --soft: #4F5A50;
+  --line: #e7dfcd;
+  --blue: #1b4332;
+  --tint: #eef2ea;
+  --field: #f3efe3;
+  --accent: #c8a24a;
 }
-html{background:var(--paper)}
-body{background:var(--paper);color:var(--ink);
-  font-family:"Cairo","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;line-height:1.85}
-::selection{background:#e8dcb8;color:var(--ink)}
-.wrap{max-width:720px;padding:0 18px 48px}
-a{color:#1b4332}
-a:hover{color:#123024}
-
+html {
+  background: var(--paper);
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Cairo","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
+  line-height: 1.85;
+}
+::selection {
+  background: #e8dcb8;
+  color: var(--ink);
+}
+.wrap {
+  max-width: 720px;
+  padding: 0 18px 48px;
+}
+a {
+  color: #1b4332;
+}
+a:hover {
+  color: #123024;
+}
 /* الهيدر */
-header.top{background:linear-gradient(160deg,#1b4332 0%,#153a2c 60%,#123024 100%);
-  border-bottom:3px solid var(--accent);margin:0 -18px 16px;padding:11px 18px 10px;
-  border-radius:0 0 16px 16px;box-shadow:0 3px 16px rgba(27,67,50,.18);align-items:center}
-.brand{color:#fff;font-family:"Amiri","Traditional Arabic",serif;font-size:22px;font-weight:700;line-height:1.2}
-.brand span{color:#ecdcae}
-nav.crumb{font-size:12.5px}
-nav.crumb a{background:rgba(255,255,255,.13);color:#f0e4c6;border:1px solid rgba(255,255,255,.22);
-  border-radius:11px;padding:5px 12px;font-weight:600}
-nav.crumb a:hover{background:rgba(255,255,255,.22);color:#fff}
-
+header.top {
+  background: linear-gradient(160deg,#1b4332 0%,#153a2c 60%,#123024 100%);
+  border-bottom: 3px solid var(--accent);
+  margin: 0 -18px 16px;
+  padding: 11px 18px 10px;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 3px 16px rgba(27,67,50,.18);
+  align-items: center;
+}
+.brand {
+  color: #fff;
+  font-family: "Amiri","Traditional Arabic",serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.brand span {
+  color: #ecdcae;
+}
+nav.crumb {
+  font-size: 12.5px;
+}
+nav.crumb a {
+  background: rgba(255,255,255,.13);
+  color: #f0e4c6;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 11px;
+  padding: 5px 12px;
+  font-weight: 600;
+}
+nav.crumb a:hover {
+  background: rgba(255,255,255,.22);
+  color: #fff;
+}
 /* العناوين */
-h1{font-family:"Amiri","Traditional Arabic",serif;font-size:27px;line-height:1.6;color:#1b4332;margin:14px 0 8px}
-h2{font-size:18px;color:#1b4332;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.lead{color:var(--soft)}
-
+h1 {
+  font-family: "Amiri","Traditional Arabic",serif;
+  font-size: 27px;
+  line-height: 1.6;
+  color: #1b4332;
+  margin: 14px 0 8px;
+}
+h2 {
+  font-size: 18px;
+  color: #1b4332;
+  margin: 26px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.lead {
+  color: var(--soft);
+}
 /* زر التطبيق */
-.cta{background:linear-gradient(150deg,#2d6a4f,#1b4332);border:1.5px solid var(--accent);color:#fff;
-  border-radius:14px;padding:12px 18px;box-shadow:0 6px 18px rgba(27,67,50,.18);font-weight:700}
-.cta:hover{color:#fff;background:linear-gradient(150deg,#357a5b,#1b4332)}
-
+.cta {
+  background: linear-gradient(150deg,#2d6a4f,#1b4332);
+  border: 1.5px solid var(--accent);
+  color: #fff;
+  border-radius: 14px;
+  padding: 12px 18px;
+  box-shadow: 0 6px 18px rgba(27,67,50,.18);
+  font-weight: 700;
+}
+.cta:hover {
+  color: #fff;
+  background: linear-gradient(150deg,#357a5b,#1b4332);
+}
 /* بطاقات الأحاديث */
-.had{background:var(--panel);border:1px solid var(--line);border-radius:18px;
-  box-shadow:0 3px 14px rgba(27,67,50,.06);padding:14px 16px}
-.had .meta{color:var(--soft)}
-.had .meta a{background:var(--tint);color:#1b4332;border-radius:10px;padding:2px 12px;font-weight:600}
-.had .txt{font-family:"Amiri","Traditional Arabic",serif;color:#16241d;font-size:19px;line-height:2.2}
-.had .grade{background:var(--tint);color:#1b4332;border-radius:10px;padding:2px 12px}
-
+.had {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 3px 14px rgba(27,67,50,.06);
+  padding: 14px 16px;
+}
+.had .meta {
+  color: var(--soft);
+}
+.had .meta a {
+  background: var(--tint);
+  color: #1b4332;
+  border-radius: 10px;
+  padding: 2px 12px;
+  font-weight: 600;
+}
+.had .txt {
+  font-family: "Amiri","Traditional Arabic",serif;
+  color: #16241d;
+  font-size: 19px;
+  line-height: 2.2;
+}
+.had .grade {
+  background: var(--tint);
+  color: #1b4332;
+  border-radius: 10px;
+  padding: 2px 12px;
+}
 /* الجداول والقوائم */
-table{font-size:14.5px}
-td,th{border-bottom:1px solid var(--line);padding:9px 6px}
-th{color:var(--soft);font-size:13px}
-ul.links li a{border:1.5px solid var(--line);background:var(--panel);color:#1b4332;border-radius:12px}
-ul.links li a:hover{border-color:var(--accent);color:#123024}
-.note{background:var(--field);color:var(--soft);border-radius:14px}
-footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;color:var(--soft);font-size:13px}
-
-@media (max-width:420px){
-  .wrap{padding:0 14px 40px}
-  header.top{margin:0 -14px 14px;padding:10px 14px 9px}
-  .brand{font-size:20px}
-  h1{font-size:24px}
-  .had .txt{font-size:18px}
+table {
+  font-size: 14.5px;
+}
+td, th {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 6px;
+}
+th {
+  color: var(--soft);
+  font-size: 13px;
+}
+ul.links li a {
+  border: 1.5px solid var(--line);
+  background: var(--panel);
+  color: #1b4332;
+  border-radius: 12px;
+}
+ul.links li a:hover {
+  border-color: var(--accent);
+  color: #123024;
+}
+.note {
+  background: var(--field);
+  color: var(--soft);
+  border-radius: 14px;
+}
+footer {
+  margin-top: 34px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  color: var(--soft);
+  font-size: 13px;
+}
+@media (max-width:420px) {
+  .wrap {
+    padding: 0 14px 40px;
+  }
+  header.top {
+    margin: 0 -14px 14px;
+    padding: 10px 14px 9px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .had .txt {
+    font-size: 18px;
+  }
 }
