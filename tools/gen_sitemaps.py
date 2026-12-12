@@ -28,7 +28,10 @@ def sort_key(path):
     m = re.match(r"^(\d+)(?:-(\d+))?$", name)
     if m:
         return (ORDER.index(bid), 0, int(m.group(1)), int(m.group(2) or 0))
-    return (ORDER.index(bid), 2, 0, 0)
+    m = re.match(r"^mulhaq-(\d+)$", name)
+    if m:
+        return (ORDER.index(bid), 2, int(m.group(1)), 0)
+    return (ORDER.index(bid), 3, 0, 0)
 
 
 def urls():

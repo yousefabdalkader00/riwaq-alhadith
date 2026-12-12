@@ -240,10 +240,22 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         title = "%s — حديث %s: %s | %s" % (book, n_ar, t[:70].rstrip(), name)
         desc = (t[:155] + "…") if len(t) > 155 else t
     else:
-        matn = plain(matn_of(SPLITMAP_CACHE[bid], bid, n, text)) if SPLITMAP_CACHE.get(bid) else t
-        head = matn[:70].rstrip()
-        title = "%s — حديث %s: %s | %s" % (book, n_ar, head, name)
-        desc = (matn[:155] + "…") if len(matn) > 155 else matn
+        matn = ""
+        if SPLITMAP_CACHE.get(bid):
+            matn = plain(matn_of(SPLITMAP_CACHE, bid, idx, text))
+        if not matn:
+            matn = t
+        if matn:
+            head = cut(matn, 70) if len(matn) > 70 else matn
+            title = "%s — %s · حديث %s | %s" % (head, book, n_ar, name)
+            desc = (matn[:155] + "…") if len(matn) > 155 else matn
+        else:
+            title = "%s · حديث %s | %s" % (book, n_ar, name)
+            desc = ""
+
+    robots = "" if text else '<meta name="robots" content="noindex,follow">\n'
+    notice = "" if text else ('    <p class="note-empty">لا يوجد متن لهذا الرقم في المصدر المتاح. '
+                              'قد يكون الرقم محجوزًا أو إحالة إلى حديث آخر.</p>\n')
 
     grades = "    "
     if row["g"]:
@@ -287,6 +299,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<title>%s</title>\n'
         '<meta name="description" content="%s">\n'
+        '%s'
         '<link rel="canonical" href="%s">\n'
         '<meta property="og:type" content="article">\n'
         '<meta property="og:site_name" content="%s">\n'
@@ -320,6 +333,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '    <span class="badge">%s · حديث رقم %s</span>\n'
         '    <h1>%s — حديث %s</h1>\n'
         '    <p class="matn">%s</p>\n'
+        '%s'
         '%s\n'
         '    <div class="src">\n'
         '%s'
@@ -338,17 +352,17 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '</body>\n'
         '</html>\n'
     ) % (
-        esc(title), esc(desc), url, esc(name), esc(title), esc(desc), url, site, share,
+        esc(title), esc(desc), robots, url, esc(name), esc(title), esc(desc), url, site, share,
         _jsonld(bid, book, n_ar, url, desc), esc(name), crumb, esc(book), n_ar, esc(book), n_ar,
-        esc(text), grades, src, bid, esc(str(n)), esc(book), n_ar, esc(issue), prev_html, next_html)
+        esc(text), notice, grades, src, bid, esc(str(n)), esc(book), n_ar, esc(issue), prev_html, next_html)
 
 
-def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE, name=NAME):
+def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE, name=NAME, ci=0):
     """صفحة باب: فهرس أحاديث الباب."""
     book = BOOK_NAME[bid]
     items = rows[start:end + 1]
     nums = [r["n"] for r in items]
-    url = "%sh/%s/%s.html" % (site, bid, page_key(name_ch[0]))
+    url = "%sh/%s/b%d.html" % (site, bid, ci)
     title = "%s — %s | %s" % (name_ch, book, name)
     desc = "%s من %s: %d حديثًا مع النصوص والروابط." % (name_ch, book, len(items))
     lis = []

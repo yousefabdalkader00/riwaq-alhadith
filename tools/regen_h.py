@@ -59,9 +59,9 @@ def book_pages(bid, rows, chapters, meta, with_chapters=True, keep=None):
         return
     chs = chapters.get(bid) or []
     for ci, (name, start, end) in enumerate(chs):
-        prev_key = P.page_key(chs[ci - 1][0]) if ci > 0 else None
-        next_key = P.page_key(chs[ci + 1][0]) if ci + 1 < len(chs) else None
-        yield "b%d.html" % ci, P.render_chapter(bid, name, start, end, rows, prev_key, next_key)
+        prev_key = "b%d" % (ci - 1) if ci > 0 else None
+        next_key = "b%d" % (ci + 1) if ci + 1 < len(chs) else None
+        yield "b%d.html" % ci, P.render_chapter(bid, name, start, end, rows, prev_key, next_key, ci=ci)
 
 
 def main():
