@@ -1003,7 +1003,7 @@ function refreshList(){
     }
     let banner="";
     if(state.topic){
-      const ti=TOPICS.indexOf(state.topic),st=tpState(ti),done=Object.keys(st).length,due=tpDue(ti).length;
+      const ti=TOPICS.indexOf(state.topic),st=tpState(ti),done=Object.keys(st).length,due=tpDue(ti).length;tpTotal=raw.length;
       banner=`<div class="tp-bar"><span class="tp-p">أتممت ${arNum(done)} من ${arNum(raw.length)}</span>`+
         `<button type="button" class="mini-btn${state.tpMode==="start"?" on":""}" id="tpStart">ابدأ هنا</button>`+
         `<button type="button" class="mini-btn${state.tpMode==="review"?" on":""}" id="tpReview">مراجعة اليوم (${arNum(due)})</button>`+
@@ -1303,6 +1303,8 @@ function hadithCard(book,h,q,qudsiNum,rc){
     const on=tpMark(tpI,book,h,!was);
     tdb.textContent=on?"تم ✓":"تم";tdb.classList.toggle("on",on);tdb.setAttribute("aria-pressed",String(on));
     toast(on?"سُجّل في المسار":"أُزيل من المسار",2200);
+    const pc=document.querySelector(".tp-p");
+    if(pc)pc.textContent="أتممت "+arNum(Object.keys(tpState(tpI)).length)+" من "+arNum(tpTotal);
     if(state.tpMode!=="all")refreshList();
   };
   const ib=el.querySelector("[data-isnad]");
@@ -2221,7 +2223,7 @@ const TP_ICO_S="0,5,8,0,3,4,3,3,8,6,3,5,1,3,3,1,9,3,3,3,1,3,7,7,8,7,3,7,7,3,0,0,
 const TOPIC_COUNTS={0:6396,1:1081,2:433,3:1556,4:1401,5:789,6:4668,7:651,8:1472,9:300,10:481,11:855,12:1690,13:19,14:976,15:3427,16:732,17:155,18:278,19:265,20:176,21:230,22:490,23:54,24:241,25:53,26:77,27:529,28:222,29:712,30:320,31:2342,32:1182,33:236,34:453,35:485,36:501,37:401,38:654,39:1269,40:790,41:610,42:1466,43:4408,44:802,45:897,46:217,47:37,48:2184,49:959,50:873,51:470};
 const tpDesign=()=>{try{return new URLSearchParams(location.search).get("tpd")||"a";}catch(e){return "a";}};
 const arCount=n=>arNum(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬"));
-let TOPIC_COUNTS_LIVE=null;
+let TOPIC_COUNTS_LIVE=null,tpTotal=0;
 const tpCount=i=>{
   if(TOPIC_COUNTS_LIVE&&typeof TOPIC_COUNTS_LIVE[i]==="number")return TOPIC_COUNTS_LIVE[i];
   return TOPIC_COUNTS[i]||0;
