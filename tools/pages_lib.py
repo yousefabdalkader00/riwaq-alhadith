@@ -170,20 +170,32 @@ def chapter_of(chapters, bid, idx):
     return ""
 
 
-def matn_of(splitmap, bid, n, text):
-    """المتن: من موضع الفصل المحفوظ، أو النص كما هو عند غياب فصل موثوق."""
-    idx = (splitmap.get(bid) or {}).get(str(n))
-    if idx is None:
-        return text
+def matn_of(splitmap, bid, idx, text):
+    """المتن كما يعرضه التطبيق: من موضع الفصل (بفهرس الصف) ثم قصّ السند الباقي.
+
+    خريطة d-splitmap مفتاحها فهرس الصف في الكتاب لا رقم الحديث (نفس ما يفعله
+    applySplits في next-app.js)، وموضع الفصل قد يقع داخل السند قبل كلام النبي ﷺ،
+    فنكمّل بنفس قاعدة التطبيق: بعد الموضع نبحث عن أول علامة تنصيص قريبة.
+    """
+    sp = (splitmap.get(bid) or {}).get(str(idx))
+    if sp is None:
+        return ""
     try:
-        i = int(idx)
+        sp = int(sp)
     except (TypeError, ValueError):
-        return text
-    if 0 < i < len(text):
-        m = text[i:].strip()
-        if len(m) >= 10:
-            return m
-    return text
+        return ""
+    if not (0 <= sp < len(text)):
+        return ""
+    m = text[sp:]
+    # إن كان الباقي سندًا يسبق كلام النبي ﷺ، نقصّ إلى ما بعد أول تنصيص قريب
+    q = m.find('"')
+    if 0 <= q < 220:
+        after = m[q + 1:]
+        if len(after.strip()) >= 20:
+            m = after
+    m = re.sub(r'^[\s\u200f"«]+', '', m)
+    m = re.sub(r'[»"]+\s*$', '', m).strip()
+    return m if len(m) >= 10 else ""
 
 
 # ==================== القالب ====================

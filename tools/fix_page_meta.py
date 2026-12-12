@@ -48,7 +48,7 @@ def build_meta(book, n_disp, matn):
     return (title, desc)
 
 
-def fix_one(path, splitmap, dry=True):
+def fix_one(path, splitmap, dry=True, idxmap=None):
     """يرجع (حالة, تفاصيل). الحالات: changed / same / skipped / empty."""
     src = open(path, encoding="utf-8").read()
     m = RE_ID.search(src)
@@ -61,7 +61,11 @@ def fix_one(path, splitmap, dry=True):
     mm = RE_MATN.search(src)
     body = mm.group(2) if mm else ""
     text = P.clean(html.unescape(body))
-    matn = P.plain(P.matn_of(splitmap, bid, key.replace("-", "."), text)) if text else ""
+    matn = ""
+    if text and idxmap is not None:
+        idx = idxmap.get(bid, {}).get(key)
+        if idx is not None:
+            matn = P.plain(P.matn_of(splitmap, bid, idx, text))
     if text and not matn:
         matn = text
     n_disp = P.ar_num(key) if key.isdigit() else key
@@ -107,10 +111,17 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--books", default="")
+    ap.add_argument("--cache", default=os.path.join(ROOT, ".cache"))
+    ap.add_argument("--no-data", action="store_true", help="بلا بيانات: يستخدم نص الصفحة كما هو")
     args = ap.parse_args()
 
     splitmap = P.load_splitmap(ROOT)
     books = set(args.books.split(",")) if args.books else None
+    idxmap = {}
+    if not args.no_data:
+        for bid in (books or P.BOOK_ORDER):
+            rows = P.load_book(bid, args.cache, ROOT)
+            idxmap[bid] = {P.page_key(r["n"]): i for i, r in enumerate(rows)}
     stats = {"changed": 0, "same": 0, "skipped": 0, "empty": 0}
     n = 0
     for bid in sorted(os.listdir(args.root)):
@@ -131,7 +142,7 @@ def main():
                     with open(target, "w", encoding="utf-8") as f:
                         f.write(open(p, encoding="utf-8").read())
                 p = target
-            st, _ = fix_one(p, splitmap, dry=args.dry_run)
+            st, _ = fix_one(p, splitmap, dry=args.dry_run, idxmap=idxmap)
             stats[st] += 1
             n += 1
             if args.limit and n >= args.limit:
