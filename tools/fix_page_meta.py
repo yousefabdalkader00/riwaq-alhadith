@@ -42,7 +42,7 @@ RE_ID = re.compile(r'data-id="([a-z]+):([^"]+)"')
 def build_meta(book, n_disp, matn):
     if not matn:
         return ("%s · حديث %s | %s" % (book, n_disp, P.NAME), "")
-    head = matn[:TITLE_MAX].rstrip()
+    head = P.cut(matn, TITLE_MAX) if len(matn) > TITLE_MAX else matn
     title = "%s — %s · حديث %s | %s" % (head, book, n_disp, P.NAME)
     desc = (matn[:DESC_MAX] + "…") if len(matn) > DESC_MAX else matn
     return (title, desc)
