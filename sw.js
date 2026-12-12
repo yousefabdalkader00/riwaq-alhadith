@@ -1,5 +1,9 @@
 /* رواق الحديث — عامل خدمة: كاش أولًا لملفات البيانات، وشبكة أولًا لواجهة التطبيق */
-const CACHE = "riwaq-v4";
+/* ملكية الكاش: هذا العامل (sw.js) غير نشط على الموقع لأن العامل النشط هو
+   OneSignalSDKWorker.js (يشترطه الإشعارات). الكاش هنا للتوثيق والاستخدام
+   عند تجربة sw.js يدويًا. أي تغيير في الواجهة يرفع رقم النسخة في version.json
+   وindex.html عبر tools/bump_version.py، لا هذا الملف. */
+const CACHE = "riwaq-v5";
 const SHELL = ["./", "./index.html"];
 
 self.addEventListener("install", (e) => {

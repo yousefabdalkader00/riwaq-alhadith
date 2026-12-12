@@ -29,3 +29,9 @@ jobs:
         run: node tests/search.test.mjs
       - name: فحص الروابط
         run: python3 tools/check_links.py --sample 800
+      - name: تطابق رقم النسخة
+        run: python3 tools/bump_version.py --check
+      - name: خرائط الموقع محدّثة
+        run: python3 tools/gen_sitemaps.py --check
+      - name: جرد innerHTML
+        run: python3 tools/audit_innerhtml.py

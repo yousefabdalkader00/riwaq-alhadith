@@ -3260,7 +3260,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=55"></script>
+<script src="next-app.js?v=56"></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -5287,6 +5287,31 @@ html[data-theme="dark"] #seo-nav b, html[data-theme="dark"] #seo-nav strong {
   document.addEventListener('click',function(e){ if(!top.contains(e.target)) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
   window.addEventListener('resize',function(){ if(innerWidth>600) close(); });
+})();
+</script>
+
+<script>
+/* بند ١٤: تنبيه «توجد نسخة جديدة» — يقارن رقم نسخة الواجهة المحمّلة برقم version.json.
+   لا يلمس عامل الخدمة (OneSignalSDKWorker.js) ولا يقطع الإشعارات. */
+(function(){
+  try{
+    var m=/next-app\.js\?v=(\d+)/.exec(document.documentElement.innerHTML);
+    var cur=m?m[1]:""; if(!cur)return;
+    setTimeout(function(){
+      fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
+        if(!j||!j.v||String(j.v)===cur)return;
+        if(document.getElementById("verBar"))return;
+        var b=document.createElement("div");
+        b.id="verBar";b.setAttribute("role","status");
+        b.style.cssText="position:fixed;inset-inline:12px;bottom:12px;z-index:9999;background:#193D32;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-family:var(--ui);font-size:14.5px;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+        var sp=document.createElement("span");sp.textContent="توجد نسخة جديدة من الموقع";
+        var bt=document.createElement("button");bt.type="button";bt.textContent="تحديث";
+        bt.style.cssText="background:#B49A62;color:#193D32;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-family:inherit;font-size:14px;cursor:pointer";
+        bt.onclick=function(){location.reload();};
+        b.appendChild(sp);b.appendChild(bt);document.body.appendChild(b);
+      }).catch(function(){});
+    },4000);
+  }catch(e){}
 })();
 </script>
 </body>
