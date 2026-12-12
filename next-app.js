@@ -1,4 +1,18 @@
 "use strict";
+
+/* ترحيل مفاتيح التخزين القديمة rawda_* إلى riwaq_* (بند ٨ من تقرير التدقيق)
+   ينسخ القديم إلى الجديد فقط إن غاب الجديد، ولا يحذف القديم. */
+(function(){try{
+  var K=["theme","smode","saved","notes","lists","favs","bm","prog","goal","lead","font","stats","recent","reader_v1","daily_v1","activity","ios_hint"];
+  var PREF=["rawda_","mawsua_"];
+  for(var p=0;p<PREF.length;p++)for(var i=0;i<K.length;i++){
+    var ok=PREF[p]+K[i], nk="riwaq_"+K[i], v=null;
+    try{v=localStorage.getItem(ok);}catch(e){continue;}
+    if(v===null)continue;
+    var cur=null;try{cur=localStorage.getItem(nk);}catch(e){}
+    if(cur===null||cur===""){try{localStorage.setItem(nk,v);}catch(e){}}
+  }
+}catch(e){}})();
 /* ==================== المصادر ==================== */
 const FAWAZ = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
 const ABASE = "https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@v1.2.0/db/by_book/the_9_books/";
@@ -20,7 +34,7 @@ const BOOKS = [
   {id:"ahmed",    name:"مسند أحمد",     src:"embed-ahmad", srcLabel:SRC_AHMAD},
   {id:"darimi",   name:"سنن الدارمي",   src:"embed-darimi", srcLabel:SRC_DARIMI},
 ];
-const TOTAL_ROWS = 67283; /* مجموع صفوف الكتب التسعة كما قيست من ملفات البيانات */
+const TOTAL_ROWS = 67703; /* مجموع صفوف الكتب التسعة كما قيست من ملفات البيانات */
 const CACHE_VER = 16;
 const BASE=(typeof window!=="undefined"&&window.__RIWAQ_BASE)||"";
 const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
@@ -1056,7 +1070,8 @@ function parseDeepLink(){
   try{const sp=new URLSearchParams(location.search);v=sp.get("h")||sp.get("hadith");const si=sp.get("i");if(si!=null&&/^[0-9]+$/.test(si))ix=+si;}catch(e){}
   if(!v){const hm=/^#h=([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(location.hash||"");if(hm)v=hm[1]+":"+hm[2];}
   if(!v)return null;
-  const m=/^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(String(v).trim());
+  let raw=String(v).trim().replace(/^mulhaq-(\d+)$/,"ملحق $1").replace(/^(\d+)-(\d+)$/,"$1.$2");
+  const m=/^([a-z]+):(\d+(?:\.\d+)?|ملحق \d+)$/.exec(raw);
   if(!m){BAD_DEEP=true;return null;}
   const bid=(m[1]==="ahmad")?"ahmed":m[1];
   if(!BOOKS.some(b=>b.id===bid)){BAD_DEEP=true;return null;}

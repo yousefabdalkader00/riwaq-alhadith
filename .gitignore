@@ -2,3 +2,5 @@ preview/
 prod-h/
 *.pyc
 __pycache__/
+.cache/
+.git-token

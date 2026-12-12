@@ -1,5 +1,11 @@
-name: توليد صفحات الأحاديث للمعاينة
+name: توليد صفحات المعاينة (آمن)
 
+# بند ١ من تقرير التدقيق: هذا الـworkflow كان يحذف h بالكامل ثم يولّد صفحات
+# معاينة بسيطة مكان 68,050 صفحة غنية. الآن:
+#   * المخرَج الافتراضي preview/h وليس h.
+#   * لا rm -rf قبل التحقق: المولّد يبني في مجلد مؤقت ويفحص الناتج ثم ينقل.
+#   * الكتابة داخل h تحتاج confirm=REPLACE-H مع allow_h=true.
+#   * فحص حارس قبل التشغيل، ثم فحص الناتج بعد التوليد.
 on:
   workflow_dispatch:
     inputs:
@@ -8,13 +14,23 @@ on:
         required: false
         default: ""
       out_dir:
-        description: "مجلد الإخراج"
+        description: "مجلد الإخراج (الافتراضي preview/h)"
         required: false
-        default: "h"
-      app_page:
-        description: "الصفحة التي تفتح الحديث"
+        default: "preview/h"
+      allow_h:
+        description: "السماح بالكتابة داخل h (يحتاج confirm=REPLACE-H)"
+        type: boolean
         required: false
-        default: "index.html"
+        default: false
+      confirm:
+        description: "اكتب REPLACE-H للسماح باستبدال صفحات h"
+        required: false
+        default: ""
+      dry_run:
+        description: "توليد وفحص فقط بلا كتابة"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -24,15 +40,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: فحص حارس المولّد
+        run: python3 tools/test_guards.py
       - name: Generate
         env:
           ONLY: ${{ github.event.inputs.only }}
           OUT_DIR: ${{ github.event.inputs.out_dir }}
-          APP_PAGE: ${{ github.event.inputs.app_page }}
+          ALLOW_H: ${{ github.event.inputs.allow_h == 'true' && '1' || '' }}
+          CONFIRM: ${{ github.event.inputs.confirm }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
         run: |
-          rm -rf "$OUT_DIR"
-          python3 tools/gen_pages.py
+          python3 tools/gen_pages.py --out "$OUT_DIR" --only "$ONLY"
       - name: Commit
+        if: ${{ github.event.inputs.dry_run != 'true' }}
         env:
           OUT_DIR: ${{ github.event.inputs.out_dir }}
         run: |
@@ -40,5 +60,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add "$OUT_DIR"
           git diff --cached --quiet && exit 0
-          git commit -m "generate hadith pages ($OUT_DIR)"
-          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
+          git commit -m "generate preview pages ($OUT_DIR)"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break || sleep 5; done
