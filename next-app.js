@@ -34,7 +34,7 @@ const BOOKS = [
   {id:"ahmed",    name:"مسند أحمد",     src:"embed-ahmad", srcLabel:SRC_AHMAD},
   {id:"darimi",   name:"سنن الدارمي",   src:"embed-darimi", srcLabel:SRC_DARIMI},
 ];
-const TOTAL_ROWS = 67703; /* مجموع صفوف الكتب التسعة كما قيست من ملفات البيانات */
+const TOTAL_ROWS = 67284; /* مجموع صفوف الكتب التسعة كما قيست من ملفات البيانات */
 const CACHE_VER = 16;
 const BASE=(typeof window!=="undefined"&&window.__RIWAQ_BASE)||"";
 const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
@@ -421,7 +421,6 @@ async function loadBookInner(book,force,quiet){
     }
     /* استبعاد الأرقام التي لا نص لها في المصدر: لا تُعرض ولا تُعدّ ولا تُربط */
     parsed=parsed.filter(h=>h.t&&String(h.t).trim());
-    if(book.id==="malik")parsed=parsed.filter(h=>String(h.n)!=="1856");
     if(!Array.isArray(parsed)||!parsed.length)throw new Error("empty book");
     delete state.failedBooks[book.id];state.books[book.id]=parsed;delete state.loading[book.id];updateCards();
     if(!quiet)hideOverlay();

@@ -82,15 +82,15 @@ def update_html(counts, write):
         if not m:
             problems.append("books.html: صف الكتاب %s غير موجود" % bid)
             continue
-        if _num(m.group(2)) != b["source_rows"]:
-            s = pat.sub(lambda mm: mm.group(1) + ar(b["source_rows"]) + mm.group(3), s, count=1)
+        if _num(m.group(2)) != b["with_text"]:
+            s = pat.sub(lambda mm: mm.group(1) + ar(b["with_text"]) + mm.group(3), s, count=1)
     # رقم المقدمة، والرقم المكتوب في سطر السكربت الذي يستبدله
     m = re.search(r"(للبحث في )([٠-٩]+)( حديثًا)", s)
-    if m and _num(m.group(2)) != tot["source_rows"]:
-        s = s[:m.start(2)] + ar(tot["source_rows"]) + s[m.end(2):]
+    if m and _num(m.group(2)) != tot["with_text"]:
+        s = s[:m.start(2)] + ar(tot["with_text"]) + s[m.end(2):]
     m = re.search(r"lead\.innerHTML\.replace\(/([٠-٩]+)/", s)
-    if m and _num(m.group(1)) != tot["source_rows"]:
-        s = s[:m.start(1)] + ar(tot["source_rows"]) + s[m.end(1):]
+    if m and _num(m.group(1)) != tot["with_text"]:
+        s = s[:m.start(1)] + ar(tot["with_text"]) + s[m.end(1):]
     if s != orig:
         if write:
             open(p, "w", encoding="utf-8").write(s)
@@ -106,9 +106,9 @@ def update_html(counts, write):
         orig = s
         nums = set(_num(x) for x in re.findall(r"([٠-٩٬,]{3,})\s+حديثًا", s))
         for old in nums:
-            if old == b["source_rows"]:
+            if old == b["with_text"]:
                 continue
-            s = re.sub(r"(%s)(\s+حديثًا)" % ar(old), lambda m: ar(b["source_rows"]) + m.group(2), s)
+            s = re.sub(r"(%s)(\s+حديثًا)" % ar(old), lambda m: ar(b["with_text"]) + m.group(2), s)
         if s != orig:
             if write:
                 open(p, "w", encoding="utf-8").write(s)
@@ -121,12 +121,12 @@ def update_html(counts, write):
     m = re.search(r"const TOTAL_ROWS = (\d+);", s)
     if not m:
         problems.append("next-app.js: TOTAL_ROWS غير موجود")
-    elif int(m.group(1)) != tot["source_rows"]:
-        s2 = s.replace(m.group(0), "const TOTAL_ROWS = %d;" % tot["source_rows"], 1)
+    elif int(m.group(1)) != tot["with_text"]:
+        s2 = s.replace(m.group(0), "const TOTAL_ROWS = %d;" % tot["with_text"], 1)
         if write:
             open(p, "w", encoding="utf-8").write(s2)
         else:
-            problems.append("next-app.js: TOTAL_ROWS = %s بدل %d" % (m.group(1), tot["source_rows"]))
+            problems.append("next-app.js: TOTAL_ROWS = %s بدل %d" % (m.group(1), tot["with_text"]))
     return problems
 
 
