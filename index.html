@@ -3260,7 +3260,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=56"></script>
+<script src="next-app.js?v=57"></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -5243,6 +5243,15 @@ html[data-theme="dark"] .sec-head button, html[data-theme="dark"] .sec-h button,
 html[data-theme="dark"] #seo-nav b, html[data-theme="dark"] #seo-nav strong {
   color: #cfc9ba;
 }
+
+/* بند ١٩: سبب الظهور وفلتر رقم الحديث */
+.h-why{font-size:12.5px;color:#6b7280;padding:2px 2px 6px;font-family:var(--ui)}
+.f-num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.f-num input{width:96px;padding:7px 10px;border:1px solid #d8d2c4;border-radius:10px;font-family:inherit;font-size:14px;background:#fff}
+/* بند ٢٢: شريط مسار الموضوع */
+.tp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.tp-bar .tp-p{font-size:13.5px;color:#374151;background:#f3efe6;border-radius:999px;padding:4px 10px}
+.mini-btn.tp-done.on{background:#193D2F;color:#fff;border-color:#193D2F}
 </style>
 <script>
 /*design2*/ (function(){
