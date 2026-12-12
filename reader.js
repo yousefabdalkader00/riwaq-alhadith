@@ -1,6 +1,20 @@
 /* رواق الحديث — صفحة الحديث: تحكمات القراءة والإجراءات (بدون أي تحميل بيانات) */
 (function () {
   "use strict";
+
+/* ترحيل مفاتيح التخزين القديمة rawda_* إلى riwaq_* (بند ٨ من تقرير التدقيق)
+   ينسخ القديم إلى الجديد فقط إن غاب الجديد، ولا يحذف القديم. */
+(function(){try{
+  var K=["theme","smode","saved","notes","lists","favs","bm","prog","goal","lead","font","stats","recent","reader_v1","daily_v1","activity","ios_hint"];
+  var PREF=["rawda_","mawsua_"];
+  for(var p=0;p<PREF.length;p++)for(var i=0;i<K.length;i++){
+    var ok=PREF[p]+K[i], nk="riwaq_"+K[i], v=null;
+    try{v=localStorage.getItem(ok);}catch(e){continue;}
+    if(v===null)continue;
+    var cur=null;try{cur=localStorage.getItem(nk);}catch(e){}
+    if(cur===null||cur===""){try{localStorage.setItem(nk,v);}catch(e){}}
+  }
+}catch(e){}})();
   var KEY = "riwaq_reader_v1";
   var d = document.documentElement;
   var cfg = { size: 22, lh: 2.1, width: 760, font: "matn", theme: "light" };
@@ -111,7 +125,7 @@
     x.fillStyle = "#193D32"; x.fillRect(0, 0, W, 150);
     x.fillStyle = "#B49A62"; x.fillRect(0, 150, W, 6);
     x.textAlign = "center"; x.fillStyle = "#FFFDF8";
-    x.font = "bold 46px Amiri, serif"; x.fillText("\u0631\u064e\u0648\u0636\u0629 \u0627\u0644\u062d\u062f\u064a\u062b", W / 2, 96);
+    x.font = "bold 46px Amiri, serif"; x.fillText("\u0631\u064e\u0648\u0627\u0642 \u0627\u0644\u062d\u062f\u064a\u062b", W / 2, 96);
     x.fillStyle = "#193D32"; x.font = "600 26px sans-serif";
     x.fillText(bookName() + " \u00b7 \u062d\u062f\u064a\u062b \u0631\u0642\u0645 " + numAr(), W / 2, 214);
     var top = 285, bottom = H - 130, max = W - 150;

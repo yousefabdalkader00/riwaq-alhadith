@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "books": {
+    "bukhari": {
+      "name": "صحيح البخاري",
+      "source_rows": 7589,
+      "unique_numbers": 7589,
+      "with_text": 7580,
+      "empty": 9,
+      "pages": 7589,
+      "chapter_pages": 97
+    },
+    "muslim": {
+      "name": "صحيح مسلم",
+      "source_rows": 7563,
+      "unique_numbers": 7563,
+      "with_text": 7360,
+      "empty": 203,
+      "pages": 7563,
+      "chapter_pages": 57
+    },
+    "abudawud": {
+      "name": "سنن أبي داود",
+      "source_rows": 5274,
+      "unique_numbers": 5274,
+      "with_text": 5272,
+      "empty": 2,
+      "pages": 5274,
+      "chapter_pages": 43
+    },
+    "tirmidhi": {
+      "name": "سنن الترمذي",
+      "source_rows": 3998,
+      "unique_numbers": 3998,
+      "with_text": 3924,
+      "empty": 74,
+      "pages": 3998,
+      "chapter_pages": 49
+    },
+    "nasai": {
+      "name": "سنن النسائي",
+      "source_rows": 5765,
+      "unique_numbers": 5765,
+      "with_text": 5679,
+      "empty": 86,
+      "pages": 5765,
+      "chapter_pages": 51
+    },
+    "ibnmajah": {
+      "name": "سنن ابن ماجه",
+      "source_rows": 4343,
+      "unique_numbers": 4343,
+      "with_text": 4338,
+      "empty": 5,
+      "pages": 4343,
+      "chapter_pages": 38
+    },
+    "malik": {
+      "name": "موطأ مالك",
+      "source_rows": 1858,
+      "unique_numbers": 1858,
+      "with_text": 1829,
+      "empty": 29,
+      "pages": 1858,
+      "chapter_pages": 61
+    },
+    "ahmed": {
+      "name": "مسند أحمد",
+      "source_rows": 27768,
+      "unique_numbers": 27728,
+      "with_text": 27757,
+      "empty": 11,
+      "pages": 27728,
+      "chapter_pages": 0
+    },
+    "darimi": {
+      "name": "سنن الدارمي",
+      "source_rows": 3545,
+      "unique_numbers": 3536,
+      "with_text": 3545,
+      "empty": 0,
+      "pages": 3536,
+      "chapter_pages": 0
+    }
+  },
+  "totals": {
+    "source_rows": 67703,
+    "unique_numbers": 67654,
+    "with_text": 67284,
+    "empty": 419,
+    "pages": 67654,
+    "chapter_pages": 396,
+    "duplicate_numbers": 49,
+    "duplicate_rows": 49,
+    "static_pages": 68050
+  }
+}
