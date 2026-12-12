@@ -236,7 +236,7 @@ async function fetchWithProgress(url,onP){
 
 /* ==================== نماذج البيانات ==================== */
 /* النموذج الموحد: {n:رقم, t:نص, norm:مُطبَّع, g:[[عالم,حكم_عربي,ضعيف?]], weak:هل ضعّفه أحد} */
-const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"a",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null,searchMode:"all"};
+const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",fNumFrom:"",fNumTo:"",fChapter:"",tpMode:"all",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"a",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null,searchMode:"all"};
 try{const _sm=localStorage.getItem("riwaq_smode");if(_sm&&["all","phrase","any","isnad"].indexOf(_sm)>=0)state.searchMode=_sm;}catch(e){}
 
 /* تضعيف بالأحكام العربية (طبعة الرسالة / تحقيق حسين أسد) */
@@ -857,6 +857,13 @@ function baseResults(){
       else if(numeric&&AR2EN(h.n)===AR2EN(state.query))pool.push({book,h,sc:4});
     }
   }
+  for(const it of pool){
+    if(it.rc)continue;
+    if(it.sc===4)it.rc="مطابقة رقم الحديث";
+    else if(it.sc===3)it.rc=(state.searchMode==="phrase")?"العبارة موجودة كما هي":"العبارة موجودة في النص";
+    else if(it.sc===2)it.rc=(state.searchMode==="any")?"أي كلمة من البحث":"كل كلمات البحث موجودة";
+    else it.rc="";
+  }
   return pool;
 }
 function currentResults(){return baseResults();}
@@ -866,6 +873,23 @@ function applyFilters(pool){
   if(state.fBooks.size)r=r.filter(x=>state.fBooks.has(x.book.id));
   if(state.fGrade){
     r=r.filter(x=>{const c=gradeClass(x.h);return state.fGrade==="sahih"?c.sahih:state.fGrade==="hasan"?c.hasan:c.weak;});
+  }
+  const nf=state.fNumFrom!==""?+AR2EN(state.fNumFrom):null,nt=state.fNumTo!==""?+AR2EN(state.fNumTo):null;
+  if(nf!==null||nt!==null)r=r.filter(x=>{const n=+AR2EN(x.h.n);return (nf===null||n>=nf)&&(nt===null||n<=nt);});
+  if(state.fChapter!==""&&state.currentBook&&CHAPTERS&&CHAPTERS[state.currentBook.id]){
+    const ch=CHAPTERS[state.currentBook.id][+state.fChapter],arr=state.books[state.currentBook.id]||[];
+    if(ch){const set=new Set();for(let k=ch[1];k<=ch[2]&&k<arr.length;k++)set.add(arr[k]);r=r.filter(x=>set.has(x.h));}
+  }
+  if(state.topic){
+    const ti=TOPICS.indexOf(state.topic);
+    if(state.tpMode==="start"){
+      const st=tpState(ti);
+      r=r.filter(x=>!st[tpKey(x.book,x.h)]);
+      r=r.slice().sort((a,b)=>(hasSharh(b.book,b.h)?1:0)-(hasSharh(a.book,a.h)?1:0)||a.h.t.length-b.h.t.length||(+a.h.n-+b.h.n));
+    }else if(state.tpMode==="review"){
+      const due=new Set(tpDue(ti));
+      r=r.filter(x=>due.has(tpKey(x.book,x.h)));
+    }
   }
   if(state.sort==="num")r=r.slice().sort((a,b)=>(a.book.id===b.book.id?0:BOOKS.indexOf(a.book)-BOOKS.indexOf(b.book))||(+a.h.n-+b.h.n));
   else if(state.sort==="short")r=r.slice().sort((a,b)=>a.h.t.length-b.h.t.length);
@@ -878,12 +902,12 @@ function seg(id,label,opts,val){
   return `<div class="f-group" role="group" aria-label="${label}"><span class="f-lab">${label}</span><div class="seg">`+
     opts.map(([v,l])=>`<button type="button" class="seg-b${v===val?" on":""}" data-seg="${id}" data-v="${v}" aria-pressed="${v===val}">${v===val?"✓ ":""}${l}</button>`).join("")+`</div></div>`;
 }
-function filtersActive(){return state.fBooks.size>0||!!state.fGrade||!!state.sort||state.tab!=="all";}
+function filtersActive(){return state.fBooks.size>0||!!state.fGrade||!!state.sort||state.tab!=="all"||state.fNumFrom!==""||state.fNumTo!==""||state.fChapter!=="";}
 function renderFilters(pool){
   const el=document.getElementById("filters");
   if(!el)return;
   const book=state.currentBook;
-  if(!book&&!state.query){el.innerHTML="";return;}
+  if(!book&&!state.query&&!state.topic){el.innerHTML="";return;}
   if(state.direct!==null){el.innerHTML="";return;}
   const multiBook=!book||(state.scope==="all"&&state.tab==="all");
   let html=`<section class="fsec" aria-labelledby="fsecT"><h3 id="fsecT"><span>تصفية وترتيب</span>${filtersActive()?`<button type="button" class="f-clear" id="fClear">مسح التصفية</button>`:""}</h3>`;
@@ -899,6 +923,10 @@ function renderFilters(pool){
     html+=seg("mode","طريقة البحث",[["all","كل الكلمات"],["phrase","عبارة تامة"],["any","أي كلمة"],["isnad","في الإسناد"]],state.searchMode);
   }
   html+=seg("grade","الحكم",[["","الكل"],["sahih","صحيح"],["hasan","حسن"],["weak","ضعيف"]],state.fGrade);
+  html+=`<div class="f-group f-num"><span class="f-lab">رقم الحديث</span><input type="number" inputmode="numeric" min="1" id="fNumFrom" placeholder="من" aria-label="رقم الحديث من" value="${esc(state.fNumFrom)}"><input type="number" inputmode="numeric" min="1" id="fNumTo" placeholder="إلى" aria-label="رقم الحديث إلى" value="${esc(state.fNumTo)}"></div>`;
+  if(book&&CHAPTERS&&CHAPTERS[book.id]){
+    html+=`<div class="f-group f-sel"><label class="f-lab" for="fChapter">الباب</label><select id="fChapter"><option value="">كل الأبواب</option>`+CHAPTERS[book.id].map((c,i)=>`<option value="${i}"${String(state.fChapter)===String(i)?" selected":""}>${esc(c[0])}</option>`).join("")+`</select></div>`;
+  }
   html+=`<div class="f-group f-sel"><label class="f-lab" for="fSort">الترتيب</label><select id="fSort"><option value="">الأكثر صلة</option><option value="num"${state.sort==="num"?" selected":""}>برقم الحديث</option><option value="short"${state.sort==="short"?" selected":""}>الأقصر أولًا</option><option value="long"${state.sort==="long"?" selected":""}>الأطول أولًا</option></select></div>
   <div class="src-links">التصفية بالحكم تعرض فقط الأحاديث التي سجّل مصدر البيانات حكمًا لها؛ التطبيق لا يحكم على أي حديث بنفسه.</div></section>`;
   el.innerHTML=html;
@@ -911,7 +939,13 @@ function renderFilters(pool){
     else if(k==="scope"){state.scope=v;runSearch();}
   });
   const so=document.getElementById("fSort");if(so)so.onchange=()=>{state.sort=so.value;refreshList();};
-  const c=document.getElementById("fClear");if(c)c.onclick=()=>{state.fBooks.clear();state.fGrade="";state.sort="";state.tab="all";refreshList();};
+  const nfEl=document.getElementById("fNumFrom"),ntEl=document.getElementById("fNumTo");
+  let numT=null;
+  const numGo=()=>{clearTimeout(numT);numT=setTimeout(()=>{state.fNumFrom=nfEl.value;state.fNumTo=ntEl.value;refreshList();},320);};
+  if(nfEl)nfEl.oninput=numGo; if(ntEl)ntEl.oninput=numGo;
+  const chEl=document.getElementById("fChapter");
+  if(chEl)chEl.onchange=()=>{state.fChapter=chEl.value;refreshList();};
+  const c=document.getElementById("fClear");if(c)c.onclick=()=>{state.fBooks.clear();state.fGrade="";state.sort="";state.tab="all";state.fNumFrom="";state.fNumTo="";state.fChapter="";refreshList();};
 }
 
 const PAGE=40;
@@ -955,12 +989,12 @@ function refreshList(){
     else if(state.tab==="weak")base="أحاديث حكم عليها أحد المحدثين بالضعف في المصدر.";
     else if(state.topic)base="موضوع: "+esc(state.topic[0])+" · البحث في الكتب التسعة";
     if(q&&isNumQuery(state.query))base+=" · بحث برقم الحديث";
-    else if(state.chapter)base="باب: "+esc(state.chapter.name)+" · من «"+esc(book.name)+"»";
+    else if(state.chapter&&book)base="باب: "+esc(state.chapter.name)+" · من «"+esc(book.name)+"»";
     else if(q){
       const inAll=(state.scope==="all"||!book);
       base=inAll?"نتائج البحث في الكتب التسعة":"نتائج البحث في هذا الكتاب";
-    }else if(state.resumeFrom)base="متابعة القراءة في «"+esc(book.name)+"» من حيث وقفت";
-    else base="تصفّح كامل لـ"+esc(book.name);
+    }else if(state.resumeFrom&&book)base="متابعة القراءة في «"+esc(book.name)+"» من حيث وقفت";
+    else if(!state.topic&&book)base="تصفّح كامل لـ"+esc(book.name);
     let extra="";
     if(res.length!==raw.length)extra=`<div>بعد التصفية: ${arNum(res.length)} من أصل ${arNum(raw.length)} قبلها.</div>`;
     const failed=BOOKS.filter(b=>state.failedBooks[b.id]&&!state.books[b.id]);
@@ -968,11 +1002,22 @@ function refreshList(){
       extra+=`<div class="badge-warn">النتائج ناقصة: تعذّر تحميل ${failed.map(b=>b.name).join("، ")} رغم المحاولة ثلاث مرات، فلم يُبحث فيه.</div> <button type="button" class="mini-btn" id="retryFailed">إعادة تحميل ما تعذّر</button>`;
     }
     let banner="";
-    if(state.topic)banner=`<button type="button" class="mini-btn" id="tpClear">إلغاء الموضوع</button>`;
+    if(state.topic){
+      const ti=TOPICS.indexOf(state.topic),st=tpState(ti),done=Object.keys(st).length,due=tpDue(ti).length;tpTotal=raw.length;
+      banner=`<div class="tp-bar"><span class="tp-p">أتممت ${arNum(done)} من ${arNum(raw.length)}</span>`+
+        `<button type="button" class="mini-btn${state.tpMode==="start"?" on":""}" id="tpStart">ابدأ هنا</button>`+
+        `<button type="button" class="mini-btn${state.tpMode==="review"?" on":""}" id="tpReview">مراجعة اليوم (${arNum(due)})</button>`+
+        (state.tpMode!=="all"?`<button type="button" class="mini-btn" id="tpModeAll">كل الأحاديث</button>`:"")+
+        `<button type="button" class="mini-btn" id="tpClear">إلغاء الموضوع</button></div>`+
+        `<div class="src-line">«ابدأ هنا» يعرض ما لم تُتمّه، مرتّبًا بما له شرح متاح أولًا ثم الأقصر متنًا. «مراجعة اليوم» تُظهر ما حان موعده (١ ثم ٣ ثم ٧ ثم ٣٠ يومًا). الترتيب للعرض فقط وليس حكمًا على الحديث.</div>`;
+    }
     else if(state.chapter)banner=`<button type="button" class="mini-btn" id="chAll">عرض الكتاب كاملًا</button>`;
     else if(state.resumeFrom)banner=`<button type="button" class="mini-btn" id="rsAll">من بداية الكتاب</button>`;
     meta.innerHTML=`<div>${base}</div>${extra}${banner}<div class="cnt" id="cnt"></div>`;
-    const tpC=document.getElementById("tpClear");if(tpC)tpC.onclick=()=>{state.topic=null;refreshList();};
+    const tpC=document.getElementById("tpClear");if(tpC)tpC.onclick=()=>{state.topic=null;state.tpMode="all";refreshList();};
+    const tpS=document.getElementById("tpStart");if(tpS)tpS.onclick=()=>{state.tpMode=state.tpMode==="start"?"all":"start";refreshList();};
+    const tpR=document.getElementById("tpReview");if(tpR)tpR.onclick=()=>{state.tpMode=state.tpMode==="review"?"all":"review";refreshList();};
+    const tpM=document.getElementById("tpModeAll");if(tpM)tpM.onclick=()=>{state.tpMode="all";refreshList();};
     const chA=document.getElementById("chAll");if(chA)chA.onclick=()=>{state.chapter=null;state.browse=true;refreshList();};
     const rsA=document.getElementById("rsAll");if(rsA)rsA.onclick=()=>{state.resumeFrom=null;state.browse=true;refreshList();};
     const rf=document.getElementById("retryFailed");
@@ -1011,7 +1056,7 @@ function renderPage(){
     const slice=state.list.slice(start,start+PAGE);
     const q=normalize(state.query||"");
     for(const item of slice){
-      listEl.appendChild(hadithCard(item.book,item.h,q,item.qudsiNum));
+      listEl.appendChild(hadithCard(item.book,item.h,q,item.qudsiNum,item.rc));
     }
     state.page++;
   }
@@ -1115,7 +1160,7 @@ function matnOf(h){
   m=m.replace(/^[\s\u200f"«]+/,"").replace(/[»"]+\s*$/,"").trim();
   return m;
 }
-function hadithCard(book,h,q,qudsiNum){
+function hadithCard(book,h,q,qudsiNum,rc){
   const el=document.createElement("article");
   if(state.matnOnly){
     const mt=matnOf(h);
@@ -1146,6 +1191,13 @@ function hadithCard(book,h,q,qudsiNum){
     return el;
   }
   el.className="h-card";
+  const tpI=state.topic?TOPICS.indexOf(state.topic):-1;
+  const tpDone=tpI>=0&&!!tpState(tpI)[tpKey(book,h)];
+  const whyTxt=rc||(!q?"":(isNumQuery(state.query)?"مطابقة رقم الحديث"
+    :state.searchMode==="phrase"?"العبارة موجودة كما هي"
+    :state.searchMode==="any"?"أي كلمة من البحث"
+    :"كل كلمات البحث موجودة"));
+  const whyHTML=whyTxt?`<div class="h-why">سبب الظهور: ${esc(whyTxt)}</div>`:"";
   const [srcName,srcUrl]=srcInfo(book);
   let gradesHTML="";
   if(h.g&&h.g.length){
@@ -1218,6 +1270,7 @@ function hadithCard(book,h,q,qudsiNum){
       <span class="h-num">حديث ${arNum(h.n)}</span>
       ${state.scope==="all"||!state.currentBook?`<span class="h-bookname">${book.name}</span>`:""}
     </div>
+    ${whyHTML}
     ${h.k?`<div class="h-bab">${esc(h.k)}</div>`:""}
     ${textHTML}
     <button class="mini-btn hidden" data-more style="margin-top:6px">عرض النص كاملًا</button>
@@ -1230,6 +1283,7 @@ function hadithCard(book,h,q,qudsiNum){
     <div class="h-actions h-actions-sub">
       ${sharh?`<button type="button" class="mini-btn" data-sharh aria-expanded="false">الشرح</button>`:(fbOK?"":`<span class="no-sharh">لا يوجد شرح لهذا الحديث بعد</span>`)}
       ${fbOK?`<button type="button" class="mini-btn" data-fb aria-expanded="false">${fbc.btn}</button>`:""}
+      ${tpI>=0?`<button type="button" class="mini-btn tp-done${tpDone?" on":""}" data-tpdone aria-pressed="${tpDone}">${tpDone?"تم ✓":"تم"}</button>`:""}
       <button type="button" class="mini-btn fav-star${fav?" on":""}" data-fav aria-pressed="${fav}">${fav?"★ في المفضلة":"☆ مفضلة"}</button>
       <button type="button" class="mini-btn${hasNote(book,h)?" on":""}" data-note aria-label="ملاحظتي على هذا الحديث">${hasNote(book,h)?"ملاحظة ✎":"ملاحظة"}</button>
       <button type="button" class="mini-btn${isBm(book.id,h.n)?" on":""}" data-bm aria-pressed="${isBm(book.id,h.n)}" aria-label="علامة مرجعية على هذا الحديث">${isBm(book.id,h.n)?"علامة 🔖":"علامة"}</button>
@@ -1243,6 +1297,16 @@ function hadithCard(book,h,q,qudsiNum){
     ${fbOK?`<div class="sharh-box fb-box hidden"></div>`:""}`}`;
   const cmb=el.querySelector("[data-copy-matn]");
   if(cmb)cmb.onclick=async()=>{toast(await copyText(mt)?"تم نسخ المتن":"تعذّر النسخ",3000);};
+  const tdb=el.querySelector("[data-tpdone]");
+  if(tdb)tdb.onclick=()=>{
+    const was=!!tpState(tpI)[tpKey(book,h)];
+    const on=tpMark(tpI,book,h,!was);
+    tdb.textContent=on?"تم ✓":"تم";tdb.classList.toggle("on",on);tdb.setAttribute("aria-pressed",String(on));
+    toast(on?"سُجّل في المسار":"أُزيل من المسار",2200);
+    const pc=document.querySelector(".tp-p");
+    if(pc)pc.textContent="أتممت "+arNum(Object.keys(tpState(tpI)).length)+" من "+arNum(tpTotal);
+    if(state.tpMode!=="all")refreshList();
+  };
   const ib=el.querySelector("[data-isnad]");
   if(ib)ib.onclick=()=>{
     const box=el.querySelector(".isnad-text");
@@ -2159,7 +2223,7 @@ const TP_ICO_S="0,5,8,0,3,4,3,3,8,6,3,5,1,3,3,1,9,3,3,3,1,3,7,7,8,7,3,7,7,3,0,0,
 const TOPIC_COUNTS={0:6396,1:1081,2:433,3:1556,4:1401,5:789,6:4668,7:651,8:1472,9:300,10:481,11:855,12:1690,13:19,14:976,15:3427,16:732,17:155,18:278,19:265,20:176,21:230,22:490,23:54,24:241,25:53,26:77,27:529,28:222,29:712,30:320,31:2342,32:1182,33:236,34:453,35:485,36:501,37:401,38:654,39:1269,40:790,41:610,42:1466,43:4408,44:802,45:897,46:217,47:37,48:2184,49:959,50:873,51:470};
 const tpDesign=()=>{try{return new URLSearchParams(location.search).get("tpd")||"a";}catch(e){return "a";}};
 const arCount=n=>arNum(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬"));
-let TOPIC_COUNTS_LIVE=null;
+let TOPIC_COUNTS_LIVE=null,tpTotal=0;
 const tpCount=i=>{
   if(TOPIC_COUNTS_LIVE&&typeof TOPIC_COUNTS_LIVE[i]==="number")return TOPIC_COUNTS_LIVE[i];
   return TOPIC_COUNTS[i]||0;
@@ -2187,6 +2251,20 @@ function loadTopicCounts(){
     })
     .catch(()=>null);
 }
+/* ---- مسار الموضوع: تقدّم وحفظ ومراجعة متباعدة اختيارية (بند ٢٢) ---- */
+const TP_PROG_KEY="riwaq_tp_prog",TP_IV=[1,3,7,30,90];
+function tpProgAll(){try{return JSON.parse(localStorage.getItem(TP_PROG_KEY)||"{}")||{};}catch(e){return {};}}
+function tpKey(book,h){return book.id+":"+h.n;}
+function tpState(i){return tpProgAll()[String(i)]||{};}
+function tpMark(i,book,h,on){
+  const a=tpProgAll(),k=String(i);a[k]=a[k]||{};
+  const key=tpKey(book,h);
+  if(on){const prev=a[k][key];a[k][key]={d:Date.now(),i:(prev&&prev.d)?Math.min((prev.i||0)+1,TP_IV.length-1):0};}
+  else delete a[k][key];
+  try{localStorage.setItem(TP_PROG_KEY,JSON.stringify(a));}catch(e){}
+  return !!(a[k]&&a[k][key]);
+}
+function tpDue(i){const st=tpState(i),now=Date.now(),out=[];for(const k in st){const r=st[k]||{};const iv=TP_IV[Math.min(r.i||0,TP_IV.length-1)];if(now-(r.d||0)>=iv*86400000)out.push(k);}return out;}
 const tpSorted=()=>TOPICS.map((t,i)=>({t,i})).sort((a,b)=>tpCount(b.i)-tpCount(a.i));
 const tpIco=n=>{const k=TOPICS.findIndex(t=>t[0]===n);const v=+((TP_ICO_S.split(",")[k])||1);return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(TP_ICONS[v]||TP_ICONS[1])+'</svg>';};
 function tpCardsHTML(list,attr,design){

@@ -27,6 +27,12 @@ jobs:
         run: python3 tools/counts.py --check
       - name: اختبارات البحث
         run: node tests/search.test.mjs
+      - name: اختبارات الفلاتر (بند ١٩)
+        run: node tests/filters.test.mjs
+      - name: اختبارات مسار الموضوع (بند ٢٢)
+        run: node tests/topic-progress.test.mjs
+      - name: حراس واجهة النتائج
+        run: node tests/ui-guards.test.mjs
       - name: فحص الروابط
         run: python3 tools/check_links.py --sample 800
       - name: تطابق رقم النسخة
