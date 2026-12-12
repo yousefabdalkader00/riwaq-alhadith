@@ -907,7 +907,7 @@ function renderFilters(pool){
   const el=document.getElementById("filters");
   if(!el)return;
   const book=state.currentBook;
-  if(!book&&!state.query){el.innerHTML="";return;}
+  if(!book&&!state.query&&!state.topic){el.innerHTML="";return;}
   if(state.direct!==null){el.innerHTML="";return;}
   const multiBook=!book||(state.scope==="all"&&state.tab==="all");
   let html=`<section class="fsec" aria-labelledby="fsecT"><h3 id="fsecT"><span>تصفية وترتيب</span>${filtersActive()?`<button type="button" class="f-clear" id="fClear">مسح التصفية</button>`:""}</h3>`;
