@@ -1193,7 +1193,11 @@ function hadithCard(book,h,q,qudsiNum,rc){
   el.className="h-card";
   const tpI=state.topic?TOPICS.indexOf(state.topic):-1;
   const tpDone=tpI>=0&&!!tpState(tpI)[tpKey(book,h)];
-  const whyHTML=rc?`<div class="h-why">سبب الظهور: ${esc(rc)}</div>`:"";
+  const whyTxt=rc||(!q?"":(isNumQuery(state.query)?"مطابقة رقم الحديث"
+    :state.searchMode==="phrase"?"العبارة موجودة كما هي"
+    :state.searchMode==="any"?"أي كلمة من البحث"
+    :"كل كلمات البحث موجودة"));
+  const whyHTML=whyTxt?`<div class="h-why">سبب الظهور: ${esc(whyTxt)}</div>`:"";
   const [srcName,srcUrl]=srcInfo(book);
   let gradesHTML="";
   if(h.g&&h.g.length){
