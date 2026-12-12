@@ -1467,6 +1467,7 @@ document.getElementById("srcBtn").onclick=()=>{
       <li>حديث «من أحب أن تسره صحيفته فليكثر فيها من الاستغفار» (يظهر في الإشعار اليومي): نصه من «المعجم الأوسط للطبراني» رقم ٨٣٩ عبر النسخة الرقمية لمبادرة النصوص الإسلامية المفتوحة، والحكم إحالة فقط دون نقل نص الكتاب: صححه الألباني في صحيح الجامع 5955.</li>
     </ul>
     <h4>أحكام التخريج (صحيح/حسن/ضعيف…)</h4>
+    <p class="note-fatwa">الأحكام هنا منقولة كما سجّلها أصحابها، وليست فتوى ولا حكمًا شرعيًا جديدًا؛ والرجوع في الفتوى إلى أهل العلم.</p>
     <p>من أحكام المحدثين المسجلة في مصدر البيانات نفسه: الألباني وأحمد شاكر وزبير علي زائي ومحيي الدين عبد الحميد وغيرهم للكتب الخمسة (من نسخة دار السلام الإلكترونية)، وأحكام محققي طبعة الرسالة (الأرنؤوط وفريقه) لمسند أحمد (٩٧٪ من أحاديثه)، وحكم المحقق حسين سلامة أسد للدارمي. صحيحا البخاري ومسلم لا تتضمن بياناتهما أحكامًا مفصلة، لذلك لا يعرض تبويب «ضعيف» فيهما شيئًا بدلًا من اجتهاد غير موثق.</p>
     <p>أسباب الضعف: لمسند أحمد تُعرض حاشية التحقيق الحاملة للحكم (تتضمن التخريج والتعليل)، وللدارمي يُعرض تعليق المحقق كاملًا؛ في الكتب الخمسة الأخرى لا تتضمن البيانات سببًا نصيًا فتظهر «السبب غير متوفر».</p>
     <h4>الأحاديث القدسية</h4>
@@ -1627,7 +1628,7 @@ function openMyData(){
       <button type="button" class="mini-btn" id="impBtn">استيراد ملف</button>
       <button type="button" class="mini-btn" id="dataClose">إغلاق</button>
     </div>
-    <input type="file" id="impFile" accept="application/json,.json" style="display:none">`;
+    <input type="file" id="impFile" aria-label="استيراد نسخة احتياطية" accept="application/json,.json" style="display:none">`;
   modalBack.classList.remove("hidden");
   document.getElementById("dataClose").onclick=closeModal;
   document.getElementById("expBtn").onclick=()=>{
@@ -1805,7 +1806,7 @@ function openBm(book,h){
   const cur=bmOf(book.id,h.n);
   modalBody.innerHTML=`<h3>علامة مرجعية — حديث ${arNum(h.n)} · ${esc(book.name)}</h3>
     <p class="src-line" style="margin:6px 0 10px">الوسم يساعدك على إيجاد الحديث لاحقًا (مثل: «مراجعة» أو «للخطبة»). اختياري، وكل شيء يُحفظ على جهازك فقط.</p>
-    <input id="bmLabel" type="text" maxlength="60" value="${cur?esc(cur.label||""):""}" placeholder="وسم اختياري" style="width:100%;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px">
+    <input id="bmLabel" type="text" maxlength="60" value="${cur?esc(cur.label||""):""}" placeholder="وسم اختياري" aria-label="وسم العلامة" style="width:100%;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px">
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
       <button type="button" class="mini-btn" id="bmSave">${cur?"حفظ الوسم":"إضافة العلامة"}</button>
       ${cur?'<button type="button" class="mini-btn" id="bmDel">حذف العلامة</button>':""}
@@ -1844,7 +1845,7 @@ function openLists(renameIdx,delIdx){
   lastFocus=document.activeElement;
   const rows=lists.length?lists.map((l,i)=>{
     const head=(i===renameIdx)
-      ?`<div class="list-head"><input id="renameIn" type="text" maxlength="50" value="${esc(l.name)}" style="flex:1;min-width:120px;font-family:var(--ui);font-size:14.5px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px"><button type="button" class="mini-btn" data-lrsave="${i}">حفظ</button><button type="button" class="mini-btn" data-lrcancel="${i}">إلغاء</button></div>`
+      ?`<div class="list-head"><input id="renameIn" type="text" maxlength="50" value="${esc(l.name)}" aria-label="اسم القائمة" style="flex:1;min-width:120px;font-family:var(--ui);font-size:14.5px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px"><button type="button" class="mini-btn" data-lrsave="${i}">حفظ</button><button type="button" class="mini-btn" data-lrcancel="${i}">إلغاء</button></div>`
       :`<div class="list-head"><b>${esc(l.name)}</b><span class="list-count">${arNum(l.items.length)} حديث</span></div>`;
     const items=l.items.length?l.items.map((it,j)=>{const b=BOOKS.find(x=>x.id===it.b);return `<div class="bm-item"><button type="button" class="bm-open" data-lo="${i}:${j}"><span class="bm-book">${b?esc(b.name):esc(it.b)} · حديث ${arNum(it.n)}</span><span class="bm-snip">${esc(it.s||"")}</span></button><button type="button" class="bm-del" data-lr="${i}:${j}" aria-label="إزالة من القائمة">×</button></div>`;}).join(""):`<p class="src-line">القائمة فاضية. من أي حديث اضغط «قائمة» لتضيفه.</p>`;
     const acts=(i===delIdx)
@@ -1853,7 +1854,7 @@ function openLists(renameIdx,delIdx){
     return `<div class="list-box">${head}${items}${acts}</div>`;
   }).join(""):`<p class="src-line">لا توجد قوائم بعد. أنشئ قائمة ثم أضف إليها أحاديث.</p>`;
   modalBody.innerHTML=`<h3>قوائم القراءة</h3>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="listNew" type="text" maxlength="50" placeholder="اسم قائمة جديدة" style="flex:1;min-width:150px;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px"><button type="button" class="mini-btn" id="listAdd">إنشاء</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="listNew" type="text" maxlength="50" placeholder="اسم قائمة جديدة" aria-label="اسم قائمة جديدة" style="flex:1;min-width:150px;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px"><button type="button" class="mini-btn" id="listAdd">إنشاء</button></div>
     ${rows}
     <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="mini-btn" id="listsClose">إغلاق</button></div>`;
   modalBack.classList.remove("hidden");
@@ -1883,7 +1884,7 @@ function openAddToList(book,h){
   lastFocus=document.activeElement;
   const rows=lists.length?lists.map((l,i)=>`<div class="list-pick"><span>${esc(l.name)}</span><button type="button" class="mini-btn${inList(l,book.id,h.n)?" on":""}" data-pick="${i}">${inList(l,book.id,h.n)?"موجود ✓":"أضف"}</button></div>`).join(""):`<p class="src-line">لا توجد قوائم بعد. أنشئ واحدة من هنا.</p>`;
   modalBody.innerHTML=`<h3>أضف حديث ${arNum(h.n)} إلى قائمة</h3>${rows}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><input id="listNew2" type="text" maxlength="50" placeholder="اسم قائمة جديدة" style="flex:1;min-width:140px;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px"><button type="button" class="mini-btn" id="listAdd2">إنشاء وإضافة</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><input id="listNew2" type="text" maxlength="50" placeholder="اسم قائمة جديدة" aria-label="اسم قائمة جديدة" style="flex:1;min-width:140px;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px"><button type="button" class="mini-btn" id="listAdd2">إنشاء وإضافة</button></div>
     <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="mini-btn" id="pickClose">إغلاق</button></div>`;
   modalBack.classList.remove("hidden");
   document.getElementById("pickClose").onclick=closeModal;
@@ -1907,7 +1908,7 @@ function openGoal(){
   modalBody.innerHTML=`<h3>هدف القراءة اليومي</h3>
     <p class="src-line" style="margin:6px 0 10px">عدد الأحاديث التي تريد المرور عليها كل يوم. يُحسب من قراءتك الفعلية داخل الموقع، ويظهر في شريط إحصاءاتك.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${[0,3,5,10,20].map(n=>`<button type="button" class="mini-btn${cur===n?" on":""}" data-gv="${n}">${n===0?"بلا هدف":arNum(n)}</button>`).join("")}</div>
-    <input id="goalIn" type="number" min="0" max="200" inputmode="numeric" value="${cur}" style="width:120px;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px">
+    <input id="goalIn" type="number" min="0" max="200" inputmode="numeric" value="${cur}" aria-label="هدف القراءة اليومي" style="width:120px;font-family:var(--ui);font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px">
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="mini-btn" id="goalSave">حفظ الهدف</button><button type="button" class="mini-btn" id="goalClose">إغلاق</button></div>`;
   modalBack.classList.remove("hidden");
   const inp=document.getElementById("goalIn");
