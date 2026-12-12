@@ -989,12 +989,12 @@ function refreshList(){
     else if(state.tab==="weak")base="أحاديث حكم عليها أحد المحدثين بالضعف في المصدر.";
     else if(state.topic)base="موضوع: "+esc(state.topic[0])+" · البحث في الكتب التسعة";
     if(q&&isNumQuery(state.query))base+=" · بحث برقم الحديث";
-    else if(state.chapter)base="باب: "+esc(state.chapter.name)+" · من «"+esc(book.name)+"»";
+    else if(state.chapter&&book)base="باب: "+esc(state.chapter.name)+" · من «"+esc(book.name)+"»";
     else if(q){
       const inAll=(state.scope==="all"||!book);
       base=inAll?"نتائج البحث في الكتب التسعة":"نتائج البحث في هذا الكتاب";
-    }else if(state.resumeFrom)base="متابعة القراءة في «"+esc(book.name)+"» من حيث وقفت";
-    else base="تصفّح كامل لـ"+esc(book.name);
+    }else if(state.resumeFrom&&book)base="متابعة القراءة في «"+esc(book.name)+"» من حيث وقفت";
+    else if(!state.topic&&book)base="تصفّح كامل لـ"+esc(book.name);
     let extra="";
     if(res.length!==raw.length)extra=`<div>بعد التصفية: ${arNum(res.length)} من أصل ${arNum(raw.length)} قبلها.</div>`;
     const failed=BOOKS.filter(b=>state.failedBooks[b.id]&&!state.books[b.id]);
