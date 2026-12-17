@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import sitecfg  # noqa: E402
 
 SITE = sitecfg.SITE_URL
-LIMIT = 45000
+LIMIT = 22500
 ORDER = ["bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "ahmed", "darimi"]
 
 
