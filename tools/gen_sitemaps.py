@@ -35,15 +35,41 @@ def sort_key(path):
     return (ORDER.index(bid), 3, 0, 0)
 
 
+def existing_lastmods():
+    """lastmod الحالي لكل رابط من خرائط الأحاديث الموجودة.
+
+    لا نستخدم وقت تعديل الملف (mtime): في CI يصبح وقت النسخ، فيتغيّر
+    lastmod كل تشغيل ويفشل --check دائماً. نحافظ على التاريخ المسجّل
+    للرابط الموجود، والرابط الجديد وحده يأخذ تاريخ اليوم.
+    """
+    out = {}
+    for p in sorted(glob.glob(os.path.join(ROOT, "sitemap-hadith-*.xml"))):
+        text = open(p, encoding="utf-8").read()
+        for loc, lm in re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", text):
+            out[loc] = lm
+    return out
+
+
+def existing_index_lastmod(name):
+    p = os.path.join(ROOT, "sitemap.xml")
+    if not os.path.exists(p):
+        return None
+    text = open(p, encoding="utf-8").read()
+    m = re.search(r"<loc>[^<]*%s</loc><lastmod>([^<]+)</lastmod>" % re.escape(name), text)
+    return m.group(1) if m else None
+
+
 def urls():
+    known = existing_lastmods()
+    today = datetime.date.today().isoformat()
     out = []
     for bid in ORDER:
         for p in sorted(glob.glob(os.path.join(ROOT, "h", bid, "*.html")), key=sort_key):
             head = open(p, encoding="utf-8").read(3000)
             if 'name="robots" content="noindex' in head:
                 continue
-            lm = datetime.date.fromtimestamp(os.path.getmtime(p)).isoformat()
-            out.append(("%sh/%s/%s" % (SITE, bid, os.path.basename(p)), lm))
+            url = "%sh/%s/%s" % (SITE, bid, os.path.basename(p))
+            out.append((url, known.get(url, today)))
     return out
 
 
@@ -59,7 +85,7 @@ def build(all_urls):
         files["sitemap-hadith-%d.xml" % i] = "\n".join(body) + "\n"
     index = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-             "  <sitemap><loc>%ssitemap-pages.xml</loc><lastmod>%s</lastmod></sitemap>" % (SITE, datetime.date.today().isoformat())]
+             "  <sitemap><loc>%ssitemap-pages.xml</loc><lastmod>%s</lastmod></sitemap>" % (SITE, existing_index_lastmod("sitemap-pages.xml") or datetime.date.today().isoformat())]
     for name in files:
         lm = max((d for _, d in chunks[int(name.split("-")[-1].split(".")[0]) - 1]), default=datetime.date.today().isoformat())
         index.append("  <sitemap><loc>%s%s</loc><lastmod>%s</lastmod></sitemap>" % (SITE, name, lm))
