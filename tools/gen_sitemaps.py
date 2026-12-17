@@ -6,6 +6,7 @@
   python3 tools/gen_sitemaps.py --check    # التحقق فقط
 """
 import argparse
+import datetime
 import glob
 import os
 import re
@@ -41,7 +42,8 @@ def urls():
             head = open(p, encoding="utf-8").read(3000)
             if 'name="robots" content="noindex' in head:
                 continue
-            out.append("%sh/%s/%s" % (SITE, bid, os.path.basename(p)))
+            lm = datetime.date.fromtimestamp(os.path.getmtime(p)).isoformat()
+            out.append(("%sh/%s/%s" % (SITE, bid, os.path.basename(p)), lm))
     return out
 
 
@@ -51,15 +53,16 @@ def build(all_urls):
     for i, ch in enumerate(chunks, 1):
         body = ['<?xml version="1.0" encoding="UTF-8"?>',
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-        for u in ch:
-            body.append("  <url><loc>%s</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>" % u)
+        for u, lm in ch:
+            body.append("  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>" % (u, lm))
         body.append("</urlset>")
         files["sitemap-hadith-%d.xml" % i] = "\n".join(body) + "\n"
     index = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-             "  <sitemap><loc>%ssitemap-pages.xml</loc></sitemap>" % SITE]
+             "  <sitemap><loc>%ssitemap-pages.xml</loc><lastmod>%s</lastmod></sitemap>" % (SITE, datetime.date.today().isoformat())]
     for name in files:
-        index.append("  <sitemap><loc>%s%s</loc></sitemap>" % (SITE, name))
+        lm = max((d for _, d in chunks[int(name.split("-")[-1].split(".")[0]) - 1]), default=datetime.date.today().isoformat())
+        index.append("  <sitemap><loc>%s%s</loc><lastmod>%s</lastmod></sitemap>" % (SITE, name, lm))
     index.append("</sitemapindex>")
     files["sitemap.xml"] = "\n".join(index) + "\n"
     return files
