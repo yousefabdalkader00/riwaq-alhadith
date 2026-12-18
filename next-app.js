@@ -1283,7 +1283,6 @@ function hadithCard(book,h,q,qudsiNum,rc){
       <button type="button" class="mini-btn fav-star${fav?" on":""}" data-fav aria-pressed="${fav}">${fav?"★ مفضلة":"☆ مفضلة"}</button>
       <button type="button" class="mini-btn" data-share aria-label="مشاركة الحديث">مشاركة</button>
       <button type="button" class="mini-btn" data-img aria-label="مشاركة الحديث كصورة">صورة</button>
-      <button type="button" class="mini-btn" data-shot aria-label="عرض الحديث والشرح معًا لالتقاط صورة">لقطة 📸</button>
       <button type="button" class="mini-btn nav-btn" data-prev aria-label="الحديث السابق">‹ السابق</button>
       <button type="button" class="mini-btn nav-btn" data-next aria-label="الحديث التالي">التالي ›</button>
     </div>
@@ -1334,17 +1333,6 @@ function hadithCard(book,h,q,qudsiNum,rc){
   if(fv)fv.onclick=ev=>toggleFav(book,h,ev.currentTarget);
   const im=el.querySelector("[data-img]");
   if(im)im.onclick=ev=>shareImage(book,h,ev.currentTarget);
-  const stb=el.querySelector("[data-shot]");
-  if(stb)stb.onclick=()=>{
-    const sb=el.querySelector("[data-sharh]"),box=el.querySelector(".sharh-box");
-    if(sb&&box&&box.classList.contains("hidden"))sb.click();
-    const ct2=el.querySelector("[data-clamp]");if(ct2)ct2.classList.remove("clamp");
-    document.querySelectorAll(".shot-target").forEach(x=>x.classList.remove("shot-target"));el.classList.add("shot-target");document.body.classList.add("shot-mode");el.scrollIntoView({block:"start"});
-    let ex=document.getElementById("shotExit");
-    if(!ex){ex=document.createElement("button");ex.id="shotExit";ex.type="button";ex.textContent="خروج من وضع اللقطة ✕";
-      ex.onclick=()=>{document.body.classList.remove("shot-mode");el.classList.remove("shot-target");ex.remove();};document.body.appendChild(ex);}
-    toast("وضع اللقطة: الحديث والشرح معًا، خد سكرين شوت",3500);
-  };
   if(!emptyRec)observeCard(el,book,h);
   const cb=el.querySelector("[data-copy]");
   if(cb)cb.onclick=async()=>{toast(await copyText(shareBody(book,h)+"\n"+hadithLink(book,h))?"تم نسخ الحديث ورابطه":"تعذّر النسخ، انسخ النص يدويًا");};
