@@ -1346,10 +1346,10 @@ function hadithCard(book,h,q,qudsiNum,rc){
     const sb=el.querySelector("[data-sharh]"),box=el.querySelector(".sharh-box");
     if(sb&&box&&box.classList.contains("hidden"))sb.click();
     const ct2=el.querySelector("[data-clamp]");if(ct2)ct2.classList.remove("clamp");
-    document.body.classList.add("shot-mode");el.scrollIntoView({block:"start"});
+    document.querySelectorAll(".shot-target").forEach(x=>x.classList.remove("shot-target"));el.classList.add("shot-target");document.body.classList.add("shot-mode");el.scrollIntoView({block:"start"});
     let ex=document.getElementById("shotExit");
     if(!ex){ex=document.createElement("button");ex.id="shotExit";ex.type="button";ex.textContent="خروج من وضع اللقطة ✕";
-      ex.onclick=()=>{document.body.classList.remove("shot-mode");ex.remove();};document.body.appendChild(ex);}
+      ex.onclick=()=>{document.body.classList.remove("shot-mode");el.classList.remove("shot-target");ex.remove();};document.body.appendChild(ex);}
     toast("وضع اللقطة: الحديث والشرح معًا، خد سكرين شوت",3500);
   };
   if(!emptyRec)observeCard(el,book,h);
