@@ -1276,23 +1276,16 @@ function hadithCard(book,h,q,qudsiNum,rc){
     <button class="mini-btn hidden" data-more style="margin-top:6px">عرض النص كاملًا</button>
     ${qudsiHTML}${gradesHTML}${weakHTML}
     <div class="src-links">${esc(book.name)} · حديث رقم ${arNum(h.n)} · <a href="${srcUrl}" target="_blank" rel="noopener">رابط المصدر ↗</a></div>
-    ${emptyRec?"":`<div class="h-actions h-actions-main">
-      <button type="button" class="act primary" data-copy aria-label="نسخ نص الحديث ورابطه">نسخ الحديث</button>
-      <button type="button" class="act primary" data-share aria-label="مشاركة الحديث">مشاركة</button>
-    </div>
-    <div class="h-actions h-actions-sub">
-      ${sharh?`<button type="button" class="mini-btn" data-sharh aria-expanded="false">الشرح</button>`:(fbOK?"":`<span class="no-sharh">لا يوجد شرح لهذا الحديث بعد</span>`)}
+    ${emptyRec?"":`<div class="h-actions h-actions-main h-actions-compact">
+      ${sharh?`<button type="button" class="mini-btn" data-sharh aria-expanded="false">الشرح</button>`:""}
       ${fbOK?`<button type="button" class="mini-btn" data-fb aria-expanded="false">${fbc.btn}</button>`:""}
-      ${tpI>=0?`<button type="button" class="mini-btn tp-done${tpDone?" on":""}" data-tpdone aria-pressed="${tpDone}">${tpDone?"تم ✓":"تم"}</button>`:""}
-      <button type="button" class="mini-btn fav-star${fav?" on":""}" data-fav aria-pressed="${fav}">${fav?"★ في المفضلة":"☆ مفضلة"}</button>
-      <button type="button" class="mini-btn${hasNote(book,h)?" on":""}" data-note aria-label="ملاحظتي على هذا الحديث">${hasNote(book,h)?"ملاحظة ✎":"ملاحظة"}</button>
-      <button type="button" class="mini-btn${isBm(book.id,h.n)?" on":""}" data-bm aria-pressed="${isBm(book.id,h.n)}" aria-label="علامة مرجعية على هذا الحديث">${isBm(book.id,h.n)?"علامة 🔖":"علامة"}</button>
-      <button type="button" class="mini-btn" data-addlist aria-label="أضف الحديث إلى قائمة قراءة">قائمة</button>
-      <button type="button" class="mini-btn" data-prev aria-label="الحديث السابق">السابق</button>
-      <button type="button" class="mini-btn" data-next aria-label="الحديث التالي">التالي</button>
+      <button type="button" class="mini-btn" data-copy aria-label="نسخ نص الحديث ورابطه">نسخ</button>
+      <button type="button" class="mini-btn fav-star${fav?" on":""}" data-fav aria-pressed="${fav}">${fav?"★ مفضلة":"☆ مفضلة"}</button>
+      <button type="button" class="mini-btn" data-share aria-label="مشاركة الحديث">مشاركة</button>
       <button type="button" class="mini-btn" data-img aria-label="مشاركة الحديث كصورة">صورة</button>
-      <button type="button" class="mini-btn" data-link aria-label="نسخ رابط الحديث">رابط الحديث</button>
       <button type="button" class="mini-btn" data-shot aria-label="عرض الحديث والشرح معًا لالتقاط صورة">لقطة 📸</button>
+      <button type="button" class="mini-btn nav-btn" data-prev aria-label="الحديث السابق">‹ السابق</button>
+      <button type="button" class="mini-btn nav-btn" data-next aria-label="الحديث التالي">التالي ›</button>
     </div>
     ${sharh?`<div class="sharh-box hidden"></div>`:""}
     ${fbOK?`<div class="sharh-box fb-box hidden"></div>`:""}`}`;

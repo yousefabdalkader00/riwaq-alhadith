@@ -3260,7 +3260,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=64"></script>
+<script src="next-app.js?v=65"></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -5270,6 +5270,12 @@ body.shot-mode .h-card:not(.shot-target){display:none!important}
 body.shot-mode .sec-head,body.shot-mode .sec-h,body.shot-mode #seo-nav,body.shot-mode .hero,body.shot-mode .search-wrap,body.shot-mode .filters{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 #shotExit{position:fixed;bottom:14px;inset-inline:14px;z-index:9999;background:#193D32;color:#fff;border:0;border-radius:12px;padding:12px;font-family:var(--ui);font-weight:700}
+/* أزرار حديث مدمجة 2026-12-18: الأساسي فقط، صغيرة */
+.h-actions-compact{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.h-actions-compact .mini-btn{flex:1 1 auto;justify-content:center;text-align:center;min-height:38px;padding:7px 10px;font-size:13px;border-radius:999px;white-space:nowrap}
+.h-actions-compact .nav-btn{flex:0 1 auto;opacity:.85}
+.h-card .src-links{padding:6px 10px!important;font-size:12.5px;margin-top:10px}
+
 </style>
 <script>
 /*design2*/ (function(){
