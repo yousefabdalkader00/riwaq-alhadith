@@ -1282,6 +1282,7 @@ function hadithCard(book,h,q,qudsiNum,rc){
       <button type="button" class="mini-btn" data-copy aria-label="نسخ نص الحديث ورابطه">نسخ</button>
       <button type="button" class="mini-btn fav-star${fav?" on":""}" data-fav aria-pressed="${fav}">${fav?"★ مفضلة":"☆ مفضلة"}</button>
       <button type="button" class="mini-btn" data-share aria-label="مشاركة الحديث">مشاركة</button>
+      <button type="button" class="mini-btn" data-img aria-label="مشاركة الحديث كصورة">صورة</button>
       <button type="button" class="mini-btn" data-shot aria-label="عرض الحديث والشرح معًا لالتقاط صورة">لقطة 📸</button>
       <button type="button" class="mini-btn nav-btn" data-prev aria-label="الحديث السابق">‹ السابق</button>
       <button type="button" class="mini-btn nav-btn" data-next aria-label="الحديث التالي">التالي ›</button>
