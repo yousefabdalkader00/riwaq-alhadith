@@ -3260,7 +3260,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=62"></script>
+<script src="next-app.js?v=63"></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -5252,6 +5252,20 @@ html[data-theme="dark"] #seo-nav b, html[data-theme="dark"] #seo-nav strong {
 .tp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .tp-bar .tp-p{font-size:13.5px;color:#374151;background:#f3efe6;border-radius:999px;padding:4px 10px}
 .mini-btn.tp-done.on{background:#193D2F;color:#fff;border-color:#193D2F}
+
+/* إصلاح 2026-12-18: تباين الشرح + لوحة أزرار مرتبة + وضع اللقطة */
+.sharh-box{color:#22332b;line-height:2}
+.sharh-box .src-line{color:#5a6b60}
+html[data-theme="dark"] .sharh-box{background:#16241e;color:#ece5d3;border-color:#2c4438}
+html[data-theme="dark"] .sharh-box h4,html[data-theme="dark"] .sharh-box a{color:#a9d3ba}
+html[data-theme="dark"] .sharh-box .src-line,html[data-theme="dark"] .sharh-box .fb-note{color:#9db0a4}
+html[data-theme="dark"] .fb-box .fb-text p{color:#ece5d3}
+.h-actions-sub{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:10px}
+.h-actions-sub .mini-btn{justify-content:center;text-align:center;padding:7px 2px;font-size:12.5px;min-height:38px}
+.h-actions-sub .no-sharh{grid-column:1/-1;text-align:center;padding:6px}
+body.shot-mode .topbar,body.shot-mode .bottom-nav,body.shot-mode nav,body.shot-mode .h-actions,body.shot-mode .src-links,body.shot-mode .isnad-btn,body.shot-mode footer,body.shot-mode .site-foot{display:none!important}
+body.shot-mode .h-card{box-shadow:none}
+#shotExit{position:fixed;bottom:14px;inset-inline:14px;z-index:9999;background:#193D32;color:#fff;border:0;border-radius:12px;padding:12px;font-family:var(--ui);font-weight:700}
 </style>
 <script>
 /*design2*/ (function(){

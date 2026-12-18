@@ -1292,6 +1292,7 @@ function hadithCard(book,h,q,qudsiNum,rc){
       <button type="button" class="mini-btn" data-next aria-label="الحديث التالي">التالي</button>
       <button type="button" class="mini-btn" data-img aria-label="مشاركة الحديث كصورة">صورة</button>
       <button type="button" class="mini-btn" data-link aria-label="نسخ رابط الحديث">رابط الحديث</button>
+      <button type="button" class="mini-btn" data-shot aria-label="عرض الحديث والشرح معًا لالتقاط صورة">لقطة 📸</button>
     </div>
     ${sharh?`<div class="sharh-box hidden"></div>`:""}
     ${fbOK?`<div class="sharh-box fb-box hidden"></div>`:""}`}`;
@@ -1340,6 +1341,17 @@ function hadithCard(book,h,q,qudsiNum,rc){
   if(fv)fv.onclick=ev=>toggleFav(book,h,ev.currentTarget);
   const im=el.querySelector("[data-img]");
   if(im)im.onclick=ev=>shareImage(book,h,ev.currentTarget);
+  const stb=el.querySelector("[data-shot]");
+  if(stb)stb.onclick=()=>{
+    const sb=el.querySelector("[data-sharh]"),box=el.querySelector(".sharh-box");
+    if(sb&&box&&box.classList.contains("hidden"))sb.click();
+    const ct2=el.querySelector("[data-clamp]");if(ct2)ct2.classList.remove("clamp");
+    document.body.classList.add("shot-mode");el.scrollIntoView({block:"start"});
+    let ex=document.getElementById("shotExit");
+    if(!ex){ex=document.createElement("button");ex.id="shotExit";ex.type="button";ex.textContent="خروج من وضع اللقطة ✕";
+      ex.onclick=()=>{document.body.classList.remove("shot-mode");ex.remove();};document.body.appendChild(ex);}
+    toast("وضع اللقطة: الحديث والشرح معًا، خد سكرين شوت",3500);
+  };
   if(!emptyRec)observeCard(el,book,h);
   const cb=el.querySelector("[data-copy]");
   if(cb)cb.onclick=async()=>{toast(await copyText(shareBody(book,h)+"\n"+hadithLink(book,h))?"تم نسخ الحديث ورابطه":"تعذّر النسخ، انسخ النص يدويًا");};
