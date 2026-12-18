@@ -3260,7 +3260,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=63"></script>
+<script src="next-app.js?v=64"></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -5261,10 +5261,14 @@ html[data-theme="dark"] .sharh-box h4,html[data-theme="dark"] .sharh-box a{color
 html[data-theme="dark"] .sharh-box .src-line,html[data-theme="dark"] .sharh-box .fb-note{color:#9db0a4}
 html[data-theme="dark"] .fb-box .fb-text p{color:#ece5d3}
 .h-actions-sub{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:10px}
-.h-actions-sub .mini-btn{justify-content:center;text-align:center;padding:7px 2px;font-size:12.5px;min-height:38px}
+.h-actions-sub .mini-btn{justify-content:center;text-align:center;padding:7px 2px;font-size:12.5px;min-height:44px}
+.h-actions-main .act,.h-actions-main .fav-star{min-height:44px}
 .h-actions-sub .no-sharh{grid-column:1/-1;text-align:center;padding:6px}
 body.shot-mode .topbar,body.shot-mode .bottom-nav,body.shot-mode nav,body.shot-mode .h-actions,body.shot-mode .src-links,body.shot-mode .isnad-btn,body.shot-mode footer,body.shot-mode .site-foot{display:none!important}
 body.shot-mode .h-card{box-shadow:none}
+body.shot-mode .h-card:not(.shot-target){display:none!important}
+body.shot-mode .sec-head,body.shot-mode .sec-h,body.shot-mode #seo-nav,body.shot-mode .hero,body.shot-mode .search-wrap,body.shot-mode .filters{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 #shotExit{position:fixed;bottom:14px;inset-inline:14px;z-index:9999;background:#193D32;color:#fff;border:0;border-radius:12px;padding:12px;font-family:var(--ui);font-weight:700}
 </style>
 <script>
