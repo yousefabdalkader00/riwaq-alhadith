@@ -47,8 +47,14 @@ def main():
         except OSError:
             continue
         for ref in local_refs(page):
-            target = os.path.normpath(os.path.join(ROOT, rel_dir, ref.lstrip("/"))) if not ref.startswith("/") \
-                else os.path.normpath(os.path.join(ROOT, ref.lstrip("/")))
+            # روابط مطلقة بمسار الموقع (/riwaq-alhadith/...) كما في 404.html
+            abs_ref = ref[len("/riwaq-alhadith/"):] if ref.startswith("/riwaq-alhadith/") else None
+            if abs_ref is not None:
+                target = os.path.normpath(os.path.join(ROOT, abs_ref))
+            elif ref.startswith("/"):
+                target = os.path.normpath(os.path.join(ROOT, ref.lstrip("/")))
+            else:
+                target = os.path.normpath(os.path.join(ROOT, rel_dir, ref))
             checked += 1
             if not os.path.exists(target):
                 missing.append((os.path.relpath(p, ROOT), ref))

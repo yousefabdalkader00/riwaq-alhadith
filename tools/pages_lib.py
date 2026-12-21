@@ -162,6 +162,102 @@ def load_splitmap(root=ROOT):
     return json.loads(gzip.decompress(open(os.path.join(root, "d-splitmap.gz"), "rb").read()))
 
 
+def load_matnmap(root=ROOT):
+    """خريطة فصل السند/المتن الحقيقية التي يستخدمها التطبيق (d-matn-*.js).
+
+    تغطي 64,642 صفًا من 67,284 بنص؛ والباقي يعالجه heuristic_matn.
+    (d-splitmap.gz خريطة أقدم وأصغر — لا تُستخدم للعناوين.)
+    """
+    out = {}
+    for i in range(1, 5):
+        p = os.path.join(root, "d-matn-%d.js" % i)
+        if not os.path.exists(p):
+            continue
+        s = open(p, encoding="utf-8").read()
+        for k, v in re.findall(r'MATN\["([^"]+)"\]="([^"]*)"', s):
+            key = "ahmed" if k.split("#")[0] == "ahmad" else k.split("#")[0]
+            d = out.setdefault(key, {})
+            for pair in v.split(","):
+                if pair:
+                    a, b = pair.split(":")
+                    d[a] = int(b)
+    return out
+
+
+_DIAC = re.compile(r"[\u064b-\u0652\u0640\u200f\u200e]")
+
+
+def _strip_map(t):
+    out, mp = [], []
+    for i, ch in enumerate(t):
+        if _DIAC.match(ch):
+            continue
+        out.append(ch)
+        mp.append(i)
+    return "".join(out), mp
+
+
+def isnad_start(t):
+    """هل يبدأ النص بسند (حدثنا فلان...) لا بمتن؟"""
+    s = _DIAC.sub("", t or "").strip()
+    return bool(re.match(
+        r"^(و)?(حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا|قال حدثنا|قال حدثني|قال أخبرنا|"
+        r"قال أخبرني|وحدثنا|وحدثني|وعن|عن\s+(?!النبي|رسول))", s))
+
+
+_MATN_MARKERS = [
+    "قال رسول الله", "أن رسول الله", "ان رسول الله", "أن النبي", "ان النبي",
+    "كان رسول الله", "كان النبي", "نهى رسول الله", "نهى النبي", "قال النبي",
+    "سئل رسول الله", "سئل النبي", "جاء رجل", "رأيت رسول الله", "سألت رسول الله",
+    "قلت يا رسول الله", "قال يا رسول الله", "يا رسول الله", "أن نبي الله",
+    "قال لي رسول الله", "سمعت رسول الله", "سمعت النبي", "عن النبي", "عن رسول الله",
+    "بينما النبي", "بينما رسول الله", "خرج رسول الله", "دخل رسول الله",
+    "أمر رسول الله", "أمر النبي", "رخص رسول الله", "لعن رسول الله",
+]
+
+
+def heuristic_matn(text):
+    """استخراج المتن لمن لا تغطيه خريطة d-matn: أول علامة متن، أو كلام مقتبس بعد قال."""
+    t = plain(text)
+    if not t:
+        return ""
+    s, mp = _strip_map(t)
+    best = None
+    for m in _MATN_MARKERS:
+        i = s.find(m)
+        if i >= 0 and (best is None or i < best):
+            best = i
+    for q in ("«", '"'):
+        i = s.find(q)
+        if i > 0 and any(w in s[max(0, i - 40):i] for w in ("قال", "يقول", "قالت", "تقول")):
+            cand = i + 1
+            if best is None or cand <= best + 60:
+                best = cand
+            break
+    if best is not None:
+        if best == 0:
+            return t
+        if best < len(mp):
+            m = t[mp[best]:].strip(' "«»')
+            if len(m) >= 10:
+                return m
+    if not isnad_start(t):
+        return t
+    cand = [m.end() for m in re.finditer(r"(قال|يقول|قالت|تقول)\s*[:：]", s)]
+    cand = [c for c in cand if c < len(s) * 0.75]
+    if cand and cand[-1] < len(mp):
+        m = t[mp[cand[-1]]:].strip(' "«»')
+        if len(m) >= 10 and not isnad_start(m):
+            return m
+    return ""
+
+
+def is_reference(matn):
+    """حديث إحالة قصير (بمثله/نحوه/بهذا...) لا متن مستقل له."""
+    s = _DIAC.sub("", matn or "").strip(" .\"«»")
+    return bool(re.match(r"^(بمثله|نحوه|مثله|بمعناه|بنحو|بهذا|بذلك|بمثل|مثل حديث|نحو حديث|بإسناده|باسناده)\b", s)) and len(s) < 90
+
+
 def chapter_of(chapters, bid, idx):
     """اسم الباب الذي يقع فيه الصف رقم idx (0-based) أو ""."""
     for name, start, end in (chapters.get(bid) or []):
@@ -204,7 +300,7 @@ def _j(s):
     return json.dumps(s, ensure_ascii=False)[1:-1]
 
 
-def _jsonld(bid, book, n_ar, url, desc):
+def _jsonld(bid, book, n_ar, url, desc, headline=None):
     base = SITE
     head = ('{"@context":"https://schema.org","@graph":['
             '{"@type":"BreadcrumbList","itemListElement":['
@@ -216,12 +312,12 @@ def _jsonld(bid, book, n_ar, url, desc):
            '"mainEntityOfPage":"%s","isPartOf":{"@type":"Book","name":"%s"},'
            '"publisher":{"@type":"Organization","name":"%s","url":"%s"},'
            '"description":"%s"}]}'
-           % (_j("%s — حديث %s" % (book, n_ar)), url, url, _j(book), _j(NAME), base, _j(desc)))
+           % (_j(headline or "%s — حديث %s" % (book, n_ar)), url, url, _j(book), _j(NAME), base, _j(desc)))
     return head + art
 
 
 def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site=SITE, name=NAME,
-                  share=SHARE):
+                  share=SHARE, prev_info=None, next_info=None):
     """صفحة حديث واحدة.
 
     meta="legacy" يعيد إنتاج الصفحات الحالية حرفيًا (لاختبار المطابقة).
@@ -243,19 +339,42 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         matn = ""
         if SPLITMAP_CACHE.get(bid):
             matn = plain(matn_of(SPLITMAP_CACHE, bid, idx, text))
-        if not matn:
-            matn = t
-        if matn:
+        if not matn or isnad_start(matn):
+            matn = heuristic_matn(t) or matn
+        if not text:
+            title = "%s · حديث %s | %s" % (book, n_ar, name)
+            desc = ("لا يوجد متن لحديث رقم %s في %s في المصدر المتاح؛ الرقم محجوز في ترقيم المصدر "
+                    "أو إحالة إلى حديث آخر. تصفح أقرب الأحاديث نصًا في %s." % (n_ar, book, name))
+        elif matn and not isnad_start(matn) and not is_reference(matn):
             head = cut(matn, 70) if len(matn) > 70 else matn
             title = "%s — %s · حديث %s | %s" % (head, book, n_ar, name)
             desc = (matn[:155] + "…") if len(matn) > 155 else matn
+        elif is_reference(matn) or is_reference(t):
+            # إحالة إلى حديث سابق: عنوان صادق من الباب، لا سند ولا اختراع متن
+            head = chap or "حديث محال إلى ما قبله"
+            title = "%s — %s · حديث %s | %s" % (head, book, n_ar, name)
+            desc = ("حديث رقم %s في %s إحالة في المصدر إلى حديث قبله (%s)، "
+                    "ونص الإحالة كما في المصدر: %s" % (n_ar, book, head, cut(matn or t, 110)))
         else:
-            title = "%s · حديث %s | %s" % (book, n_ar, name)
-            desc = ""
+            head = chap or book
+            title = "%s — %s · حديث %s | %s" % (head, book, n_ar, name)
+            desc = ("حديث رقم %s في %s%s، نصه الكامل بسنده ومتنه كما في المصدر، "
+                    "مع درجته ونسبته إلى مصدره في %s."
+                    % (n_ar, book, (" — " + chap) if chap else "", name))
 
     robots = "" if text else '<meta name="robots" content="noindex,follow">\n'
-    notice = "" if text else ('    <p class="note-empty">لا يوجد متن لهذا الرقم في المصدر المتاح. '
-                              'قد يكون الرقم محجوزًا أو إحالة إلى حديث آخر.</p>\n')
+    if text:
+        notice = ""
+    else:
+        near = []
+        if prev_info:
+            near.append('<a href="%s.html">الحديث السابق بنص: رقم %s</a>' % (prev_info[0], prev_info[1]))
+        if next_info:
+            near.append('<a href="%s.html">الحديث التالي بنص: رقم %s</a>' % (next_info[0], next_info[1]))
+        near_html = ('<p class="note-near">أقرب الأحاديث بنص: %s</p>\n' % " · ".join(near)) if near else ""
+        notice = ('    <p class="note-empty">لا يوجد متن لهذا الرقم في المصدر المتاح. '
+                  'قد يكون الرقم محجوزًا في ترقيم المصدر أو إحالة إلى حديث آخر، '
+                  'ولم نضع له نصًا من عندنا.</p>\n    ' + near_html)
 
     grades = "    "
     if row["g"]:
@@ -284,8 +403,8 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         src = "      المصدر: %s — حديث رقم %s · <a href=\"../../index.html\">%s</a>\n" % (
             esc(book), n_ar, esc(name))
 
-    prev_html = ('<a href="%s.html" >→ السابق</a>' % prev_key) if prev_key else '<a href="#" aria-disabled="true">→ السابق</a>'
-    next_html = ('<a href="%s.html" >التالي ←</a>' % next_key) if next_key else '<a href="#" aria-disabled="true">التالي ←</a>'
+    prev_html = ('<a href="%s.html" aria-label="الحديث السابق">→ السابق</a>' % prev_key) if prev_key else '<a href="#" aria-disabled="true" aria-label="لا يوجد حديث سابق">→ السابق</a>'
+    next_html = ('<a href="%s.html" aria-label="الحديث التالي">التالي ←</a>' % next_key) if next_key else '<a href="#" aria-disabled="true" aria-label="لا يوجد حديث تالٍ">التالي ←</a>'
 
     issue = ("https://github.com/%s/%s/issues/new?title=%s" % (
         sitecfg.OWNER, sitecfg.REPO,
@@ -353,7 +472,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '</html>\n'
     ) % (
         esc(title), esc(desc), robots, url, esc(name), esc(title), esc(desc), url, site, share,
-        _jsonld(bid, book, n_ar, url, desc), esc(name), crumb, esc(book), n_ar, esc(book), n_ar,
+        _jsonld(bid, book, n_ar, url, desc, headline=title.rsplit(" | ", 1)[0]), esc(name), crumb, esc(book), n_ar, esc(book), n_ar,
         esc(text), notice, grades, src, bid, esc(str(n)), esc(book), n_ar, esc(issue), prev_html, next_html)
 
 
@@ -367,13 +486,15 @@ def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE
     desc = "%s من %s: %d حديثًا مع النصوص والروابط." % (name_ch, book, len(items))
     lis = []
     for r in items:
-        ex = plain(r["t"])
+        ex = heuristic_matn(r["t"]) or plain(r["t"])
+        if not plain(r["t"]):
+            ex = "لا يوجد متن لهذا الرقم في المصدر المتاح."
         ex = (ex[:120] + "…") if len(ex) > 120 else ex
         lis.append('      <li><a href="%s.html">حديث %s</a><div class="ex">%s</div></li>'
                    % (page_key(r["n"]), ar_num(page_key(r["n"])), esc(ex)))
     first, last = ar_num(page_key(nums[0])), ar_num(page_key(nums[-1]))
-    prev_html = ('<a href="%s.html" >→ الباب السابق</a>' % prev_key) if prev_key else '<a href="#" aria-disabled="true">→ الباب السابق</a>'
-    next_html = ('<a href="%s.html" >الباب التالي ←</a>' % next_key) if next_key else '<a href="#" aria-disabled="true">الباب التالي ←</a>'
+    prev_html = ('<a href="%s.html" aria-label="الباب السابق">→ الباب السابق</a>' % prev_key) if prev_key else '<a href="#" aria-disabled="true" aria-label="لا يوجد باب سابق">→ الباب السابق</a>'
+    next_html = ('<a href="%s.html" aria-label="الباب التالي">الباب التالي ←</a>' % next_key) if next_key else '<a href="#" aria-disabled="true" aria-label="لا يوجد باب تالٍ">الباب التالي ←</a>'
     return (
         '<!doctype html>\n<html lang="ar" dir="rtl" data-theme="light">\n<head>\n'
         '<meta charset="utf-8">\n'

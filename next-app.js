@@ -2420,7 +2420,7 @@ applyColorStyle();
 const MM=/[?&]m=([a-z]+)/.exec(location.search);
 const MBID=MM?(MM[1]==="ahmad"?"ahmed":MM[1]):null;
 if(MM&&BOOKS.some(b=>b.id===MBID)){state.matnOnly=true;state.browse=true;openBook(MBID);}
-else if(DEEP)openBook(DEEP[0],DEEP[1],DEEP[2]);else{renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح، أو هذا الرقم بلا نص في ملف المصدر",7000);const TT=/[?&]t=([0-9]+)/.exec(location.search);if(TT&&TOPICS[+TT[1]-1]){setTimeout(function(){runTopic(TOPICS[+TT[1]-1],true);},60);}}
+else if(DEEP)openBook(DEEP[0],DEEP[1],DEEP[2]);else{try{const QP=new URLSearchParams(location.search).get("q");if(QP)state.query=QP;}catch(e){}renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح، أو هذا الرقم بلا نص في ملف المصدر",7000);const TT=/[?&]t=([0-9]+)/.exec(location.search);if(TT&&TOPICS[+TT[1]-1]){setTimeout(function(){runTopic(TOPICS[+TT[1]-1],true);},60);}}
 window.addEventListener("load",()=>{
   const dl=parseDeepLink();
   if(dl&&!(state.currentBook&&state.direct!==null))openBook(dl[0],dl[1],dl[2]);

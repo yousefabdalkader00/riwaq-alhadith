@@ -66,8 +66,8 @@ def fix_one(path, splitmap, dry=True, idxmap=None):
         idx = idxmap.get(bid, {}).get(key)
         if idx is not None:
             matn = P.plain(P.matn_of(splitmap, bid, idx, text))
-    if text and not matn:
-        matn = text
+    if text and (not matn or P.isnad_start(matn)):
+        matn = P.heuristic_matn(text) or matn
     n_disp = P.ar_num(key) if key.isdigit() else key
     title, desc = build_meta(book, n_disp, matn)
 
@@ -115,7 +115,7 @@ def main():
     ap.add_argument("--no-data", action="store_true", help="بلا بيانات: يستخدم نص الصفحة كما هو")
     args = ap.parse_args()
 
-    splitmap = P.load_splitmap(ROOT)
+    splitmap = P.load_matnmap(ROOT)
     books = set(args.books.split(",")) if args.books else None
     idxmap = {}
     if not args.no_data:

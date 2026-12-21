@@ -48,13 +48,53 @@ def safe_out(out, allow_h, confirm):
 
 
 def book_pages(bid, rows, chapters, meta, with_chapters=True, keep=None):
-    """يولّد (اسم الملف، المحتوى) لكل صفحة في كتاب. keep = فهارس مختارة."""
+    """يولّد (اسم الملف، المحتوى) لكل صفحة في كتاب. keep = فهارس مختارة.
+
+    التنقل السابق/التالي يتخطى الأرقام بلا متن، وصفحة الرقم بلا متن
+    تقترح أقرب حديثين بنص. والأرقام الناقصة أصلًا من ترقيم المصدر
+    (فجوات الدارمي وأحمد) تُولَّد لها صفحة عربية موحدة لا 404 إنجليزية.
+    """
     keys = [P.page_key(r["n"]) for r in rows]
+    has_text = [bool(P.clean(r["t"])) for r in rows]
+
+    def neighbor(i, step):
+        j = i + step
+        while 0 <= j < len(rows):
+            if has_text[j]:
+                n = rows[j]["n"]
+                return keys[j], (P.ar_num(n) if isinstance(n, int) else str(n))
+            j += step
+        return None
+
     idxs = keep if keep is not None else range(len(rows))
     for i in idxs:
-        prev_key = keys[i - 1] if i > 0 else None
-        next_key = keys[i + 1] if i + 1 < len(rows) else None
-        yield keys[i] + ".html", P.render_hadith(bid, rows[i], i, chapters, prev_key, next_key, meta=meta)
+        prev_info = neighbor(i, -1)
+        next_info = neighbor(i, 1)
+        yield keys[i] + ".html", P.render_hadith(
+            bid, rows[i], i, chapters,
+            prev_info[0] if prev_info else None,
+            next_info[0] if next_info else None,
+            meta=meta, prev_info=prev_info, next_info=next_info)
+    if keep is None:
+        ints = sorted(set(r["n"] for r in rows if isinstance(r["n"], int)))
+        present = set(ints)
+        by_num = {}
+        for i, r in enumerate(rows):
+            if isinstance(r["n"], int) and has_text[i]:
+                by_num.setdefault(r["n"], i)
+        for n in range(min(ints), max(ints) + 1) if ints else []:
+            if n in present:
+                continue
+            prev_i = max((k for k in by_num if k < n), default=None)
+            next_i = min((k for k in by_num if k > n), default=None)
+            prev_info = (keys[by_num[prev_i]], P.ar_num(prev_i)) if prev_i is not None else None
+            next_info = (keys[by_num[next_i]], P.ar_num(next_i)) if next_i is not None else None
+            row = {"n": n, "t": "", "g": []}
+            yield "%d.html" % n, P.render_hadith(
+                bid, row, -1, chapters,
+                prev_info[0] if prev_info else None,
+                next_info[0] if next_info else None,
+                meta=meta, prev_info=prev_info, next_info=next_info)
     if not with_chapters:
         return
     chs = chapters.get(bid) or []
@@ -86,7 +126,7 @@ def main():
     books = [b for b in (args.books.split(",") if args.books else P.BOOK_ORDER) if b]
     only = set(x for x in args.only.split(",") if x)
     chapters = P.load_chapters(ROOT)
-    P.SPLITMAP_CACHE.update(P.load_splitmap(ROOT))
+    P.SPLITMAP_CACHE.update(P.load_matnmap(ROOT))
 
     stats = {"written": 0, "same": 0, "diff": 0}
     diffs = []
