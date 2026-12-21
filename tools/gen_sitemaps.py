@@ -59,8 +59,8 @@ def existing_index_lastmod(name):
     return m.group(1) if m else None
 
 
-def urls():
-    known = existing_lastmods()
+def urls(touch=False):
+    known = {} if touch else existing_lastmods()
     today = datetime.date.today().isoformat()
     out = []
     for bid in ORDER:
@@ -97,8 +97,10 @@ def build(all_urls):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--touch", action="store_true",
+                    help="تحديث lastmod لكل روابط الأحاديث إلى اليوم (بعد تغيير حقيقي في الصفحات)")
     args = ap.parse_args()
-    all_urls = urls()
+    all_urls = urls(touch=args.touch)
     files = build(all_urls)
     bad = []
     for name, content in files.items():

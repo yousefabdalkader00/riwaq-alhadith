@@ -323,3 +323,15 @@ body.focus .fab {
     animation: none!important;
   }
 }
+
+/* إصلاح 2026-12-21: أهداف لمس لا تقل عن 44px وتنبيه الرقم بلا متن */
+.icon-btn { width: 44px; height: 44px; }
+.btn { min-height: 44px; }
+.pager a { min-height: 48px; display: grid; place-items: center; }
+.crumbs a { padding: 6px 2px; }
+.note-empty {
+  margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--gold);
+  border-radius: var(--r-md); background: var(--field); line-height: 2;
+}
+.note-near { margin-top: 10px; font-size: 14.5px; }
+.note-near a { font-weight: 600; padding: 6px 2px; }

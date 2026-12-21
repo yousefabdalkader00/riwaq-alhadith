@@ -40,7 +40,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"رواق الحديث","alternateName":["رواق الحديث","رواق الحديث الكتب التسعة"],"url":"https://yousefabdalkader00.github.io/riwaq-alhadith/","inLanguage":"ar","description":"رواق الحديث: ابحث في الحديث النبوي في الكتب التسعة (صحيح البخاري، صحيح مسلم، سنن أبي داود، الترمذي، النسائي، ابن ماجه، موطأ مالك، مسند أحمد، سنن الدارمي) بالكلمة أو الجملة، مع نسبة كل حديث إلى مصدره."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" media="print" onload="this.media='all'"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap"></noscript>
 <script id="themeBoot">
 /*design2*//* ترحيل مفاتيح التخزين القديمة rawda_* إلى riwaq_* (بند ٨ من تقرير التدقيق)
    ينسخ القديم إلى الجديد فقط إن غاب الجديد، ولا يحذف القديم. */
@@ -1631,7 +1631,7 @@ body.has-h #fontDec, body.has-h #fontInc {
   order: 5;
 }
 </style>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="naskh-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap">
+
 <style id="skin">
 /* ================== الجلد الجديد — رواق الحديث ================== */
 :root {
@@ -3243,7 +3243,26 @@ footer {
   </div>
 </div>
 
-<main class="wrap" id="app"></main>
+<main class="wrap" id="app">
+  <section class="home-hero">
+    <div class="kicker">الكتب التسعة · بحث فيها جميعًا</div>
+    <h1>رواق الحديث — البحث في الكتب التسعة</h1>
+    <p>ابحث بالكلمة أو الجملة في صحيح البخاري وصحيح مسلم وسنن أبي داود والترمذي والنسائي وابن ماجه وموطأ مالك ومسند أحمد وسنن الدارمي، مع نسبة كل حديث إلى مصدره.</p>
+    <form class="hero-search" action="index.html" method="get" role="search">
+      <div class="search-box">
+        <input id="q-static" name="q" type="search" enterkeyhint="search" aria-label="ابحث في الأحاديث بكلمة أو جملة" placeholder="ابحث في الكتب التسعة…" autocomplete="off">
+        <button class="search-go" type="submit" aria-label="ابدأ البحث">بحث</button>
+      </div>
+    </form>
+    <nav aria-label="الكتب التسعة">
+      <a href="books.html">الكتب التسعة</a> ·
+      <a href="book-bukhari.html">صحيح البخاري</a> ·
+      <a href="book-muslim.html">صحيح مسلم</a> ·
+      <a href="book-ahmed.html">مسند أحمد</a> ·
+      <a href="book-darimi.html">سنن الدارمي</a>
+    </nav>
+  </section>
+</main>
 
 <div id="overlay" class="overlay hidden" role="status" aria-live="polite">
   <div class="panel">
@@ -3260,7 +3279,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=66"></script>
+<script src="next-app.js?v=66" defer></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
