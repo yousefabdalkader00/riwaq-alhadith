@@ -1,0 +1,54 @@
+name: إعادة توليد صفحات الأحاديث بعناوين المتن
+
+# تشغيل يدوي فقط، وبعد اعتماد يوسف للنسخة التجريبية.
+# يعيد توليد /h كاملة من المصدر: عناوين من المتن لا السند، تخطّي
+# الأرقام بلا متن في التنقّل، صفحات عربية للأرقام الناقصة، ثم
+# تحديث السايت ماب بتاريخ صادق وفحص الجودة قبل الالتزام.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "للتأكيد اكتب REGEN-H"
+        required: true
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regen-h-matn
+  cancel-in-progress: false
+
+jobs:
+  regen:
+    if: github.event.inputs.confirm == 'REGEN-H'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: إعادة توليد صفحات الأحاديث
+        run: python3 tools/regen_h.py --out h --meta matn --allow-h --confirm REPLACE-H
+
+      - name: تحديث السايت ماب
+        run: python3 tools/gen_sitemaps.py --touch
+
+      - name: فحوصات الجودة
+        run: |
+          python3 tools/test_matn_titles.py
+          python3 tools/check_h_links.py h
+          python3 tools/test_h_seo.py h
+
+      - name: الالتزام بالناتج على نفس الفرع
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add h sitemap-hadith-1.xml sitemap-hadith-2.xml sitemap-hadith-3.xml sitemap-hadith-4.xml sitemap-pages.xml
+          if git diff --cached --quiet; then
+            echo "لا تغييرات — الناتج مطابق للملتزم."
+            exit 0
+          fi
+          git commit -m "regen: hadith pages with matn titles (68,070 pages, arabic missing-number pages, honest sitemap dates)"
+          git push
