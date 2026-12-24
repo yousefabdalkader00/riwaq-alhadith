@@ -3,5 +3,7 @@ Allow: /
 Disallow: /preview/
 Disallow: /progress/
 Disallow: /test/
+Disallow: /preview-fix/
+Disallow: /push/
 
 Sitemap: https://yousefabdalkader00.github.io/riwaq-alhadith/sitemap.xml

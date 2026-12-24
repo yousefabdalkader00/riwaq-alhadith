@@ -328,6 +328,8 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
     n_ar = ar_num(n) if isinstance(n, int) else str(n)
     key = page_key(n)
     url = "%sh/%s/%s.html" % (site, bid, key)
+    # نسخ الأرقام المكررة (1132-2) canonicalها للرقم الأساسي حتى لا تنافسه
+    canon = re.sub(r"-\d+\.html$", ".html", url) if re.search(r"^\d+-\d+$", key) else url
     text = clean(row["t"])
     t = plain(row["t"])
     chap = chapter_of(chapters, bid, idx)
@@ -415,6 +417,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '<html lang="ar" dir="rtl" data-theme="light">\n'
         '<head>\n'
         '<meta charset="utf-8">\n'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src \'self\' https://fonts.gstatic.com data:; script-src \'self\'; connect-src \'self\'">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<title>%s</title>\n'
         '<meta name="description" content="%s">\n'
@@ -471,8 +474,8 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '</body>\n'
         '</html>\n'
     ) % (
-        esc(title), esc(desc), robots, url, esc(name), esc(title), esc(desc), url, site, share,
-        _jsonld(bid, book, n_ar, url, desc, headline=title.rsplit(" | ", 1)[0]), esc(name), crumb, esc(book), n_ar, esc(book), n_ar,
+        esc(title), esc(desc), robots, canon, esc(name), esc(title), esc(desc), canon, site, share,
+        _jsonld(bid, book, n_ar, canon, desc, headline=title.rsplit(" | ", 1)[0]), esc(name), crumb, esc(book), n_ar, esc(book), n_ar,
         esc(text), notice, grades, src, bid, esc(str(n)), esc(book), n_ar, esc(issue), prev_html, next_html)
 
 
@@ -498,6 +501,7 @@ def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE
     return (
         '<!doctype html>\n<html lang="ar" dir="rtl" data-theme="light">\n<head>\n'
         '<meta charset="utf-8">\n'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src \'self\' https://fonts.gstatic.com data:; script-src \'self\'; connect-src \'self\'">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<title>%s</title>\n<meta name="description" content="%s">\n'
         '<link rel="canonical" href="%s">\n'

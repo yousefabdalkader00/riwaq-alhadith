@@ -1,7 +1,8 @@
 "use strict";
 
-/* ترحيل مفاتيح التخزين القديمة rawda_* إلى riwaq_* (بند ٨ من تقرير التدقيق)
-   ينسخ القديم إلى الجديد فقط إن غاب الجديد، ولا يحذف القديم. */
+/* ترحيل مفاتيح التخزين القديمة (rawda_ وmawsua_) إلى riwaq_*:
+   ينسخ القديم إلى الجديد فقط إن غاب الجديد، ثم يحذف القديم بعد نجاح
+   الترحيل أو وجود الجديد أصلًا (بند ١٦) حتى لا تبقى نسخة ثانية من البيانات. */
 (function(){try{
   var K=["theme","smode","saved","notes","lists","favs","bm","prog","goal","lead","font","stats","recent","reader_v1","daily_v1","activity","ios_hint"];
   var PREF=["rawda_","mawsua_"];
@@ -10,11 +11,18 @@
     try{v=localStorage.getItem(ok);}catch(e){continue;}
     if(v===null)continue;
     var cur=null;try{cur=localStorage.getItem(nk);}catch(e){}
-    if(cur===null||cur===""){try{localStorage.setItem(nk,v);}catch(e){}}
+    if(cur!==null&&cur!==""){try{localStorage.removeItem(ok);}catch(e){}continue;}
+    try{localStorage.setItem(nk,v);
+      if(localStorage.getItem(nk)===v)localStorage.removeItem(ok);
+    }catch(e){/* فشل الترحيل: يبقى القديم كما هو لمحاولة لاحقة */}
   }
 }catch(e){}})();
 /* ==================== المصادر ==================== */
-const FAWAZ = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
+/* مصدر الكتب السبعة مثبّت على كوميت كامل لا على فرع «1» المتحرك (بند ٣):
+   الكوميت أدناه هو رأس فرع 1 كما تُحقق منه في 2026-12-24، فمحتواه مطابق
+   لما كان يقدّمه @1 وقت التثبيت. عند تحديث المصدر عمدًا: غيّر الكوميت هنا
+   وارفع CACHE_VER معًا حتى تصل البيانات الجديدة للزائر العائد. */
+const FAWAZ = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/";
 const ABASE = "https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@v1.2.0/db/by_book/the_9_books/";
 const QUDSI_URL = FAWAZ + "ara-qudsi.min.json";
 const SHARH_ONE = "https://hadeethenc.com/api/v1/hadeeths/one/?language=ar&id=";
@@ -35,14 +43,14 @@ const BOOKS = [
   {id:"darimi",   name:"سنن الدارمي",   src:"embed-darimi", srcLabel:SRC_DARIMI},
 ];
 const TOTAL_ROWS = 67284; /* مجموع صفوف الكتب التسعة كما قيست من ملفات البيانات */
-const CACHE_VER = 16;
+const CACHE_VER = 16; /* سياسة الكاش: يُرفع مع أي تحديث لبيانات الكتب أو ملفات d-*.gz */
 const BASE=(typeof window!=="undefined"&&window.__RIWAQ_BASE)||"";
 const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
 
 /* ==================== التطبيع (يُحسب مرة واحدة عند التحميل) ==================== */
 const DIACRITICS = /[ً-ْٰـ]/g;
 function normalize(s){
-  return s.replace(DIACRITICS,"")
+  return String(s==null?"":s).replace(DIACRITICS,"")
     .replace(/[أإآٱ]/g,"ا").replace(/ء/g,"ا")
     .replace(/ة/g,"ه").replace(/ى/g,"ي")
     .replace(/[^ء-غف-ي٠-٩0-9\s]/g," ")
@@ -117,8 +125,13 @@ function topicHit(row,terms){
   return false;
 }
 const AR_DIGITS="٠١٢٣٤٥٦٧٨٩";
-const arNum=n=>String(n).replace(/\d/g,d=>AR_DIGITS[d]);
-const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* esc/arNum دفاعيتان: تقبلان أي قيمة (null/رقم/كائن) وتعيدان نصًا مهربًا دائمًا،
+   فلا يمر رقم حديث ملوث من مصدر خارجي إلى innerHTML دون تهريب (بند ٤). */
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const arNum=n=>esc(String(n==null?"":n).replace(/\d/g,d=>AR_DIGITS[d]));
+/* رقم حديث صالح للعرض والربط فقط: صحيح أو عشري (مسلم ٧٢٨٫٠١) أو «ملحق N» (أحمد) */
+const HNUM_RE=/^(?:\d+(?:\.\d+)?|ملحق \d+)$/;
+const validHadithNum=n=>HNUM_RE.test(String(n==null?"":n).trim());
 
 /* ==================== ترجمة الأحكام والمحدثين ==================== */
 const SCHOLARS_AR={
@@ -210,28 +223,48 @@ async function idbClear(){
   }catch(e){}
 }
 
-/* ==================== الجلب مع نسبة التقدم ==================== */
+/* ==================== الجلب بمهلة ونسبة تقدم (بند ٢) ====================
+   مهلة خمول ١٠ ثوانٍ: يُلغى الجلب إن لم تصل الترويسات أو توقف تدفق البيانات
+   ١٠ ثوانٍ، دون قطع تحميل بطيء لكنه يتقدم (كتاب كامل على اتصال ضعيف). */
+const FETCH_TIMEOUT_MS=10000;
+function fetchTimed(url,opts){
+  const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+  const timer=ctl?setTimeout(()=>{try{ctl.abort();}catch(e){}},FETCH_TIMEOUT_MS):null;
+  const p=fetch(url,Object.assign({},opts||{},ctl?{signal:ctl.signal}:{}));
+  const done=()=>{if(timer)clearTimeout(timer);};
+  p.then(done,done);
+  return p;
+}
 async function fetchWithProgress(url,onP){
-  const res=await fetch(/^https?:/.test(url)?url:BASE+url);
-  if(!res.ok)throw new Error("HTTP "+res.status);
-  const enc=(res.headers.get("content-encoding")||"identity").toLowerCase();
-  /* مع gzip/br يكون content-length حجمًا مضغوطًا بينما العدّاد يفكّ الضغط، فتظهر نسبة أكبر من ١٠٠٪ */
-  const total=(enc==="identity")?+res.headers.get("content-length")||0:0;
-  if(!res.body||!total){
-    onP&&onP(0,0);
-    return await res.text();
-  }
-  const reader=res.body.getReader();
-  const chunks=[];let got=0;
-  for(;;){
-    const {done,value}=await reader.read();
-    if(done)break;
-    chunks.push(value);got+=value.length;
-    onP&&onP(got,total);
-  }
-  const buf=new Uint8Array(got);let off=0;
-  for(const c of chunks){buf.set(c,off);off+=c.length;}
-  return new TextDecoder("utf-8").decode(buf);
+  const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+  let timer=null;
+  const arm=()=>{if(!ctl)return;if(timer)clearTimeout(timer);
+    timer=setTimeout(()=>{try{ctl.abort();}catch(e){}},FETCH_TIMEOUT_MS);};
+  const disarm=()=>{if(timer)clearTimeout(timer);timer=null;};
+  arm();
+  try{
+    const res=await fetch(/^https?:/.test(url)?url:BASE+url,ctl?{signal:ctl.signal}:undefined);
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const enc=(res.headers.get("content-encoding")||"identity").toLowerCase();
+    /* مع gzip/br يكون content-length حجمًا مضغوطًا بينما العدّاد يفكّ الضغط، فتظهر نسبة أكبر من ١٠٠٪ */
+    const total=(enc==="identity")?+res.headers.get("content-length")||0:0;
+    if(!res.body||!res.body.getReader){
+      onP&&onP(0,0);
+      return await res.text();
+    }
+    const reader=res.body.getReader();
+    const chunks=[];let got=0;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      arm(); /* البيانات تتدفق: تُصفَّر مهلة الخمول */
+      chunks.push(value);got+=value.length;
+      onP&&onP(got,total);
+    }
+    const buf=new Uint8Array(got);let off=0;
+    for(const c of chunks){buf.set(c,off);off+=c.length;}
+    return new TextDecoder("utf-8").decode(buf);
+  }finally{disarm();}
 }
 
 /* ==================== نماذج البيانات ==================== */
@@ -266,7 +299,7 @@ function ensurePako(){
   if(pakoP)return pakoP;
   pakoP=new Promise((res,rej)=>{
     const s=document.createElement("script");
-    s.src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako_inflate.min.js";
+    s.src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako_inflate.min.js";s.integrity="sha384-taEjHL+GUvC8IhXeCaTNUxz3O8ItsajGFLDFj4v/VJvM24HU36qP/6sRpuAGGfeT";s.crossOrigin="anonymous";
     s.onload=()=>window.pako?res(window.pako):rej(new Error("pako"));
     s.onerror=()=>{try{s.remove();}catch(e){}pakoP=null;rej(new Error("pako"));};
     document.head.appendChild(s);
@@ -282,13 +315,28 @@ async function gunzipBytes(bytes){
   const pako=await ensurePako();
   return pako.ungzip(bytes,{to:"string"});
 }
+async function fetchGzPart(u){
+  /* إعادة محاولة للجزء الفاشل وحده (بند ٨): فشل شريحة من مسند أحمد
+     لا يعيد تحميل الشرائح السليمة. رقم النسخة موحد مع نسخة الكاش. */
+  const full=BASE+u+(u.indexOf("?")>=0?"&":"?")+"v="+CACHE_VER;
+  let lastErr=null;
+  for(let attempt=1;attempt<=2;attempt++){
+    try{
+      const r=await fetchTimed(full);
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      return await r.blob();
+    }catch(e){
+      lastErr=e;
+      if(attempt<2)await new Promise(res=>setTimeout(res,800));
+    }
+  }
+  throw lastErr||new Error("fetchGz");
+}
 async function fetchGz(url){
   const urls=Array.isArray(url)?url:[url];
-  let rs;
-  try{rs=await Promise.all(urls.map(u=>fetch(BASE+u)));}
-  catch(e){throw new Error("تعذّر الاتصال بالشبكة لتحميل ملفات الموقع.");}
-  for(const r of rs)if(!r.ok)throw new Error("تعذّر تحميل ملفات الموقع (HTTP "+r.status+").");
-  const bl=await Promise.all(rs.map(r=>r.blob()));
+  let bl;
+  try{bl=await Promise.all(urls.map(fetchGzPart));}
+  catch(e){throw new Error("تعذّر تحميل ملفات الموقع. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.");}
   try{
     return await gunzipBytes(new Uint8Array(await new Blob(bl).arrayBuffer()));
   }catch(e){
@@ -309,18 +357,35 @@ function ensureMaps(){
   });
   return mapsPromise;
 }
+let matnDone=false;
 async function loadMatn(){
-  if(window.MATN)return matnParsed(window.MATN);
-  for(let i=1;i<=4;i++){
-    await new Promise((res,rej)=>{
-      const s=document.createElement("script");
-      s.src="d-matn-"+i+".js?v=3";
-      s.onload=res;
-      s.onerror=()=>{try{s.remove();}catch(e){}rej(new Error("matn data "+i));};
-      document.head.appendChild(s);
-    });
-  }
+  if(matnDone&&window.MATN)return matnParsed(window.MATN);
+  /* الملفات الأربعة مستقلة (كلٌّ يضيف مفاتيحه إلى window.MATN) فتُحمَّل بالتوازي */
+  await Promise.all([1,2,3,4].map(i=>new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="d-matn-"+i+".js?v=3";
+    s.onload=res;
+    s.onerror=()=>{try{s.remove();}catch(e){}rej(new Error("matn data "+i));};
+    document.head.appendChild(s);
+  })));
+  matnDone=true;
   return matnParsed(window.MATN||{});
+}
+/* طبقة الشروح (sharh-patch.js ‏260KB) لا تُحمَّل مع فتح الصفحة (بند ٦):
+   تُجلب مرة واحدة عند أول فتح كتاب أو أول بحث شامل، وفشلها لا يعطّل شيئًا
+   (تبقى شروح البخاري ومسلم المدمجة في هذا الملف تعمل). */
+let sharhPatchP=null;
+function ensureSharhPatch(){
+  if(sharhPatchP)return sharhPatchP;
+  sharhPatchP=new Promise((res,rej)=>{
+    if(document.querySelector('script[src*="sharh-patch.js"]')){res();return;}
+    const sc=document.createElement("script");
+    sc.src="sharh-patch.js?v=33";
+    sc.onload=()=>res();
+    sc.onerror=()=>{try{sc.remove();}catch(e){}sharhPatchP=null;rej(new Error("sharh-patch"));};
+    (document.head||document.documentElement).appendChild(sc);
+  });
+  return sharhPatchP;
 }
 function matnParsed(raw){
   const out={};
@@ -338,23 +403,33 @@ function applySplits(book,list){
   for(const k in sm){const it=list[+k];if(it&&typeof sm[k]==="number"&&sm[k]>=0&&sm[k]<it.t.length)it.sp=sm[k];}
 }
 function parseBook(book,json){
+  /* تحقق عند حدود البيانات (بند ٤): رقم غير صالح أو نص غير نصي يُسقَط
+     ولا يصل إلى العرض أو الروابط، مهما كان مصدر البيانات. */
   let list=[];
   if(book.src==="embed-ahmad"){
-    const titles=json.titles;
-    for(const [n,k,t,g,r] of json.h){
+    const titles=(json&&json.titles)||{};
+    for(const row of (json&&Array.isArray(json.h)?json.h:[])){
+      if(!Array.isArray(row))continue;
+      const [n,k,t,g,r]=row;
+      if(!validHadithNum(n)||typeof t!=="string")continue;
       const w=isWeakGradeAr(g);
-      list.push({n,t,k:titles[k],g:g?[["شعيب الأرنؤوط (طبعة الرسالة)",g,w]]:[],weak:w,reason:r||"",rlabel:"حاشية محققي طبعة الرسالة على هذا الحديث"});
+      list.push({n,t,k:typeof titles[k]==="string"?titles[k]:"",g:typeof g==="string"&&g?[["شعيب الأرنؤوط (طبعة الرسالة)",g,w]]:[],weak:w,reason:typeof r==="string"?r:"",rlabel:"حاشية محققي طبعة الرسالة على هذا الحديث"});
     }
   }else if(book.src==="embed-darimi"){
-    for(const [n,t,g] of json){
+    for(const row of (Array.isArray(json)?json:[])){
+      if(!Array.isArray(row))continue;
+      const [n,t,g]=row;
+      if(!validHadithNum(n)||typeof t!=="string")continue;
       const w=isWeakGradeAr(g);
-      list.push({n,t,g:g?[["حسين سلامة أسد (المحقق)",g,w]]:[],weak:w,reason:g,rlabel:"تعليق المحقق حسين أسد على هذا الحديث"});
+      list.push({n,t,g:typeof g==="string"&&g?[["حسين سلامة أسد (المحقق)",g,w]]:[],weak:w,reason:typeof g==="string"?g:"",rlabel:"تعليق المحقق حسين أسد على هذا الحديث"});
     }
   }else if(book.src==="fawaz"){
-    for(const h of json.hadiths){
+    for(const h of (json&&Array.isArray(json.hadiths)?json.hadiths:[])){
+      if(!h||!validHadithNum(h.hadithnumber)||typeof h.text!=="string")continue;
       const grades=[];
       let weak=false;
-      for(const g of (h.grades||[])){
+      for(const g of (Array.isArray(h.grades)?h.grades:[])){
+        if(!g||typeof g!=="object")continue;
         const ga=gradeAr(g.grade);
         if(!ga)continue;
         const w=isWeakGrade(g.grade);
@@ -364,7 +439,8 @@ function parseBook(book,json){
       list.push({n:h.hadithnumber,t:h.text,g:grades,weak});
     }
   }else{
-    for(const h of json.hadiths){
+    for(const h of (json&&Array.isArray(json.hadiths)?json.hadiths:[])){
+      if(!h||!validHadithNum(h.idInBook)||typeof h.arabic!=="string")continue;
       list.push({n:h.idInBook,t:h.arabic,g:[],weak:false});
     }
   }
@@ -384,7 +460,10 @@ async function loadBookInner(book,force,quiet){
   const lbl=(state.cached[book.id]&&!force)?"فتح ":"تحميل ";
   if(!quiet)showOverlay(lbl+book.name,"");else setOverlay(lbl+book.name,"",-1);
   try{
-    await ensureMaps();
+    /* الخرائط المساعدة لا ترهن فتح الكتاب (بند ٧): تُطلب بالتوازي، والكتاب
+       المحفوظ يفتح ولو فشلت. عند التحليل الجديد فقط ننتظر استقرارها قبل
+       تطبيق تقسيم المتون وحفظ النسخة، حتى لا تُحفظ نسخة بلا تقسيم. */
+    const mapsP=ensureMaps().then(()=>true).catch(()=>false);
     let parsed=null;
     if(!force){
       const cached=await idbGet(book.id);
@@ -400,6 +479,7 @@ async function loadBookInner(book,force,quiet){
       setOverlay("تجهيز "+book.name,"",-1);
       await tick();
       parsed=parseBook(book,JSON.parse(txt));
+      await mapsP;
       applySplits(book,parsed);
       for(const h of parsed){if(typeof h.t==="string")h.t=h.t.replace(/[\u200e\u200f]+$/,"");}
       idbSet(book.id,{v:CACHE_VER,data:parsed});
@@ -412,6 +492,7 @@ async function loadBookInner(book,force,quiet){
       setOverlay("تجهيز "+book.name,"",-1);
       await tick();
       parsed=parseBook(book,JSON.parse(txt));
+      await mapsP;
       applySplits(book,parsed);
       for(const h of parsed){if(typeof h.t==="string")h.t=h.t.replace(/[\u200e\u200f]+$/,"");}
       idbSet(book.id,{v:CACHE_VER,data:parsed});
@@ -419,8 +500,15 @@ async function loadBookInner(book,force,quiet){
       for(const h of parsed){if(typeof h.t==="string")h.t=h.t.replace(/[\u200e\u200f]+$/,"");}
     for(const h of parsed){if(!h.norm)h.norm=normalize(h.t);}
     }
-    /* استبعاد الأرقام التي لا نص لها في المصدر: لا تُعرض ولا تُعدّ ولا تُربط */
-    parsed=parsed.filter(h=>h.t&&String(h.t).trim());
+    /* استبعاد ما لا نص له أو رقمه غير صالح (يشمل نسخ الكاش القديمة):
+       لا يُعرض ولا يُعدّ ولا يُربط */
+    parsed=parsed.filter(h=>h&&validHadithNum(h.n)&&typeof h.t==="string"&&h.t.trim());
+    /* إن وصلت الخرائط بعد فتح كتاب محفوظ، تُحدَّث النتائج مرة لإظهار أزرار
+       الشرح، بشرط ألا يكون القارئ قد تجاوز الصفحة الأولى حتى لا يفقد موضعه */
+    mapsP.then(ok=>{try{
+      if(ok&&state.currentBook&&state.currentBook.id===book.id&&state.page<=1&&
+         document.querySelector(".h-card")&&!document.querySelector("[data-sharh]"))refreshList();
+    }catch(e){}});
     if(!Array.isArray(parsed)||!parsed.length)throw new Error("empty book");
     delete state.failedBooks[book.id];state.books[book.id]=parsed;delete state.loading[book.id];updateCards();
     if(!quiet)hideOverlay();
@@ -489,7 +577,8 @@ async function checkCached(){
     }catch(e){}
   }
   updateCards();
-  (function(){if(/[?&]h=/.test(location.search))return;var idle=window.requestIdleCallback||function(f){return setTimeout(function(){f({timeRemaining:function(){return 8}});},250);};var q=BOOKS.filter(function(b){return state.cached[b.id]&&!state.books[b.id];});var i=0;function step(){if(i>=q.length)return;var b=q[i++];loadBook(b,false,true).catch(function(){}).then(function(){idle(step,{timeout:2000});});}idle(step,{timeout:4000});})();
+  /* لا فتح تلقائي لكل الكتب المحفوظة عند الخمول (بند ١٣): عبء ذاكرة على
+     الأجهزة الضعيفة بلا حاجة. الكتاب يُفتح عند طلبه أو عند البحث الشامل. */
 }
 function searchBoxHTML(ph){
   return `<div class="sb-wrap">
@@ -573,10 +662,13 @@ window.addEventListener("popstate",function(){
 async function openBook(id,directN,directI){
   const book=BOOKS.find(b=>b.id===id);state.pendingDirect=directN;
   let list;
+  /* أول فتح كتاب هو موعد جلب طبقة الشروح، بالتوازي مع تحميل الكتاب */
+  const patchP=ensureSharhPatch().catch(()=>{});
   try{list=await loadBook(book);}catch(e){updateCards();if(directN==null)renderHome();return;}
+  await patchP;
   state.currentBook=book;state.tab="all";state.query="";state.scope="book";state.browse=false;state.chapter=null;state.resumeFrom=null;state.topic=null;state.direct=directN==null?null:String(directN);state.directIdx=(directN!=null&&directI!=null&&directI!=="")?+directI:null;hideToast();
   try{
-    const u=state.direct!=null?("?h="+book.id+":"+state.direct+(state.directIdx?"&i="+state.directIdx:"")):(state.matnOnly?("?m="+book.id+"&style="+state.matnStyle):location.pathname);
+    const u=state.direct!=null?("?h="+encodeURIComponent(book.id)+":"+encodeURIComponent(state.direct)+(state.directIdx?"&i="+encodeURIComponent(state.directIdx):"")):(state.matnOnly?("?m="+encodeURIComponent(book.id)+"&style="+state.matnStyle):location.pathname);
     const hadDeep=/[?&]h=/.test(location.search);
     if(navPop){ history.replaceState({sh:1},"",u); }
     else { history.pushState({sh:1},"",u); navDepth++; }
@@ -754,24 +846,36 @@ async function runSearch(userGo){
 }
 
 async function ensureAllBooks(){
+  /* أول بحث شامل موعد جلب طبقة الشروح أيضًا، بالتوازي مع الكتب */
+  const patchP=ensureSharhPatch().catch(()=>{});
   const missing=BOOKS.filter(b=>!state.books[b.id]);
-  if(!missing.length)return;
-  let done=0;
-  for(const b of missing){
-    showOverlay("تجهيز البحث الشامل",(state.cached[b.id]?"فتح ":"تحميل ")+b.name+" ("+(++done)+" من "+missing.length+")");
-    let ok=false;
-    for(let attempt=1;attempt<=3&&!ok;attempt++){
-      try{
-        await loadBook(b,false,true);ok=true;
-      }catch(e){
-        if(attempt<3){
-          setOverlay("تعذّر تحميل "+b.name+" · إعادة المحاولة تلقائيًا ("+arNum(attempt+1)+" من ٣)","",-1);
-          await new Promise(r=>setTimeout(r,1500*attempt));
+  if(!missing.length){await patchP;return;}
+  /* تحميل متوازٍ محدود بثلاثة كتب (بند ٢) مع بقاء رسائل التقدم وإعادة
+     المحاولة ثلاث مرات لكل كتاب كما كانت */
+  let done=0,next=0;
+  showOverlay("تجهيز البحث الشامل","جارٍ تجهيز الكتب… ("+arNum(0)+" من "+arNum(missing.length)+")");
+  async function worker(){
+    while(next<missing.length){
+      const b=missing[next++];
+      setOverlay("تجهيز البحث الشامل",(state.cached[b.id]?"فتح ":"تحميل ")+b.name+" ("+arNum(done+1)+" من "+arNum(missing.length)+")",-1);
+      let ok=false;
+      for(let attempt=1;attempt<=3&&!ok;attempt++){
+        try{
+          await loadBook(b,false,true);ok=true;
+        }catch(e){
+          if(attempt<3){
+            setOverlay("تعذّر تحميل "+b.name+" · إعادة المحاولة تلقائيًا ("+arNum(attempt+1)+" من ٣)","",-1);
+            await new Promise(r=>setTimeout(r,1500*attempt));
+          }
         }
       }
+      if(!ok){state.failedBooks[b.id]=true;updateCards();}
+      done++;
+      setOverlay("تجهيز البحث الشامل","اكتمل "+arNum(done)+" من "+arNum(missing.length)+" كتب",-1);
     }
-    if(!ok){state.failedBooks[b.id]=true;updateCards();}
   }
+  await Promise.all(Array.from({length:Math.min(3,missing.length)},()=>worker()));
+  await patchP;
   hideOverlay();
   refreshHomeStats();
 }
@@ -1107,7 +1211,7 @@ function srcInfo(book){
   if(book.id==="darimi")return SRC_LINKS.darimi;
   return book.src==="fawaz"?SRC_LINKS.fawaz:SRC_LINKS.ab;
 }
-function hadithLink(book,h){return location.origin+location.pathname+"?h="+book.id+":"+h.n;}
+function hadithLink(book,h){return location.origin+location.pathname+"?h="+encodeURIComponent(book.id)+":"+encodeURIComponent(String(h.n));}
 var BAD_DEEP=false;
 function parseDeepLink(){
   let v=null,ix=null;
@@ -1470,11 +1574,13 @@ async function toggleSharh(btn,book,h,box){
   const key=book.id+"|"+h.n+"|"+h.t.length;
   if(state.sharhCache[key]!==undefined&&state.sharhCache[key]!==null){renderSharhFull(box,state.sharhCache[key],h);return;}
   box.innerHTML=`<div class="sh-loading" role="status">جارٍ جلب الشرح…</div>`;
-  const exact=(SHARH_MAP&&SHARH_MAP[sharhKey(book)]||{})[String(h.n)]||null;
+  const exactRaw=(SHARH_MAP&&SHARH_MAP[sharhKey(book)]||{})[String(h.n)]||null;
+  /* معرّف الشرح لا يُستخدم في رابط إلا إن كان رقميًا خالصًا (بند ٤) */
+  const exact=(exactRaw!=null&&/^\d+$/.test(String(exactRaw)))?String(exactRaw):null;
   if(!exact){renderSharhFull(box,null,h);return;}
   let d=null,netFail=false;
   try{
-    const res=await fetch(SHARH_ONE+exact);
+    const res=await fetchTimed(SHARH_ONE+encodeURIComponent(exact));
     if(res.ok){const j=await res.json();if(j&&j.explanation)d=j;}else netFail=true;
   }catch(e){netFail=true;}
   if(!d){
@@ -1504,7 +1610,7 @@ function renderSharhFull(box,s,h){
     <h4>الشرح</h4>
     <div>${esc(d.explanation)}</div>
     ${hints}${words}
-    <div class="src-line">المصدر: <a href="https://hadeethenc.com/ar/hadeeth/${d.id}/" target="_blank" rel="noopener">موسوعة الحديث النبوية المترجمة (hadeethenc.com)</a></div>`;
+    ${/^\d+$/.test(String(d.id))?`<div class="src-line">المصدر: <a href="https://hadeethenc.com/ar/hadeeth/${encodeURIComponent(String(d.id))}/" target="_blank" rel="noopener">موسوعة الحديث النبوية المترجمة (hadeethenc.com)</a></div>`:""}`;
 }
 
 /* ==================== نافذة المصادر ==================== */
@@ -1673,6 +1779,93 @@ function myData(){
     favorites:favs, notes:notesMap(), progress:prog, stats:stats,
     bookmarks:bms, lists:lists, goal:goal, activity:acts};
 }
+/* مخطط تحقق صارم لاستيراد النسخة الاحتياطية (بند ٤): كل حقل يُعاد بناؤه
+   من الصفر بأنواع وأطوال وحدود معلومة، والعنصر الفاسد يُسقَط وحده، والحقل
+   ذو النوع الخاطئ يُتجاهل فلا يمسح البيانات الحالية. */
+function sanitizeImport(d){
+  if(!d||typeof d!=="object"||Array.isArray(d))return null;
+  const bookIds=new Set(BOOKS.map(b=>b.id));
+  const str=(v,max)=>typeof v==="string"?v.slice(0,max):null;
+  const ts=v=>(typeof v==="number"&&isFinite(v)&&v>=0)?v:0;
+  const ref=(x,withLabel)=>{
+    if(!x||typeof x!=="object"||Array.isArray(x))return null;
+    if(!bookIds.has(x.b)||!validHadithNum(x.n))return null;
+    const o={b:x.b,n:String(x.n),s:str(x.s,200)||"",ts:ts(x.ts)};
+    if(withLabel)o.label=str(x.label,60)||"";
+    return o;
+  };
+  const refList=(v,max,withLabel)=>Array.isArray(v)?v.slice(0,max).map(x=>ref(x,withLabel)).filter(Boolean):undefined;
+  const out={};
+  const favsIn=refList(d.favorites,2000,false);if(favsIn)out.favorites=favsIn;
+  const bmsIn=refList(d.bookmarks,2000,true);if(bmsIn)out.bookmarks=bmsIn;
+  if(d.notes&&typeof d.notes==="object"&&!Array.isArray(d.notes)){
+    const notes={};let cnt=0;
+    for(const k of Object.keys(d.notes)){
+      if(cnt>=2000)break;
+      const i=k.indexOf(":");
+      if(i<0)continue;
+      const b=k.slice(0,i),n=k.slice(i+1);
+      const v=str(d.notes[k],5000);
+      if(!bookIds.has(b)||!validHadithNum(n)||v===null)continue;
+      notes[b+":"+n]=v;cnt++;
+    }
+    out.notes=notes;
+  }
+  if(d.progress&&typeof d.progress==="object"&&!Array.isArray(d.progress)){
+    const prog={};
+    for(const b of Object.keys(d.progress)){
+      if(bookIds.has(b)&&validHadithNum(d.progress[b]))prog[b]=String(d.progress[b]);
+    }
+    out.progress=prog;
+  }
+  if(d.stats&&typeof d.stats==="object"&&!Array.isArray(d.stats)){
+    const num=v=>(typeof v==="number"&&isFinite(v)&&v>=0)?Math.min(Math.floor(v),1000000):0;
+    const days={},read={};
+    if(d.stats.days&&typeof d.stats.days==="object"&&!Array.isArray(d.stats.days)){
+      for(const k of Object.keys(d.stats.days).slice(0,5000)){
+        if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&num(d.stats.days[k])>0)days[k]=num(d.stats.days[k]);
+      }
+    }
+    if(d.stats.read&&typeof d.stats.read==="object"&&!Array.isArray(d.stats.read)){
+      let cnt=0;
+      for(const k of Object.keys(d.stats.read)){
+        if(cnt>=100000)break;
+        const i=k.indexOf(":");
+        if(i<0)continue;
+        const b=k.slice(0,i),n=k.slice(i+1),v=d.stats.read[k];
+        if(!bookIds.has(b)||!validHadithNum(n))continue;
+        if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))continue;
+        read[b+":"+n]=v;cnt++;
+      }
+    }
+    out.stats={total:num(d.stats.total),days,read};
+  }
+  if(Array.isArray(d.lists)){
+    out.lists=d.lists.slice(0,200).map(l=>{
+      if(!l||typeof l!=="object"||Array.isArray(l))return null;
+      const name=str(l.name,50);
+      if(name===null)return null;
+      return {id:str(l.id,40)||("l"+Math.random().toString(36).slice(2,10)),
+        name,ts:ts(l.ts),items:refList(l.items,2000,false)||[]};
+    }).filter(Boolean);
+  }
+  if(d.goal&&typeof d.goal==="object"&&!Array.isArray(d.goal)){
+    const daily=parseInt(d.goal.daily,10);
+    out.goal={daily:isFinite(daily)?Math.max(0,Math.min(200,daily)):0,ts:ts(d.goal.ts)};
+  }
+  if(Array.isArray(d.activity)){
+    const types=new Set(["read","fav","unfav","note","bm","list"]);
+    out.activity=d.activity.slice(0,300).map(a=>{
+      if(!a||typeof a!=="object"||Array.isArray(a))return null;
+      if(!types.has(a.type))return null;
+      const b=(a.b===""||bookIds.has(a.b))?a.b:null;
+      const n=(a.n===""||validHadithNum(a.n))?String(a.n):null;
+      if(b===null||n===null||typeof a.t!=="number"||!isFinite(a.t))return null;
+      return {t:a.t,type:a.type,b,n,label:str(a.label,100)||""};
+    }).filter(Boolean);
+  }
+  return out;
+}
 function openMyData(){
   lastFocus=document.activeElement;
   const nf=favs.length, nn=Object.keys(notesMap()).length, np=Object.keys(prog||{}).length, nr=(stats&&stats.total)||0;
@@ -1701,15 +1894,16 @@ function openMyData(){
     const rd=new FileReader();
     rd.onload=()=>{
       try{
-        const d=JSON.parse(rd.result);
-        if(Array.isArray(d.favorites)){favs=d.favorites;store.set(FAV_KEY,favs);}
-        if(d.notes&&typeof d.notes==="object"){notes=d.notes;store.set(NOTES_KEY,notes);}
-        if(d.progress&&typeof d.progress==="object"){prog=d.progress;store.set(PROG_KEY,prog);}
-        if(d.stats&&typeof d.stats==="object"){stats=d.stats;store.set(STATS_KEY,stats);}
-        if(Array.isArray(d.bookmarks)){bms=d.bookmarks;store.set(BM_KEY,bms);}
-        if(Array.isArray(d.lists)){lists=d.lists.filter(l=>l&&typeof l==="object"&&Array.isArray(l.items));store.set(LISTS_KEY,lists);}
-        if(d.goal&&typeof d.goal==="object"){goal={daily:parseInt(d.goal.daily,10)||0};store.set(GOAL_KEY,goal);}
-        if(Array.isArray(d.activity)){acts=d.activity.slice(0,300);store.set(ACT_KEY,acts);}
+        const d=sanitizeImport(JSON.parse(rd.result));
+        if(!d)throw new Error("bad backup");
+        if(d.favorites){favs=d.favorites;store.set(FAV_KEY,favs);}
+        if(d.notes){notes=d.notes;store.set(NOTES_KEY,notes);}
+        if(d.progress){prog=d.progress;store.set(PROG_KEY,prog);}
+        if(d.stats){stats=d.stats;store.set(STATS_KEY,stats);}
+        if(d.bookmarks){bms=d.bookmarks;store.set(BM_KEY,bms);}
+        if(d.lists){lists=d.lists;store.set(LISTS_KEY,lists);}
+        if(d.goal){goal=d.goal;store.set(GOAL_KEY,goal);}
+        if(d.activity){acts=d.activity;store.set(ACT_KEY,acts);}
         closeModal();renderFavSection();renderLibSection();renderStats();toast("تم استيراد بياناتك");
       }catch(e){toast("الملف غير صالح");}
     };
@@ -2389,9 +2583,12 @@ const leadBtn=document.getElementById("leadBtn");
 if(leadBtn)leadBtn.onclick=()=>{leadIdx=(leadIdx+1)%LEAD_STEPS.length;store.set(LEAD_KEY,leadIdx);applyLead();toast("تباعد الأسطر: "+LEAD_NAMES[leadIdx]);};
 if(fDe)fDe.onclick=()=>{if(fontIdx>0){fontIdx--;store.set(FONT_KEY,fontIdx);applyFont();fontSample();toast("حجم الخط: "+FONT_NAMES[fontIdx]);}};
 
-window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;},topicHit,topicRe,normKeepTa,
-  get bms(){return bms;},get lists(){return lists;},get goal(){return goal;},get acts(){return acts;},
-  openBm,openBmList,openLists,openAddToList,openGoal,openActivity,isBm,inList,logAct};
+/* واجهة التشخيص لا تُكشف في الإنتاج (بند ١٦): تظهر فقط مع ?debug=1 */
+if(/[?&]debug=1(?:&|$)/.test(location.search)){
+  window.__test={state,BOOKS,refreshList,currentResults,normalize,renderHome,openBook,toggleFav,isFav,getChapters,markRead,streak,applyFont,hadithImage,TOPICS,runTopic,openChapters,get favs(){return favs;},get prog(){return prog;},get stats(){return stats;},topicHit,topicRe,normKeepTa,
+    get bms(){return bms;},get lists(){return lists;},get goal(){return goal;},get acts(){return acts;},
+    openBm,openBmList,openLists,openAddToList,openGoal,openActivity,isBm,inList,logAct};
+}
 /* ---- حالة الاتصال بالإنترنت ---- */
 function renderNetBar(){
   let el=document.getElementById("netBar");
@@ -2430,18 +2627,4 @@ window.addEventListener("hashchange",()=>{
   if(dl)openBook(dl[0],dl[1],dl[2]);
 });
 
-
-/* ---- sharh layer loader: keeps the commentary layer loading even if index.html is replaced ---- */
-(function () {
-  function go() {
-    try {
-      if (document.querySelector('script[src*="sharh-patch.js?v=33"]')) return;
-      var s = document.createElement("script");
-      s.src = "sharh-patch.js?v=33";
-      s.async = false;
-      (document.head || document.documentElement).appendChild(s);
-    } catch (e) {}
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
-  else go();
-})();
+/* طبقة الشروح تُحمَّل كسولًا عند أول فتح كتاب أو بحث شامل: انظر ensureSharhPatch */

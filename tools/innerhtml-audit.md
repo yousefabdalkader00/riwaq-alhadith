@@ -1,76 +1,77 @@
 # جرد مواضع innerHTML
 
-الإجمالي: 72 — {'static': 49, 'review': 16, 'escaped': 7}
+الإجمالي: 73 — {'static': 50, 'review': 16, 'escaped': 7}
 
-- `index.html:3276` **static** — `h.innerHTML='<span>لتثبيت التطبيق على الآيفون: اضغط زر المشاركة (المربع والسهم) في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</span><button type="button" aria-label`
-- `index.html:3360` **review** — `if(steps){stepsEl.innerHTML=steps.map(function(s){return '<li>'+s+'</li>';}).join('');stepsEl.classList.remove('hidden');}`
-- `index.html:3361` **static** — `else{stepsEl.innerHTML='';stepsEl.classList.add('hidden');}`
-- `index.html:3495` **static** — `bar.innerHTML='<div class="nb-bar-in" data-state="off">'+`
-- `index.html:3605` **review** — `bar.innerHTML='<div class="tabbar-in">'+T.map(function(t){return '<button type="button" class="tab" data-t="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true`
-- `index.html:3635` **static** — `if(!$('#secBooks')){var h=document.createElement('div');h.className='sec-h';h.id='secBooks';h.style.order=11;h.innerHTML='<b>الكتب التسعة</b>';g.parentNode.inse`
-- `index.html:3638` **static** — `if(tp&&!tp.querySelector('.sec-h')){var h2=document.createElement('div');h2.className='sec-h';h2.style.padding='0 18px';h2.innerHTML='<b>التصنيفات</b><button ty`
-- `index.html:3715` **static** — `box.innerHTML =`
-- `index.html:5298` **static** — `var m=/next-app\.js\?v=(\d+)/.exec(document.documentElement.innerHTML);`
-- `next-app.js:510` **static** — `app.innerHTML='`
-- `next-app.js:537` **review** — `el.innerHTML='<button type="button" class="b-open"><div class="b-name">${b.name}</div>`
-- `next-app.js:592` **static** — `app.innerHTML='`
-- `next-app.js:662` **static** — `function hideSuggest(){clearTimeout(sugTimer);const el=document.getElementById("sugg");if(el){el.classList.add("hidden");el.innerHTML="";}sugItems=[];sugIdx=-1;`
-- `next-app.js:736` **static** — `if(!items.length){el.classList.add("hidden");el.innerHTML="";return;}`
-- `next-app.js:737` **escaped** — `el.innerHTML=items.map((it,i)=>'<button type="button" class="sugg-item" role="option" data-si="${i}"><span class="sugg-kind">${esc(it.kind)}</span><span class="`
-- `next-app.js:886` **static** — `if(!book&&!state.query){el.innerHTML="";return;}`
-- `next-app.js:887` **static** — `if(state.direct!==null){el.innerHTML="";return;}`
-- `next-app.js:904` **static** — `el.innerHTML=html;`
-- `next-app.js:927` **static** — `listEl.innerHTML="";state.page=0;`
-- `next-app.js:928` **static** — `const mw=document.getElementById("moreWrap");if(mw)mw.innerHTML="";`
-- `next-app.js:935` **escaped** — `listEl.innerHTML='<div class="empty">اكتب كلمة أو جملة للبحث في ${state.scope==="all"?"الكتب التسعة":esc(book.name)}.<br><button type="button" class="mini-btn" `
-- `next-app.js:951` **escaped** — `meta.innerHTML='<div class="direct-bar"><span>حديث واحد من «${esc(book.name)}» عبر رابط مباشر</span><button class="mini-btn" id="showAll">عرض كل الكتاب</button>`
-- `next-app.js:974` **review** — `meta.innerHTML='<div>${base}</div>${extra}${banner}<div class="cnt" id="cnt"></div>';`
-- `next-app.js:983` **static** — `listEl.innerHTML=emptyState(raw,res);`
-- `next-app.js:1024` **review** — `mw.innerHTML='<button type="button" class="more-btn" id="moreBtn">تحميل المزيد (${arNum(left)} متبقية)</button>';`
-- `next-app.js:1026` **static** — `}else mw.innerHTML="";`
-- `next-app.js:1133` **review** — `el.innerHTML=meta+isnadHTML+(ok`
-- `next-app.js:1138` **review** — `el.innerHTML='<div class="mo2-side"><span class="mo2-n">${arNum(h.n)}</span></div><div class="mo2-body">${meta}${isnadHTML}'+(ok`
-- `next-app.js:1216` **static** — `el.innerHTML='`
-- `next-app.js:1388` **static** — `box.innerHTML='<div class="sh-loading" role="status">جارٍ جلب الشرح…</div>';`
-- `next-app.js:1396` **static** — `box.innerHTML='<div>تعذّر جلب الشرح الآن. يُجلب من الإنترنت؛ تحقق من الاتصال ثم أعد المحاولة.</div><button type="button" class="mini-btn retry-fb">إعادة المحاول`
-- `next-app.js:1403` **review** — `box.innerHTML='<h4>${c.title}</h4>`
-- `next-app.js:1415` **static** — `box.innerHTML='<div class="sh-loading" role="status">جارٍ جلب الشرح…</div>';`
-- `next-app.js:1425` **static** — `box.innerHTML='<div>تعذّر جلب الشرح الآن. الشرح يُجلب من الإنترنت (hadeethenc.com)؛ تحقق من الاتصال ثم أعد المحاولة.</div><button type="button" class="mini-btn `
-- `next-app.js:1436` **static** — `box.innerHTML='<div>لا يوجد شرح لهذا الحديث بعد.</div>`
-- `next-app.js:1445` **static** — `box.innerHTML='`
-- `next-app.js:1457` **static** — `modalBody.innerHTML='`
-- `next-app.js:1518` **static** — `const showBtn=()=>{askBox.innerHTML='<button type="button" class="danger-btn" id="clearCache">مسح الكتب المحفوظة على جهازي…</button>';document.getElementById("c`
-- `next-app.js:1520` **static** — `askBox.innerHTML='<p><b>تأكيد:</b> سيُمسح ما حُفظ من الكتب على جهازك، ولن يُمسح أي شيء آخر. هل تريد المتابعة؟</p><button type="button" class="mini-btn" id="clea`
-- `next-app.js:1522` **static** — `document.getElementById("clearYes").onclick=async()=>{await idbClear();state.cached={};updateCards();askBox.innerHTML='<p role="status">تم مسح الكتب المحفوظة.</`
-- `next-app.js:1554` **escaped** — `modalBody.innerHTML='<h3>ملاحظتي على حديث ${arNum(h.n)} — ${esc(book.name)}</h3>`
-- `next-app.js:1622` **static** — `modalBody.innerHTML='<h3>بياناتي على هذا الجهاز</h3>`
-- `next-app.js:1664` **static** — `if(!favs.length){el.innerHTML='<div class="mydata-row"><button type="button" class="mini-btn" id="myDataBtn">بياناتي (تصدير/استيراد)</button></div>';const b=doc`
-- `next-app.js:1665` **review** — `el.innerHTML='<div class="mydata-row"><button type="button" class="mini-btn" id="myDataBtn">بياناتي (تصدير/استيراد)</button></div><section class="fav-sec"><h3>ا`
-- `next-app.js:1682` **review** — `modalBody.innerHTML='<div class="modal-head"><h3 id="modalTitle">المفضلة (${arNum(favs.length)})</h3><button type="button" class="modal-close" id="closeModal" a`
-- `next-app.js:1697` **static** — `modalBody.innerHTML='<div class="modal-head"><h3 id="modalTitle">أدواتي وبياناتي</h3><button type="button" class="modal-close" id="closeModal" aria-label="إغلاق`
-- `next-app.js:1745` **static** — `el.innerHTML='<div class="sec-head"><h2>اكتشف</h2></div>`
-- `next-app.js:1778` **static** — `if(!it){el.innerHTML="";return;}`
-- `next-app.js:1780` **static** — `el.innerHTML='<section class="daily-card" aria-label="حديث اليوم">`
-- `next-app.js:1792` **static** — `el.innerHTML='<div class="lib-row">`
-- `next-app.js:1806` **escaped** — `modalBody.innerHTML='<h3>علامة مرجعية — حديث ${arNum(h.n)} · ${esc(book.name)}</h3>`
-- `next-app.js:1836` **review** — `modalBody.innerHTML='<h3>علاماتي المرجعية (${arNum(bms.length)})</h3>${body}`
-- `next-app.js:1855` **static** — `modalBody.innerHTML='<h3>قوائم القراءة</h3>`
-- `next-app.js:1885` **review** — `modalBody.innerHTML='<h3>أضف حديث ${arNum(h.n)} إلى قائمة</h3>${rows}`
-- `next-app.js:1907` **static** — `modalBody.innerHTML='<h3>هدف القراءة اليومي</h3>`
-- `next-app.js:1935` **static** — `modalBody.innerHTML='<h3>سجل النشاط</h3>`
-- `next-app.js:1965` **static** — `if(!show){w.innerHTML="";return;}`
-- `next-app.js:1966` **review** — `w.innerHTML='<button type="button" class="mini-btn" id="resumeBtn">كمّل من حيث وقفت: حديث ${arNum(p)}</button>';`
-- `next-app.js:2069` **static** — `mb.innerHTML='<h3>الأبواب</h3><p class="src-line" style="margin:10px 0">الأبواب غير متوفرة في مصدر بيانات هذا الكتاب، ولا نضيف تقسيمًا من عندنا.</p><button type`
-- `next-app.js:2071` **escaped** — `mb.innerHTML='<h3>أبواب ${esc(book.name)} (${arNum(ch.length)})</h3><div class="chap-list">'+`
-- `next-app.js:2209` **review** — `el.innerHTML='<span class="f-lab">تصفح بالموضوعات</span>'+tpCardsHTML(top,"data-tp",d)+`
-- `next-app.js:2215` **static** — `el.innerHTML='<span class="f-lab">تصفح بالموضوعات</span><div class="topics-seg">'+`
-- `next-app.js:2226` **review** — `mb.innerHTML='<h3>تصفح بالموضوعات</h3><p class="src-line" style="margin:8px 0 12px">${arNum(TOPICS.length)} موضوعًا — الأكبر عددًا أولًا.</p>'+tpCardsHTML(tpSor`
-- `next-app.js:2229` **static** — `mb.innerHTML='<h3>تصفح بالموضوعات</h3><p class="src-line" style="margin:8px 0 12px">اختر موضوعًا للبحث عنه في الكتب التسعة.</p><div class="topics-seg">'+`
-- `next-app.js:2269` **static** — `if(!stats.total){el.innerHTML="";return;}`
-- `next-app.js:2279` **review** — `el.innerHTML='<div class="stats-card">قرأت <b>${arNum(stats.total)}</b> حديثًا · اليوم: <b>${arNum(td)}</b> · أيام متتالية: <b>${arNum(streak())}</b>${g}</div>'`
+- `index.html:3295` **static** — `h.innerHTML='<span>لتثبيت التطبيق على الآيفون: اضغط زر المشاركة (المربع والسهم) في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</span><button type="button" aria-label`
+- `index.html:3379` **review** — `if(steps){stepsEl.innerHTML=steps.map(function(s){return '<li>'+s+'</li>';}).join('');stepsEl.classList.remove('hidden');}`
+- `index.html:3380` **static** — `else{stepsEl.innerHTML='';stepsEl.classList.add('hidden');}`
+- `index.html:3515` **static** — `bar.innerHTML='<div class="nb-bar-in" data-state="off">'+`
+- `index.html:3629` **review** — `bar.innerHTML='<div class="tabbar-in">'+T.map(function(t){return '<button type="button" class="tab" data-t="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true`
+- `index.html:3659` **static** — `if(!$('#secBooks')){var h=document.createElement('div');h.className='sec-h';h.id='secBooks';h.style.order=11;h.innerHTML='<b>الكتب التسعة</b>';g.parentNode.inse`
+- `index.html:3662` **static** — `if(tp&&!tp.querySelector('.sec-h')){var h2=document.createElement('div');h2.className='sec-h';h2.style.padding='0 18px';h2.innerHTML='<b>التصنيفات</b><button ty`
+- `index.html:3739` **static** — `box.innerHTML =`
+- `index.html:5360` **static** — `var m=/next-app\.js\?v=(\d+)/.exec(document.documentElement.innerHTML);`
+- `next-app.js:129` **static** — `فلا يمر رقم حديث ملوث من مصدر خارجي إلى innerHTML دون تهريب (بند ٤). */`
+- `next-app.js:599` **static** — `app.innerHTML='`
+- `next-app.js:626` **review** — `el.innerHTML='<button type="button" class="b-open"><div class="b-name">${b.name}</div>`
+- `next-app.js:684` **static** — `app.innerHTML='`
+- `next-app.js:754` **static** — `function hideSuggest(){clearTimeout(sugTimer);const el=document.getElementById("sugg");if(el){el.classList.add("hidden");el.innerHTML="";}sugItems=[];sugIdx=-1;`
+- `next-app.js:828` **static** — `if(!items.length){el.classList.add("hidden");el.innerHTML="";return;}`
+- `next-app.js:829` **escaped** — `el.innerHTML=items.map((it,i)=>'<button type="button" class="sugg-item" role="option" data-si="${i}"><span class="sugg-kind">${esc(it.kind)}</span><span class="`
+- `next-app.js:1014` **static** — `if(!book&&!state.query&&!state.topic){el.innerHTML="";return;}`
+- `next-app.js:1015` **static** — `if(state.direct!==null){el.innerHTML="";return;}`
+- `next-app.js:1036` **static** — `el.innerHTML=html;`
+- `next-app.js:1065` **static** — `listEl.innerHTML="";state.page=0;`
+- `next-app.js:1066` **static** — `const mw=document.getElementById("moreWrap");if(mw)mw.innerHTML="";`
+- `next-app.js:1073` **escaped** — `listEl.innerHTML='<div class="empty">اكتب كلمة أو جملة للبحث في ${state.scope==="all"?"الكتب التسعة":esc(book.name)}.<br><button type="button" class="mini-btn" `
+- `next-app.js:1089` **escaped** — `meta.innerHTML='<div class="direct-bar"><span>حديث واحد من «${esc(book.name)}» عبر رابط مباشر</span><button class="mini-btn" id="showAll">عرض كل الكتاب</button>`
+- `next-app.js:1120` **review** — `meta.innerHTML='<div>${base}</div>${extra}${banner}<div class="cnt" id="cnt"></div>';`
+- `next-app.js:1132` **static** — `listEl.innerHTML=emptyState(raw,res);`
+- `next-app.js:1173` **review** — `mw.innerHTML='<button type="button" class="more-btn" id="moreBtn">تحميل المزيد (${arNum(left)} متبقية)</button>';`
+- `next-app.js:1175` **static** — `}else mw.innerHTML="";`
+- `next-app.js:1282` **review** — `el.innerHTML=meta+isnadHTML+(ok`
+- `next-app.js:1287` **review** — `el.innerHTML='<div class="mo2-side"><span class="mo2-n">${arNum(h.n)}</span></div><div class="mo2-body">${meta}${isnadHTML}'+(ok`
+- `next-app.js:1372` **static** — `el.innerHTML='`
+- `next-app.js:1549` **static** — `box.innerHTML='<div class="sh-loading" role="status">جارٍ جلب الشرح…</div>';`
+- `next-app.js:1557` **static** — `box.innerHTML='<div>تعذّر جلب الشرح الآن. يُجلب من الإنترنت؛ تحقق من الاتصال ثم أعد المحاولة.</div><button type="button" class="mini-btn retry-fb">إعادة المحاول`
+- `next-app.js:1564` **review** — `box.innerHTML='<h4>${c.title}</h4>`
+- `next-app.js:1576` **static** — `box.innerHTML='<div class="sh-loading" role="status">جارٍ جلب الشرح…</div>';`
+- `next-app.js:1588` **static** — `box.innerHTML='<div>تعذّر جلب الشرح الآن. الشرح يُجلب من الإنترنت (hadeethenc.com)؛ تحقق من الاتصال ثم أعد المحاولة.</div><button type="button" class="mini-btn `
+- `next-app.js:1599` **static** — `box.innerHTML='<div>لا يوجد شرح لهذا الحديث بعد.</div>`
+- `next-app.js:1608` **static** — `box.innerHTML='`
+- `next-app.js:1620` **static** — `modalBody.innerHTML='`
+- `next-app.js:1681` **static** — `const showBtn=()=>{askBox.innerHTML='<button type="button" class="danger-btn" id="clearCache">مسح الكتب المحفوظة على جهازي…</button>';document.getElementById("c`
+- `next-app.js:1683` **static** — `askBox.innerHTML='<p><b>تأكيد:</b> سيُمسح ما حُفظ من الكتب على جهازك، ولن يُمسح أي شيء آخر. هل تريد المتابعة؟</p><button type="button" class="mini-btn" id="clea`
+- `next-app.js:1685` **static** — `document.getElementById("clearYes").onclick=async()=>{await idbClear();state.cached={};updateCards();askBox.innerHTML='<p role="status">تم مسح الكتب المحفوظة.</`
+- `next-app.js:1717` **escaped** — `modalBody.innerHTML='<h3>ملاحظتي على حديث ${arNum(h.n)} — ${esc(book.name)}</h3>`
+- `next-app.js:1872` **static** — `modalBody.innerHTML='<h3>بياناتي على هذا الجهاز</h3>`
+- `next-app.js:1915` **static** — `if(!favs.length){el.innerHTML='<div class="mydata-row"><button type="button" class="mini-btn" id="myDataBtn">بياناتي (تصدير/استيراد)</button></div>';const b=doc`
+- `next-app.js:1916` **review** — `el.innerHTML='<div class="mydata-row"><button type="button" class="mini-btn" id="myDataBtn">بياناتي (تصدير/استيراد)</button></div><section class="fav-sec"><h3>ا`
+- `next-app.js:1933` **review** — `modalBody.innerHTML='<div class="modal-head"><h3 id="modalTitle">المفضلة (${arNum(favs.length)})</h3><button type="button" class="modal-close" id="closeModal" a`
+- `next-app.js:1948` **static** — `modalBody.innerHTML='<div class="modal-head"><h3 id="modalTitle">أدواتي وبياناتي</h3><button type="button" class="modal-close" id="closeModal" aria-label="إغلاق`
+- `next-app.js:1996` **static** — `el.innerHTML='<div class="sec-head"><h2>اكتشف</h2></div>`
+- `next-app.js:2029` **static** — `if(!it){el.innerHTML="";return;}`
+- `next-app.js:2031` **static** — `el.innerHTML='<section class="daily-card" aria-label="حديث اليوم">`
+- `next-app.js:2043` **static** — `el.innerHTML='<div class="lib-row">`
+- `next-app.js:2057` **escaped** — `modalBody.innerHTML='<h3>علامة مرجعية — حديث ${arNum(h.n)} · ${esc(book.name)}</h3>`
+- `next-app.js:2087` **review** — `modalBody.innerHTML='<h3>علاماتي المرجعية (${arNum(bms.length)})</h3>${body}`
+- `next-app.js:2106` **static** — `modalBody.innerHTML='<h3>قوائم القراءة</h3>`
+- `next-app.js:2136` **review** — `modalBody.innerHTML='<h3>أضف حديث ${arNum(h.n)} إلى قائمة</h3>${rows}`
+- `next-app.js:2158` **static** — `modalBody.innerHTML='<h3>هدف القراءة اليومي</h3>`
+- `next-app.js:2186` **static** — `modalBody.innerHTML='<h3>سجل النشاط</h3>`
+- `next-app.js:2216` **static** — `if(!show){w.innerHTML="";return;}`
+- `next-app.js:2217` **review** — `w.innerHTML='<button type="button" class="mini-btn" id="resumeBtn">كمّل من حيث وقفت: حديث ${arNum(p)}</button>';`
+- `next-app.js:2320` **static** — `mb.innerHTML='<h3>الأبواب</h3><p class="src-line" style="margin:10px 0">الأبواب غير متوفرة في مصدر بيانات هذا الكتاب، ولا نضيف تقسيمًا من عندنا.</p><button type`
+- `next-app.js:2322` **escaped** — `mb.innerHTML='<h3>أبواب ${esc(book.name)} (${arNum(ch.length)})</h3><div class="chap-list">'+`
+- `next-app.js:2474` **review** — `el.innerHTML='<span class="f-lab">تصفح بالموضوعات</span>'+tpCardsHTML(top,"data-tp",d)+`
+- `next-app.js:2480` **static** — `el.innerHTML='<span class="f-lab">تصفح بالموضوعات</span><div class="topics-seg">'+`
+- `next-app.js:2491` **review** — `mb.innerHTML='<h3>تصفح بالموضوعات</h3><p class="src-line" style="margin:8px 0 12px">${arNum(TOPICS.length)} موضوعًا — الأكبر عددًا أولًا.</p>'+tpCardsHTML(tpSor`
+- `next-app.js:2494` **static** — `mb.innerHTML='<h3>تصفح بالموضوعات</h3><p class="src-line" style="margin:8px 0 12px">اختر موضوعًا للبحث عنه في الكتب التسعة.</p><div class="topics-seg">'+`
+- `next-app.js:2534` **static** — `if(!stats.total){el.innerHTML="";return;}`
+- `next-app.js:2544` **review** — `el.innerHTML='<div class="stats-card">قرأت <b>${arNum(stats.total)}</b> حديثًا · اليوم: <b>${arNum(td)}</b> · أيام متتالية: <b>${arNum(streak())}</b>${g}</div>'`
 - `reader.js:44` **static** — `acts.innerHTML =`
 - `reader.js:56` **static** — `host.innerHTML =`
 - `sharh-patch.js:92` **escaped** — `box.innerHTML = "<h4>"+escHtml(L.title)+"</h4>"+`
 - `sharh-patch.js:118` **static** — `box.innerHTML='<div class="sh-loading" role="status">\u062c\u0627\u0631\u064d \u062a\u062c\u0647\u064a\u0632 \u0627\u0644\u0634\u0631\u062d\u2026</div>';`
 - `sharh-patch.js:123` **static** — `box.innerHTML="<div>\u062a\u0639\u0630\u0651\u0631 \u062c\u0644\u0628 \u0627\u0644\u0634\u0631\u062d \u0627\u0644\u0622\u0646\u061b \u062a\u062d\u0642\u0642 \u0`
-- `books.html:107` **static** — `if(lead){lead.innerHTML=lead.innerHTML.replace(/٦٧٢٨٤/ ,ar(total));}`
+- `books.html:110` **static** — `if(lead){lead.innerHTML=lead.innerHTML.replace(/٦٧٢٨٤/ ,ar(total));}`

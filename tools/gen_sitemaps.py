@@ -68,6 +68,8 @@ def urls(touch=False):
             head = open(p, encoding="utf-8").read(3000)
             if 'name="robots" content="noindex' in head:
                 continue
+            if re.match(r"^\d+-\d+\.html$", os.path.basename(p)):
+                continue  # نسخة مكررة canonicalها للرقم الأساسي
             url = "%sh/%s/%s" % (SITE, bid, os.path.basename(p))
             out.append((url, known.get(url, today)))
     return out

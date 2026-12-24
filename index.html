@@ -3,7 +3,7 @@
 <head>
 
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.onesignal.com https://gc.zgo.at https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://hadeethenc.com https://api.onesignal.com https://onesignal.com https://raw.githubusercontent.com https://gc.zgo.at; frame-src 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline' https://cdn.onesignal.com https://gc.zgo.at https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://hadeethenc.com https://api.onesignal.com https://onesignal.com https://raw.githubusercontent.com https://gc.zgo.at; frame-src 'self'; worker-src 'self' blob:">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>رواق الحديث | البحث في الكتب التسعة</title>
@@ -37,7 +37,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="رواق الحديث | البحث في الكتب التسعة">
 <meta name="twitter:description" content="رواق الحديث: ابحث في الحديث النبوي في الكتب التسعة (صحيح البخاري، صحيح مسلم، سنن أبي داود، الترمذي، النسائي، ابن ماجه، موطأ مالك، مسند أحمد، سنن الدارمي) بالكلمة أو الجملة، مع نسبة كل حديث إلى مصدره.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"رواق الحديث","alternateName":["رواق الحديث","رواق الحديث الكتب التسعة"],"url":"https://yousefabdalkader00.github.io/riwaq-alhadith/","inLanguage":"ar","description":"رواق الحديث: ابحث في الحديث النبوي في الكتب التسعة (صحيح البخاري، صحيح مسلم، سنن أبي داود، الترمذي، النسائي، ابن ماجه، موطأ مالك، مسند أحمد، سنن الدارمي) بالكلمة أو الجملة، مع نسبة كل حديث إلى مصدره."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"رواق الحديث","alternateName":["رواق الحديث","رواق الحديث الكتب التسعة"],"url":"https://yousefabdalkader00.github.io/riwaq-alhadith/","inLanguage":"ar","description":"رواق الحديث: ابحث في الحديث النبوي في الكتب التسعة (صحيح البخاري، صحيح مسلم، سنن أبي داود، الترمذي، النسائي، ابن ماجه، موطأ مالك، مسند أحمد، سنن الدارمي) بالكلمة أو الجملة، مع نسبة كل حديث إلى مصدره.","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://yousefabdalkader00.github.io/riwaq-alhadith/?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap"></noscript>
@@ -3279,7 +3279,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=66" defer></script>
+<script src="next-app.js?v=67" defer></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -3400,6 +3400,7 @@ footer {
           .catch(rej);
       });
       var s=document.createElement('script');
+      /* بلا integrity: رابط v16 متجدد من OneSignal بلا نسخة مثبّتة، فبصمة ثابتة هتكسر الإشعارات عند تحديثهم. */
       s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
       s.async=true;
       s.onerror=function(){rej(new Error('sdk'));};
@@ -3607,6 +3608,10 @@ footer {
   }
 })();
 </script>
+<!-- عدّاد الزيارات: المسار بلا أي استعلام (خصوصاً ?q= بتاع البحث) وبلا استعلام في المُحيل،
+     التزاماً بسياسة الخصوصية. بلا integrity لأن gc.zgo.at/count.js ملف متجدد بلا نسخة مثبّتة،
+     فبصمة ثابتة هتكسر العدّاد عند أول تحديث من المزوّد. -->
+<script>window.goatcounter={path:location.pathname||'/',referrer:(document.referrer||'').split('?')[0]};</script>
 <script data-goatcounter='https://riwaqalhadith.goatcounter.com/count' async src='//gc.zgo.at/count.js'></script>
   <footer id="seo-nav" dir="rtl" style="background:#FAF7EF;border-top:1px solid #E5DFD2;padding:18px 16px 30px;font-family:'Amiri','Segoe UI',Tahoma,Arial,sans-serif;color:#1c2b23;font-size:15px;line-height:1.9;text-align:right">
 <div style="max-width:820px;margin:0 auto">
@@ -4180,6 +4185,8 @@ dress();
   --gold: #B49A62;
   /* ذهبي عتيق */
   --gold-soft: #CDB985;
+  --gold-ink: #7A5F2E;
+  /* ذهبي أغمق للنصوص الصغيرة: تباينه 5.3:1 على العاجي (AA) بدل 2.4:1 للذهبي العتيق */
   --charcoal: #292D28;
   --ui: "IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
   --naskh: "Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
@@ -4203,11 +4210,12 @@ dress();
   --r-lg: 18px;
   --r-xl: 22px;
   --h-ctl: 44px;
-  --h-chip: 38px;
+  --h-chip: 44px;
+  /* هدف لمس 44px لكل الأزرار والشرائح */
   --shadow-1: 0 2px 8px rgba(18,59,42,.06);
   --shadow-2: 0 8px 22px rgba(18,59,42,.10);
   --shadow-3: 0 16px 38px rgba(18,59,42,.16);
-  --ring: 0 0 0 3px rgba(184,147,74,.28);
+  --ring: 0 0 0 3px rgba(122,95,46,.55);
   --gap: 14px;
 }
 /* ---------- الوضع الليلي ---------- */
@@ -4222,12 +4230,13 @@ html[data-theme="dark"] {
   --tint: #1B2620;
   --field: #131C17;
   --accent: #C3AC79;
+  --gold-ink: #D8C08A;
   --warn: #D3B98F;
   --clampfade: linear-gradient(to top,var(--panel),rgba(22,33,27,0));
   --shadow-1: 0 2px 8px rgba(0,0,0,.35);
   --shadow-2: 0 8px 22px rgba(0,0,0,.45);
   --shadow-3: 0 16px 38px rgba(0,0,0,.55);
-  --ring: 0 0 0 3px rgba(211,177,105,.3);
+  --ring: 0 0 0 3px rgba(216,192,138,.65);
 }
 html[data-theme="dark"] body {
   background: var(--paper);
@@ -4435,7 +4444,8 @@ button:active, .chip:active, .seg-b:active, .mini-btn:active, .act:active {
   transform: scale(.985);
 }
 button:focus-visible, .chip:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
-  outline: none;
+  outline: 2px solid var(--gold-ink);
+  outline-offset: 2px;
   box-shadow: var(--ring);
 }
 .h-card, .book-card, .stats-card, .panel, .modal, .sugg {
@@ -4585,12 +4595,14 @@ html[data-theme="dark"] .home-stats .hs b {
 }
 .sec-head .sec-more {
   font-size: 12.5px;
-  color: var(--accent);
+  color: var(--gold-ink);
   font-weight: 700;
   background: none;
   border: 0;
-  min-height: auto;
-  padding: 4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
 }
 html[data-theme="dark"] .sec-head .sec-more {
   color: var(--gold-soft);
@@ -4873,7 +4885,7 @@ body.reading #netBar {
 .dc-k {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--gold);
+  color: var(--gold-ink);
   letter-spacing: .2px;
 }
 .dc-t {
@@ -4944,8 +4956,10 @@ html[data-theme="dark"] .dc-s a {
 /* ===== الهيدر على الموبايل: سطر واحد + قائمة أدوات ===== */
 .more-btn {
   display: none;
-  min-width: 34px;
-  width: 34px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   place-items: center;
   font-size: 17px;
@@ -4997,8 +5011,8 @@ html[data-theme="dark"] .dc-s a {
   }
   .notif-btn {
     padding: 0!important;
-    min-width: 34px!important;
-    width: 34px!important;
+    min-width: 44px!important;
+    width: 44px!important;
     justify-content: center!important;
     gap: 0!important;
   }
@@ -5026,7 +5040,7 @@ html[data-theme="dark"] .dc-s a {
     color: #193D32;
     border: 1px solid rgba(20,83,45,.12);
     font-size: 12.5px;
-    min-height: 36px;
+    min-height: 44px;
     justify-content: center;
     width: 100%;
     text-align: center;
@@ -5053,14 +5067,14 @@ html[data-theme="dark"] .dc-s a {
 }
 @media (max-width:600px) {
   #themeBtn {
-    width: 34px!important;
-    min-width: 34px!important;
-    height: 34px!important;
-    min-height: 34px!important;
+    width: 44px!important;
+    min-width: 44px!important;
+    height: 44px!important;
+    min-height: 44px!important;
   }
   .topbar-tools .icon-btn, .topbar-tools .notif-btn {
-    height: 34px!important;
-    min-height: 34px!important;
+    height: 44px!important;
+    min-height: 44px!important;
     margin: 0!important;
   }
 }
@@ -5190,7 +5204,7 @@ html[data-theme="dark"] .lib-row .mini-btn {
 .h-card a[href] {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 4px;
 }
 /* متن حديث اليوم: مقاس وتباعد أريح للتشكيل */
@@ -5203,7 +5217,7 @@ html[data-theme="dark"] .lib-row .mini-btn {
   background: var(--field);
   border: 1px solid var(--line);
   border-radius: 11px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 12px;
   font-weight: 700;
   color: var(--ink);
@@ -5263,6 +5277,7 @@ html[data-theme="dark"] #seo-nav b, html[data-theme="dark"] #seo-nav strong {
   color: #cfc9ba;
 }
 
+/* أُنقلت من نسخة index.html المضمّنة 2026-12-24: كانت منحرفة عن هذا الملف */
 /* بند ١٩: سبب الظهور وفلتر رقم الحديث */
 .h-why{font-size:12.5px;color:#6b7280;padding:2px 2px 6px;font-family:var(--ui)}
 .f-num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -5286,7 +5301,7 @@ html[data-theme="dark"] .fb-box .fb-text p{color:#ece5d3}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* أزرار حديث مدمجة 2026-12-18: الأساسي فقط، صغيرة */
 .h-actions-compact{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.h-actions-compact .mini-btn{flex:1 1 auto;justify-content:center;text-align:center;min-height:38px;padding:7px 10px;font-size:13px;border-radius:999px;white-space:nowrap}
+.h-actions-compact .mini-btn{flex:1 1 auto;justify-content:center;text-align:center;min-height:44px;padding:7px 10px;font-size:13px;border-radius:999px;white-space:nowrap}
 .h-actions-compact .nav-btn{flex:0 1 auto;opacity:.85}
 .h-card .src-links{padding:6px 10px!important;font-size:12.5px;margin-top:10px}
 

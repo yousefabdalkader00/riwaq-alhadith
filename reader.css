@@ -328,7 +328,7 @@ body.focus .fab {
 .icon-btn { width: 44px; height: 44px; }
 .btn { min-height: 44px; }
 .pager a { min-height: 48px; display: grid; place-items: center; }
-.crumbs a { padding: 6px 2px; }
+.crumbs a { padding: 12px 4px; display:inline-flex; align-items:center; min-height:44px; }
 .note-empty {
   margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--gold);
   border-radius: var(--r-md); background: var(--field); line-height: 2;
