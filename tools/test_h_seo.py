@@ -102,7 +102,12 @@ def main(argv):
         if not m:
             fail("canonical-missing", rel)
         elif not m.group(1).split("?")[0].rstrip("/").endswith("/" + rel):
-            fail("canonical-mismatch", rel, m.group(1))
+            # نسخة رقم مكررة (1132-2): canonicalها للرقم الأساسي مقصود
+            import re as _re
+            base = _re.sub(r"-\d+\.html$", ".html", rel)
+            if not (_re.search(r"/\d+-\d+\.html$", rel)
+                    and m.group(1).split("?")[0].rstrip("/").endswith("/" + base)):
+                fail("canonical-mismatch", rel, m.group(1))
 
         m = RE_JSONLD.search(head)
         if not m:
