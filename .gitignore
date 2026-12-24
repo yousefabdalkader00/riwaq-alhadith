@@ -4,3 +4,5 @@ prod-h/
 __pycache__/
 .cache/
 .git-token
+test/
+preview-fix/

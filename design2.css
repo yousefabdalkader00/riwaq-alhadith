@@ -14,6 +14,8 @@
   --gold: #B49A62;
   /* ذهبي عتيق */
   --gold-soft: #CDB985;
+  --gold-ink: #7A5F2E;
+  /* ذهبي أغمق للنصوص الصغيرة: تباينه 5.3:1 على العاجي (AA) بدل 2.4:1 للذهبي العتيق */
   --charcoal: #292D28;
   --ui: "IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
   --naskh: "Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
@@ -37,11 +39,12 @@
   --r-lg: 18px;
   --r-xl: 22px;
   --h-ctl: 44px;
-  --h-chip: 38px;
+  --h-chip: 44px;
+  /* هدف لمس 44px لكل الأزرار والشرائح */
   --shadow-1: 0 2px 8px rgba(18,59,42,.06);
   --shadow-2: 0 8px 22px rgba(18,59,42,.10);
   --shadow-3: 0 16px 38px rgba(18,59,42,.16);
-  --ring: 0 0 0 3px rgba(184,147,74,.28);
+  --ring: 0 0 0 3px rgba(122,95,46,.55);
   --gap: 14px;
 }
 /* ---------- الوضع الليلي ---------- */
@@ -56,12 +59,13 @@ html[data-theme="dark"] {
   --tint: #1B2620;
   --field: #131C17;
   --accent: #C3AC79;
+  --gold-ink: #D8C08A;
   --warn: #D3B98F;
   --clampfade: linear-gradient(to top,var(--panel),rgba(22,33,27,0));
   --shadow-1: 0 2px 8px rgba(0,0,0,.35);
   --shadow-2: 0 8px 22px rgba(0,0,0,.45);
   --shadow-3: 0 16px 38px rgba(0,0,0,.55);
-  --ring: 0 0 0 3px rgba(211,177,105,.3);
+  --ring: 0 0 0 3px rgba(216,192,138,.65);
 }
 html[data-theme="dark"] body {
   background: var(--paper);
@@ -269,7 +273,8 @@ button:active, .chip:active, .seg-b:active, .mini-btn:active, .act:active {
   transform: scale(.985);
 }
 button:focus-visible, .chip:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
-  outline: none;
+  outline: 2px solid var(--gold-ink);
+  outline-offset: 2px;
   box-shadow: var(--ring);
 }
 .h-card, .book-card, .stats-card, .panel, .modal, .sugg {
@@ -419,12 +424,14 @@ html[data-theme="dark"] .home-stats .hs b {
 }
 .sec-head .sec-more {
   font-size: 12.5px;
-  color: var(--accent);
+  color: var(--gold-ink);
   font-weight: 700;
   background: none;
   border: 0;
-  min-height: auto;
-  padding: 4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
 }
 html[data-theme="dark"] .sec-head .sec-more {
   color: var(--gold-soft);
@@ -707,7 +714,7 @@ body.reading #netBar {
 .dc-k {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--gold);
+  color: var(--gold-ink);
   letter-spacing: .2px;
 }
 .dc-t {
@@ -778,8 +785,10 @@ html[data-theme="dark"] .dc-s a {
 /* ===== الهيدر على الموبايل: سطر واحد + قائمة أدوات ===== */
 .more-btn {
   display: none;
-  min-width: 34px;
-  width: 34px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   place-items: center;
   font-size: 17px;
@@ -831,8 +840,8 @@ html[data-theme="dark"] .dc-s a {
   }
   .notif-btn {
     padding: 0!important;
-    min-width: 34px!important;
-    width: 34px!important;
+    min-width: 44px!important;
+    width: 44px!important;
     justify-content: center!important;
     gap: 0!important;
   }
@@ -860,7 +869,7 @@ html[data-theme="dark"] .dc-s a {
     color: #193D32;
     border: 1px solid rgba(20,83,45,.12);
     font-size: 12.5px;
-    min-height: 36px;
+    min-height: 44px;
     justify-content: center;
     width: 100%;
     text-align: center;
@@ -887,14 +896,14 @@ html[data-theme="dark"] .dc-s a {
 }
 @media (max-width:600px) {
   #themeBtn {
-    width: 34px!important;
-    min-width: 34px!important;
-    height: 34px!important;
-    min-height: 34px!important;
+    width: 44px!important;
+    min-width: 44px!important;
+    height: 44px!important;
+    min-height: 44px!important;
   }
   .topbar-tools .icon-btn, .topbar-tools .notif-btn {
-    height: 34px!important;
-    min-height: 34px!important;
+    height: 44px!important;
+    min-height: 44px!important;
     margin: 0!important;
   }
 }
@@ -1024,7 +1033,7 @@ html[data-theme="dark"] .lib-row .mini-btn {
 .h-card a[href] {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 4px;
 }
 /* متن حديث اليوم: مقاس وتباعد أريح للتشكيل */
@@ -1037,7 +1046,7 @@ html[data-theme="dark"] .lib-row .mini-btn {
   background: var(--field);
   border: 1px solid var(--line);
   border-radius: 11px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 12px;
   font-weight: 700;
   color: var(--ink);
@@ -1096,3 +1105,31 @@ html[data-theme="dark"] .sec-head button, html[data-theme="dark"] .sec-h button,
 html[data-theme="dark"] #seo-nav b, html[data-theme="dark"] #seo-nav strong {
   color: #cfc9ba;
 }
+
+/* أُنقلت من نسخة index.html المضمّنة 2026-12-24: كانت منحرفة عن هذا الملف */
+/* بند ١٩: سبب الظهور وفلتر رقم الحديث */
+.h-why{font-size:12.5px;color:#6b7280;padding:2px 2px 6px;font-family:var(--ui)}
+.f-num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.f-num input{width:96px;padding:7px 10px;border:1px solid #d8d2c4;border-radius:10px;font-family:inherit;font-size:14px;background:#fff}
+/* بند ٢٢: شريط مسار الموضوع */
+.tp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.tp-bar .tp-p{font-size:13.5px;color:#374151;background:#f3efe6;border-radius:999px;padding:4px 10px}
+.mini-btn.tp-done.on{background:#193D2F;color:#fff;border-color:#193D2F}
+
+/* إصلاح 2026-12-18: تباين الشرح + لوحة أزرار مرتبة */
+.sharh-box{color:#22332b;line-height:2}
+.sharh-box .src-line{color:#5a6b60}
+html[data-theme="dark"] .sharh-box{background:#16241e;color:#ece5d3;border-color:#2c4438}
+html[data-theme="dark"] .sharh-box h4,html[data-theme="dark"] .sharh-box a{color:#a9d3ba}
+html[data-theme="dark"] .sharh-box .src-line,html[data-theme="dark"] .sharh-box .fb-note{color:#9db0a4}
+html[data-theme="dark"] .fb-box .fb-text p{color:#ece5d3}
+.h-actions-sub{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:10px}
+.h-actions-sub .mini-btn{justify-content:center;text-align:center;padding:7px 2px;font-size:12.5px;min-height:44px}
+.h-actions-main .act,.h-actions-main .fav-star{min-height:44px}
+.h-actions-sub .no-sharh{grid-column:1/-1;text-align:center;padding:6px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* أزرار حديث مدمجة 2026-12-18: الأساسي فقط، صغيرة */
+.h-actions-compact{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.h-actions-compact .mini-btn{flex:1 1 auto;justify-content:center;text-align:center;min-height:44px;padding:7px 10px;font-size:13px;border-radius:999px;white-space:nowrap}
+.h-actions-compact .nav-btn{flex:0 1 auto;opacity:.85}
+.h-card .src-links{padding:6px 10px!important;font-size:12.5px;margin-top:10px}
