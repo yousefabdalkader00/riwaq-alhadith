@@ -42,7 +42,8 @@ const BOOKS = [
   {id:"ahmed",    name:"مسند أحمد",     src:"embed-ahmad", srcLabel:SRC_AHMAD},
   {id:"darimi",   name:"سنن الدارمي",   src:"embed-darimi", srcLabel:SRC_DARIMI},
 ];
-const TOTAL_ROWS = 67284; /* مجموع صفوف الكتب التسعة كما قيست من ملفات البيانات */
+const TOTAL_ROWS = 67284; /* احتياطي فقط: المصدر الواحد للأعداد counts.json (totals.with_text) ويُجلب في loadCounts؛ يبقى هذا الرقم لما يتعذّر الجلب (مثل file://) */
+let countsTotal=null,countsByBook=null,countsPromise=null; /* تُملأ من counts.json في loadCounts */
 const CACHE_VER = 16; /* سياسة الكاش: يُرفع مع أي تحديث لبيانات الكتب أو ملفات d-*.gz */
 const BASE=(typeof window!=="undefined"&&window.__RIWAQ_BASE)||"";
 const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
@@ -280,18 +281,6 @@ function isWeakGradeAr(g){
   return false;
 }
 
-async function gunzipB64(b64){
-  const bin=atob(b64.trim());
-  const bytes=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  if(typeof DecompressionStream==="undefined")
-    throw new Error("متصفحك قديم ولا يدعم فك الضغط المدمج؛ حدّث المتصفح أو استخدم النسخة المستضافة.");
-  const ds=new DecompressionStream("gzip");
-  const stream=new Blob([bytes]).stream().pipeThrough(ds);
-  const buf=await new Response(stream).arrayBuffer();
-  return new TextDecoder("utf-8").decode(buf);
-}
-
 /* بديل فك الضغط للمتصفحات القديمة التي لا تدعم DecompressionStream */
 let pakoP=null;
 function ensurePako(){
@@ -343,16 +332,26 @@ async function fetchGz(url){
     throw new Error("تعذّر فك ضغط ملفات الموقع على هذا المتصفح. حدّث المتصفح (كروم أو سفاري حديث) ثم أعد المحاولة.");
   }
 }
-let SHARH_MAP=null,SPLIT_MAP=null,CHAPTERS=null,mapsPromise=null;
+let SHARH_MAP=null,SPLIT_MAP=null,CHAPTERS=null,mapsPromise=null,chaptersPromise=null;
+/* وعد واحد مشترك لـd-chapters.gz: ensureMaps وensureChapters (اقتراحات البحث)
+   يجتمعان على الجلب نفسه فلا يُجلب الملف مرتين، والفشل يصفّر الوعد لإعادة المحاولة. */
+function ensureChapters(){
+  if(CHAPTERS)return Promise.resolve(CHAPTERS);
+  if(chaptersPromise)return chaptersPromise;
+  chaptersPromise=fetchGz("d-chapters.gz").then(t=>{if(!CHAPTERS)CHAPTERS=JSON.parse(t);return CHAPTERS;}).catch(()=>{chaptersPromise=null;return null;});
+  return chaptersPromise;
+}
 function ensureMaps(){
   if(mapsPromise)return mapsPromise;
   mapsPromise=(async()=>{
     const [a,c,d]=await Promise.all([
-      fetchGz("d-sharhmap.gz"),loadMatn(),fetchGz("d-chapters.gz")]);
-    SHARH_MAP=JSON.parse(a);SPLIT_MAP=c;CHAPTERS=JSON.parse(d);
+      fetchGz("d-sharhmap.gz"),loadMatn(),ensureChapters()]);
+    if(!d)throw new Error("chapters");
+    SHARH_MAP=JSON.parse(a);SPLIT_MAP=c;
   })().catch((e)=>{
-    /* لا نحتفظ بوعد مرفوض: أي فشل شبكة لازم يسمح بمحاولة جديدة عند الضغط على «إعادة المحاولة» */
-    mapsPromise=null;SHARH_MAP=null;SPLIT_MAP=null;CHAPTERS=null;
+    /* لا نحتفظ بوعد مرفوض: أي فشل شبكة لازم يسمح بمحاولة جديدة عند الضغط على «إعادة المحاولة».
+       CHAPTERS لا تُصفَّر: إن نجح جلبها وحدها تبقى صالحة في الكاش المشترك. */
+    mapsPromise=null;SHARH_MAP=null;SPLIT_MAP=null;
     throw e;
   });
   return mapsPromise;
@@ -550,9 +549,9 @@ function bookStateInfo(b){
   if(n)return {cls:"ready",txt:"جاهز · "+arNum(n.length)+" حديثًا"};
   if(b.id in state.loading)return {cls:"loading",txt:"جارٍ التحميل… "+(state.loading[b.id]>0?arNum(state.loading[b.id])+"٪":""),pct:state.loading[b.id]};
   if(state.failedBooks[b.id])return {cls:"fail",txt:"تعذّر التحميل"};
-  if(state.cached[b.id])return {cls:"",txt:"محفوظ على جهازك · لم يُفتح بعد"};
-  if(b.src.startsWith("embed"))return {cls:"",txt:"لم يُحمَّل بعد"};
-  return {cls:"",txt:"لم يُحمَّل بعد"};
+  const cnt=(countsByBook&&countsByBook[b.id])?" · "+arNum(countsByBook[b.id])+" حديثًا":"";
+  if(state.cached[b.id])return {cls:"",txt:"محفوظ على جهازك · لم يُفتح بعد"+cnt};
+  return {cls:"",txt:"لم يُحمَّل بعد"+cnt};
 }
 function updateCards(){
   document.querySelectorAll(".book-card[data-id]").forEach(el=>{
@@ -591,8 +590,26 @@ function searchBoxHTML(ph){
     <div class="q-msg hidden" id="qmsg" role="alert">اكتب كلمة أو جملة للبحث</div>
     <div class="search-hint">اكتب كلمة أو جملة، واختار من الاقتراحات، أو اضغط «بحث».</div>`;
 }
-function refreshHomeStats(){try{var e=document.getElementById("hsRows");if(e&&totalRows())e.textContent=arNum(totalRows());}catch(e){}}
 function totalRows(){return BOOKS.reduce(function(s,b){return s+((state.books[b.id]||[]).length);},0);}
+/* المجموع المعروض: من counts.json (المصدر الواحد)، ولا يُستبدل بمجموع جزئي
+   للكتب المحمّلة وحدها؛ بعد تحميل التسعة كلها يطابق مجموعها الفعلي. */
+function displayTotal(){
+  if(BOOKS.every(function(b){return state.books[b.id];}))return totalRows();
+  return countsTotal||TOTAL_ROWS;
+}
+function loadCounts(){
+  if(countsPromise)return countsPromise;
+  if(typeof fetch==="undefined")return Promise.resolve(null);
+  countsPromise=fetch(BASE+"counts.json?v="+CACHE_VER).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d||!d.totals||!(d.totals.with_text>0))return null;
+    countsTotal=d.totals.with_text;
+    if(d.books){countsByBook={};for(const b of BOOKS){const v=d.books[b.id]&&d.books[b.id].with_text;if(v>0)countsByBook[b.id]=v;}}
+    refreshHomeStats();updateCards();
+    return d;
+  }).catch(function(){countsPromise=null;return null;});
+  return countsPromise;
+}
+function refreshHomeStats(){try{var e=document.getElementById("hsRows");if(e)e.textContent=arNum(displayTotal());}catch(e){}}
 function renderHome(){
   backBtn.classList.add("hidden");
   state.currentBook=null;state.scope="all";state.direct=null;state.directIdx=null;state.chapter=null;state.resumeFrom=null;state.topic=null;
@@ -606,7 +623,7 @@ function renderHome(){
     <div class="home-stats">
       <div class="hs"><b>${arNum(BOOKS.length)}</b><span>كتب</span></div>
       <div class="hs"><b>${arNum(TOPICS.length)}</b><span>موضوعًا</span></div>
-      <div class="hs"><b id="hsRows">${arNum(totalRows()||TOTAL_ROWS)}</b><span>حديثًا في المصادر</span></div>
+      <div class="hs"><b id="hsRows">${arNum(displayTotal())}</b><span>حديثًا في المصادر</span></div>
     </div>
     <div id="dailyCard"></div>
     <div id="exploreSec"></div>
@@ -631,7 +648,7 @@ function renderHome(){
     el.querySelector(".b-retry").onclick=()=>{delete state.failedBooks[b.id];updateCards();openBook(b.id);};
     grid.appendChild(el);
   }
-  updateCards();checkCached();
+  updateCards();checkCached();loadCounts();
   bindSearch(document.getElementById("q"),"all");
   renderStats();renderFavSection();renderLibSection();renderDaily();renderExplore();renderTopics();
   loadTopicCounts();
@@ -651,7 +668,12 @@ window.addEventListener("popstate",function(){
     else if(mv)matnM=mv;
   }catch(e){}
   if(deep){ setTimeout(function(){navPop=false;},2500); openBook(deep.bid,deep.num,deep.idx); return; }
-  if(matnM && !state.currentBook){ setTimeout(function(){navPop=false;},2500); state.matnOnly=true; openBook(matnM); return; }
+  if(matnM){ var _mb=(matnM==="ahmad"?"ahmed":matnM);
+    setTimeout(function(){navPop=false;},2500);
+    if(state.currentBook&&state.currentBook.id===_mb&&state.matnOnly&&state.browse&&state.direct===null)return;
+    state.matnOnly=true; state.browse=true;
+    try{var _ms=new URLSearchParams(location.search).get("style");if(_ms==="1"||_ms==="2")state.matnStyle=+_ms;}catch(e){}
+    openBook(_mb); return; }
   if(topicV!=null && TOPICS[topicV]){ setTimeout(function(){navPop=false;},2500); state.currentBook=null; state.chapter=null; state.browse=false; state.direct=null; state.directIdx=null; state.query=""; runTopic(TOPICS[topicV],true); return; }
   try{
     if(state.topic){ state.topic=null; state.query=""; refreshList(); return; }
@@ -659,18 +681,35 @@ window.addEventListener("popstate",function(){
     if(state.currentBook){ state.currentBook=null; state.query=""; state.direct=null;state.directIdx=null; state.browse=false; state.chapter=null; hideToast(); renderHome(); return; }
   }finally{ setTimeout(function(){navPop=false;},0); }
 });
-async function openBook(id,directN,directI){
+let openBookFlight=null;
+function openBook(id,directN,directI){
+  /* طلب الفتح نفسه أثناء تحميله (load/hashchange/نقر مزدوج) لا يفتح مرتين
+     ولا يدفع إدخال تاريخ ثانيًا: يرجع الوعد الجاري نفسه. */
+  const key=id+":"+(directN==null?"":String(directN))+":"+(directI==null?"":String(directI));
+  if(openBookFlight&&openBookFlight.key===key)return openBookFlight.p;
+  const p=openBookInner(id,directN,directI);
+  openBookFlight={key:key,p:p};
+  const clear=()=>{if(openBookFlight&&openBookFlight.p===p)openBookFlight=null;};
+  p.then(clear,clear);
+  return p;
+}
+async function openBookInner(id,directN,directI){
   const book=BOOKS.find(b=>b.id===id);state.pendingDirect=directN;
   let list;
   /* أول فتح كتاب هو موعد جلب طبقة الشروح، بالتوازي مع تحميل الكتاب */
   const patchP=ensureSharhPatch().catch(()=>{});
   try{list=await loadBook(book);}catch(e){updateCards();if(directN==null)renderHome();return;}
   await patchP;
-  state.currentBook=book;state.tab="all";state.query="";state.scope="book";state.browse=false;state.chapter=null;state.resumeFrom=null;state.topic=null;state.direct=directN==null?null:String(directN);state.directIdx=(directN!=null&&directI!=null&&directI!=="")?+directI:null;hideToast();
+  state.currentBook=book;state.tab="all";state.query="";state.scope="book";state.browse=!!(state.matnOnly&&directN==null);state.chapter=null;state.resumeFrom=null;state.topic=null;state.direct=directN==null?null:String(directN);state.directIdx=(directN!=null&&directI!=null&&directI!=="")?+directI:null;hideToast();
   try{
     const u=state.direct!=null?("?h="+encodeURIComponent(book.id)+":"+encodeURIComponent(state.direct)+(state.directIdx?"&i="+encodeURIComponent(state.directIdx):"")):(state.matnOnly?("?m="+encodeURIComponent(book.id)+"&style="+state.matnStyle):location.pathname);
-    const hadDeep=/[?&]h=/.test(location.search);
-    if(navPop){ history.replaceState({sh:1},"",u); }
+    /* الرابط الحالي يمثّل الهدف نفسه أصلًا (فتح مباشر ?h= أو #h= أو ?m=):
+       replace لا push، وإلا احتاج الرجوع ضغطتين للخروج من الحديث نفسه. */
+    const sp=new URLSearchParams(location.search);
+    const alias=book.id==="ahmed"?"ahmad":book.id;
+    const already=(state.direct!=null&&((sp.get("h")===book.id+":"+state.direct)||(sp.get("h")===alias+":"+state.direct)||location.hash==="#h="+book.id+":"+state.direct||location.hash==="#h="+alias+":"+state.direct))
+      ||(state.direct==null&&state.matnOnly&&(sp.get("m")===book.id||sp.get("m")===alias));
+    if(navPop||already){ history.replaceState({sh:1},"",u); }
     else { history.pushState({sh:1},"",u); navDepth++; }
     navInit=true;
   }catch(e){}
@@ -741,13 +780,7 @@ function bindSearch(input,defaultScope){
 
 /* ==== محرك الاقتراحات (بحث أثناء الكتابة) ==== */
 const REC_KEY="riwaq_recent";
-let sugTimer=null,sugItems=[],sugIdx=-1,chaptersPromise=null;
-function ensureChapters(){
-  if(CHAPTERS)return Promise.resolve(CHAPTERS);
-  if(chaptersPromise)return chaptersPromise;
-  chaptersPromise=fetchGz("d-chapters.gz").then(t=>{if(!CHAPTERS)CHAPTERS=JSON.parse(t);return CHAPTERS;}).catch(()=>{chaptersPromise=null;return null;});
-  return chaptersPromise;
-}
+let sugTimer=null,sugItems=[],sugIdx=-1;
 function rememberSearch(q){
   try{const a=store.get(REC_KEY,[]).filter(x=>x!==q);a.unshift(q);store.set(REC_KEY,a.slice(0,6));}catch(e){}
 }
@@ -837,46 +870,60 @@ function showSuggest(input){
 let searchSeq=0;
 async function runSearch(userGo){
   const my=++searchSeq;
+  const q0=state.query,book0=state.currentBook;
   if(state.scope==="all"&&state.query&&state.tab==="all"){
-    await ensureAllBooks();
+    /* نتائج تدريجية: كل كتاب يكتمل تُعاد الحسابات من الصفر بترتيب BOOKS
+       الثابت، فالترتيب النهائي مطابق لانتظار التسعة كلهم. */
+    let scrolled=false;
+    await ensureAllBooks((b,done,total)=>{
+      if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
+      refreshList();
+      const cnt=document.getElementById("cnt");
+      if(cnt&&done<total)cnt.textContent+=" · جارٍ تحميل باقي الكتب ("+arNum(done)+" من "+arNum(total)+")…";
+      if(userGo&&!scrolled){scrolled=true;const m=document.getElementById("filters")||document.getElementById("rmeta");if(m)setTimeout(()=>m.scrollIntoView({behavior:"smooth",block:"start"}),60);}
+    });
   }
-  if(my!==searchSeq)return;
+  if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
   refreshList();
   if(userGo&&state.query){const m=document.getElementById("filters")||document.getElementById("rmeta");if(m)setTimeout(()=>m.scrollIntoView({behavior:"smooth",block:"start"}),250);}
 }
 
-async function ensureAllBooks(){
-  /* أول بحث شامل موعد جلب طبقة الشروح أيضًا، بالتوازي مع الكتب */
+async function ensureAllBooks(onBook){
+  /* أول بحث شامل موعد جلب طبقة الشروح أيضًا، بالتوازي مع الكتب.
+     onBook اختياري: عند تمريره لا طبقة حاجبة، ويُنادى بعد كل كتاب
+     (نجاحًا أو فشلًا نهائيًا) لعرض النتائج تدريجيًا. */
+  const progressive=typeof onBook==="function";
   const patchP=ensureSharhPatch().catch(()=>{});
   const missing=BOOKS.filter(b=>!state.books[b.id]);
   if(!missing.length){await patchP;return;}
   /* تحميل متوازٍ محدود بثلاثة كتب (بند ٢) مع بقاء رسائل التقدم وإعادة
      المحاولة ثلاث مرات لكل كتاب كما كانت */
   let done=0,next=0;
-  showOverlay("تجهيز البحث الشامل","جارٍ تجهيز الكتب… ("+arNum(0)+" من "+arNum(missing.length)+")");
+  if(!progressive)showOverlay("تجهيز البحث الشامل","جارٍ تجهيز الكتب… ("+arNum(0)+" من "+arNum(missing.length)+")");
   async function worker(){
     while(next<missing.length){
       const b=missing[next++];
-      setOverlay("تجهيز البحث الشامل",(state.cached[b.id]?"فتح ":"تحميل ")+b.name+" ("+arNum(done+1)+" من "+arNum(missing.length)+")",-1);
+      if(!progressive)setOverlay("تجهيز البحث الشامل",(state.cached[b.id]?"فتح ":"تحميل ")+b.name+" ("+arNum(done+1)+" من "+arNum(missing.length)+")",-1);
       let ok=false;
       for(let attempt=1;attempt<=3&&!ok;attempt++){
         try{
           await loadBook(b,false,true);ok=true;
         }catch(e){
           if(attempt<3){
-            setOverlay("تعذّر تحميل "+b.name+" · إعادة المحاولة تلقائيًا ("+arNum(attempt+1)+" من ٣)","",-1);
+            if(!progressive)setOverlay("تعذّر تحميل "+b.name+" · إعادة المحاولة تلقائيًا ("+arNum(attempt+1)+" من ٣)","",-1);
             await new Promise(r=>setTimeout(r,1500*attempt));
           }
         }
       }
       if(!ok){state.failedBooks[b.id]=true;updateCards();}
       done++;
-      setOverlay("تجهيز البحث الشامل","اكتمل "+arNum(done)+" من "+arNum(missing.length)+" كتب",-1);
+      if(progressive){try{onBook(b,done,missing.length);}catch(e){}}
+      else setOverlay("تجهيز البحث الشامل","اكتمل "+arNum(done)+" من "+arNum(missing.length)+" كتب",-1);
     }
   }
   await Promise.all(Array.from({length:Math.min(3,missing.length)},()=>worker()));
   await patchP;
-  hideOverlay();
+  if(!progressive)hideOverlay();
   refreshHomeStats();
 }
 
@@ -2233,7 +2280,13 @@ function applyLead(){document.documentElement.style.setProperty("--hlead",LEAD_S
 applyLead();
 
 /* ---- ٤) مشاركة الحديث كصورة ---- */
-function hadithImage(book,h){
+async function hadithImage(book,h){
+  /* IBM Plex Sans Arabic هو خط الواجهة المحمّل فعلًا في index.html؛
+     ننتظر جاهزيته قبل الرسم حتى لا تسقط الصورة لخط بديل. */
+  try{if(document.fonts&&document.fonts.load)await Promise.all([
+    document.fonts.load("700 46px 'IBM Plex Sans Arabic'"),
+    document.fonts.load("30px 'IBM Plex Sans Arabic'"),
+    document.fonts.load("44px 'Noto Naskh Arabic'")]);}catch(e){}
   const full=h.t.trim();
   const MAX=1200,cut=full.length>MAX;
   const body=cut?full.slice(0,MAX)+" …":full;
@@ -2256,7 +2309,7 @@ function hadithImage(book,h){
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
   ctx.strokeStyle="#d5d9de";ctx.lineWidth=3;ctx.strokeRect(14,14,W-28,H-28);
   ctx.fillStyle="#333a45";ctx.textAlign="center";
-  ctx.font="700 46px 'Tajawal','Noto Naskh Arabic',sans-serif";
+  ctx.font="700 46px 'IBM Plex Sans Arabic','Noto Naskh Arabic',sans-serif";
   ctx.fillText("رواق الحديث",W/2,86);
   ctx.strokeStyle="#e6e8eb";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(pad,116);ctx.lineTo(W-pad,116);ctx.stroke();
@@ -2266,7 +2319,7 @@ function hadithImage(book,h){
   for(const ln of lines){ctx.fillText(ln,W-pad,y);y+=lh;}
   y+=16;
   ctx.strokeStyle="#e6e8eb";ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
-  ctx.fillStyle="#5f6670";ctx.font="30px 'Tajawal','Noto Naskh Arabic',sans-serif";
+  ctx.fillStyle="#5f6670";ctx.font="30px 'IBM Plex Sans Arabic','Noto Naskh Arabic',sans-serif";
   y+=48;
   ctx.fillText("— "+book.name+"، حديث رقم "+arNum(h.n),W-pad,y);y+=44;
   if(h.g&&h.g.length){
@@ -2415,16 +2468,6 @@ const tpCount=i=>{
   if(TOPIC_COUNTS_LIVE&&typeof TOPIC_COUNTS_LIVE[i]==="number")return TOPIC_COUNTS_LIVE[i];
   return TOPIC_COUNTS[i]||0;
 };
-function countTopics(){
-  const out={};
-  for(const b of BOOKS)if(!state.books[b.id])return null;
-  for(let i=0;i<TOPICS.length;i++){
-    const terms=TOPICS[i][1];let c=0;
-    for(const b of BOOKS){const l=state.books[b.id];for(const h of l){if(topicHit(h,terms))c++;}}
-    out[i]=c;
-  }
-  return out;
-}
 /* تحميل أعداد المواضيع المحسوبة بنفس خوارزمية المطابقة (تُولَّد من البيانات) */
 function loadTopicCounts(){
   return fetch((window.__RIWAQ_TOPICS_URL||BASE+"d-topics.json"),{cache:"force-cache"})
@@ -2617,14 +2660,24 @@ applyColorStyle();
 const MM=/[?&]m=([a-z]+)/.exec(location.search);
 const MBID=MM?(MM[1]==="ahmad"?"ahmed":MM[1]):null;
 if(MM&&BOOKS.some(b=>b.id===MBID)){state.matnOnly=true;state.browse=true;openBook(MBID);}
-else if(DEEP)openBook(DEEP[0],DEEP[1],DEEP[2]);else{try{const QP=new URLSearchParams(location.search).get("q");if(QP)state.query=QP;}catch(e){}renderHome();if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح، أو هذا الرقم بلا نص في ملف المصدر",7000);const TT=/[?&]t=([0-9]+)/.exec(location.search);if(TT&&TOPICS[+TT[1]-1]){setTimeout(function(){runTopic(TOPICS[+TT[1]-1],true);},60);}}
-window.addEventListener("load",()=>{
-  const dl=parseDeepLink();
-  if(dl&&!(state.currentBook&&state.direct!==null))openBook(dl[0],dl[1],dl[2]);
-});
+else if(DEEP)openBook(DEEP[0],DEEP[1],DEEP[2]);
+else{
+  let QP=null;try{QP=new URLSearchParams(location.search).get("q");}catch(e){}
+  if(QP)state.query=QP;
+  renderHome();
+  if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح، أو هذا الرقم بلا نص في ملف المصدر",7000);
+  const TT=/[?&]t=([0-9]+)/.exec(location.search);
+  if(TT&&TOPICS[+TT[1]-1]){setTimeout(function(){runTopic(TOPICS[+TT[1]-1],true);},60);}
+  else if(QP&&QP.trim())runSearch();
+}
+/* لا إعادة فتح عند load: الرابط المباشر فُتح عند التهيئة أعلاه، وإعادة فتحه
+   كانت تدفع إدخال تاريخ ثانيًا فيحتاج الرجوع ضغطتين. hashchange وحده يكفي
+   لتغيّر #h= لاحقًا، مع تجاهل الهدف المعروض أصلًا. */
 window.addEventListener("hashchange",()=>{
   const dl=parseDeepLink();
-  if(dl)openBook(dl[0],dl[1],dl[2]);
+  if(!dl)return;
+  if(state.currentBook&&state.currentBook.id===dl[0]&&String(state.direct)===String(dl[1]))return;
+  openBook(dl[0],dl[1],dl[2]);
 });
 
 /* طبقة الشروح تُحمَّل كسولًا عند أول فتح كتاب أو بحث شامل: انظر ensureSharhPatch */

@@ -40,7 +40,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"رواق الحديث","alternateName":["رواق الحديث","رواق الحديث الكتب التسعة"],"url":"https://yousefabdalkader00.github.io/riwaq-alhadith/","inLanguage":"ar","description":"رواق الحديث: ابحث في الحديث النبوي في الكتب التسعة (صحيح البخاري، صحيح مسلم، سنن أبي داود، الترمذي، النسائي، ابن ماجه، موطأ مالك، مسند أحمد، سنن الدارمي) بالكلمة أو الجملة، مع نسبة كل حديث إلى مصدره.","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://yousefabdalkader00.github.io/riwaq-alhadith/?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap"></noscript>
 <script id="themeBoot">
 /*design2*//* ترحيل مفاتيح التخزين القديمة rawda_* إلى riwaq_* (بند ٨ من تقرير التدقيق)
    ينسخ القديم إلى الجديد فقط إن غاب الجديد، ولا يحذف القديم. */
@@ -55,7 +55,34 @@
     if(cur===null||cur===""){try{localStorage.setItem(nk,v);}catch(e){}}
   }
 }catch(e){}})();
+/* توحيد المفضلة: riwaq_favs هو المفتاح الوحيد بين الرئيسية وصفحات الأحاديث.
+   riwaq_saved القديم {id:"bukhari:1",t,u} يُرحَّل إليه {b,n,s,ts} بلا فقدان،
+   وما لا يُفسَّر يبقى في riwaq_saved ولا يُحذف. */
+(function(){try{
+  var raw=localStorage.getItem("riwaq_saved");if(!raw)return;
+  var saved;try{saved=JSON.parse(raw);}catch(e){return;}
+  if(!Array.isArray(saved))return;
+  if(!saved.length){localStorage.removeItem("riwaq_saved");return;}
+  var favRaw=localStorage.getItem("riwaq_favs"),favs=[];
+  if(favRaw){try{favs=JSON.parse(favRaw);}catch(e){return;}}
+  if(!Array.isArray(favs))return;
+  var seen={};favs.forEach(function(f){if(f&&f.b!=null&&f.n!=null)seen[f.b+":"+String(f.n)]=1;});
+  var left=[];
+  saved.forEach(function(o){
+    var m=o&&typeof o.id==="string"&&/^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(o.id);
+    if(!m){left.push(o);return;}
+    var key=m[1]+":"+m[2];if(seen[key])return;seen[key]=1;
+    favs.push({b:m[1],n:/^[0-9]+$/.test(m[2])?parseInt(m[2],10):m[2],s:String(o.t||"").slice(0,90),ts:Date.now()});
+  });
+  localStorage.setItem("riwaq_favs",JSON.stringify(favs));
+  if(left.length)localStorage.setItem("riwaq_saved",JSON.stringify(left));
+  else localStorage.removeItem("riwaq_saved");
+}catch(e){}})();
+/* الثيم المشترك: riwaq_theme هو المصدر الوحيد؛ إن غاب رُحّل من riwaq_reader_v1.theme */
 (function(){try{var s=localStorage.getItem("riwaq_theme");
+if(s!=="dark"&&s!=="light"){s=null;
+  try{var r=JSON.parse(localStorage.getItem("riwaq_reader_v1")||"null");if(r&&(r.theme==="dark"||r.theme==="light"))s=r.theme;}catch(e){}
+  if(s)try{localStorage.setItem("riwaq_theme",s);}catch(e){}}
 var t=s||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
 </script>
@@ -367,7 +394,7 @@ input, select {
   --field: #F7F4EC;
   --accent: #193D32;
   --warn: #44546a;
-  --ui: "IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
+  --ui: "IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
   --naskh: "Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
   --clampfade: linear-gradient(to top,#fff,rgba(255,255,255,0));
 }
@@ -631,7 +658,7 @@ body {
   color: var(--ink);
   font-family: var(--ui);
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 600;
   padding: 8px 16px;
   border-radius: 12px;
   min-height: 40px;
@@ -1188,7 +1215,7 @@ body {
 .overlay {
   background: #fff;
 }
-.overlay .panel h3 {
+.overlay .panel h2 {
   font-size: 20px;
   color: var(--ink);
   margin-bottom: 16px;
@@ -1646,7 +1673,7 @@ body.has-h #fontDec, body.has-h #fontInc {
   --field: #f3efe3;
   --accent: #B49A62;
   --warn: #8a5a2b;
-  --ui: "IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
+  --ui: "IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
   --naskh: "Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
   --clampfade: linear-gradient(to top,#fffdf8,rgba(255,253,248,0));
 }
@@ -2931,7 +2958,7 @@ footer {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.nb-head h3 {
+.nb-head h2 {
   margin: 0;
   font-size: 16.5px;
   font-weight: 700;
@@ -3223,26 +3250,6 @@ footer {
   </div>
 </header>
 
-<div id="nbSheet" class="nb-back hidden" role="dialog" aria-modal="true" aria-labelledby="nbTitle">
-  <div class="nb-sheet" role="document">
-    <div class="nb-grip" aria-hidden="true"></div>
-    <div class="nb-head">
-      <span class="nb-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8.4A6 6 0 006 8.4c0 6.6-2.6 8.2-2.6 8.2a.9.9 0 00.6 1.6h16a.9.9 0 00.6-1.6S18 15 18 8.4z"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span>
-      <h3 id="nbTitle">التنبيه اليومي بحديث</h3>
-      <button type="button" class="nb-x" id="nbClose" aria-label="إغلاق">✕</button>
-    </div>
-    <div class="nb-status" id="nbStatus" data-state="off" aria-live="polite">
-      <span class="nb-badge" aria-hidden="true"></span>
-      <div class="nb-status-txt"><strong id="nbState">…</strong><span id="nbWhy">…</span></div>
-    </div>
-    <ol class="nb-steps hidden" id="nbSteps"></ol>
-    <button type="button" class="nb-primary" id="nbAction">فعّل التنبيه اليومي</button>
-    <button type="button" class="nb-secondary hidden" id="nbRecheck">تحققت من الإعدادات — حدّث الحالة</button>
-    <p class="nb-msg hidden" id="nbMsg" role="status" aria-live="polite"></p>
-    <p class="nb-note">التنبيه بيتبعت كل يوم الساعة ١٢ الضهر، وبيوصل بس لو المتصفح مسموح له يعرض إشعارات الموقع على الجهاز ده.</p>
-  </div>
-</div>
-
 <main class="wrap" id="app">
   <section class="home-hero">
     <div class="kicker">الكتب التسعة · بحث فيها جميعًا</div>
@@ -3264,10 +3271,30 @@ footer {
   </section>
 </main>
 
+<div id="nbSheet" class="nb-back hidden" role="dialog" aria-modal="true" aria-labelledby="nbTitle">
+  <div class="nb-sheet" role="document">
+    <div class="nb-grip" aria-hidden="true"></div>
+    <div class="nb-head">
+      <span class="nb-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8.4A6 6 0 006 8.4c0 6.6-2.6 8.2-2.6 8.2a.9.9 0 00.6 1.6h16a.9.9 0 00.6-1.6S18 15 18 8.4z"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span>
+      <h2 id="nbTitle">التنبيه اليومي بحديث</h2>
+      <button type="button" class="nb-x" id="nbClose" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="nb-status" id="nbStatus" data-state="off" aria-live="polite">
+      <span class="nb-badge" aria-hidden="true"></span>
+      <div class="nb-status-txt"><strong id="nbState">…</strong><span id="nbWhy">…</span></div>
+    </div>
+    <ol class="nb-steps hidden" id="nbSteps"></ol>
+    <button type="button" class="nb-primary" id="nbAction">فعّل التنبيه اليومي</button>
+    <button type="button" class="nb-secondary hidden" id="nbRecheck">تحققت من الإعدادات — حدّث الحالة</button>
+    <p class="nb-msg hidden" id="nbMsg" role="status" aria-live="polite"></p>
+    <p class="nb-note">التنبيه بيتبعت كل يوم الساعة ١٢ الضهر، وبيوصل بس لو المتصفح مسموح له يعرض إشعارات الموقع على الجهاز ده.</p>
+  </div>
+</div>
+
 <div id="overlay" class="overlay hidden" role="status" aria-live="polite">
   <div class="panel">
     <div class="spinner" id="ovSpinner"></div>
-    <h3 id="ovTitle">جارٍ التحميل…</h3>
+    <h2 id="ovTitle">جارٍ التحميل…</h2>
     <div class="progress-track"><div class="progress-fill indet" id="ovFill"></div></div>
     <div class="progress-text" id="ovText"></div>
     <div class="err hidden" id="ovErr"></div>
@@ -3279,7 +3306,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=67" defer></script>
+<script src="next-app.js?v=68" defer></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -3622,24 +3649,77 @@ footer {
 <p style="margin:14px 0 0;color:#5d6b62;font-size:13.5px">بيانات الأحاديث من مصادرها المنشورة كما هي، والأحكام كما سجّلها مصدر البيانات.</p>
 <p style="margin-top:10px"><a href="privacy.html" style="color:#193D32">سياسة الخصوصية</a> · <a href="books.html" style="color:#193D32">فهرس الكتب والموضوعات</a></p></div></footer>
 <script>(function(){
-var CNT={bukhari:7580,muslim:7360,abudawud:5272,tirmidhi:3924,nasai:5679,ibnmajah:4338,malik:1829,ahmed:27757,darimi:3545};
+/* أعداد الأحاديث من مصدر واحد: counts.json (with_text) — لا أرقام ثابتة هنا.
+   إن تعذّر جلبه تبقى نصوص التطبيق كما هي ولا يُعرض عدد مخترع. */
+var CNT={};
+function arNum(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});}
+try{fetch("counts.json",{cache:"force-cache"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(!j||!j.books)return;
+  Object.keys(j.books).forEach(function(id){var w=j.books[id]&&j.books[id].with_text;if(typeof w==="number")CNT[id]=w;});
+  dress();
+}).catch(function(){});}catch(e){}
 var I={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',books:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',fav:'<path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.400-7 10-7 10z"/>',more:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>'};
 var T=[["home","الرئيسية"],["books","الكتب"],["search","بحث"],["fav","المحفوظات"],["more","المصادر"]];
 var bar=document.createElement('nav');bar.className='tabbar';bar.setAttribute('aria-label','التنقل');
 bar.innerHTML='<div class="tabbar-in">'+T.map(function(t){return '<button type="button" class="tab" data-t="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+I[t[0]]+'</svg><span>'+t[1]+'</span></button>';}).join('')+'</div>';
 document.body.appendChild(bar);
 var $=function(s){return document.querySelector(s)};
-function home(){try{var st=window.__test&&window.__test.state;if(st){st.query='';st.topic=null;st.direct=null;st.browse=false;st.chapter=null;st.resumeFrom=null;}}catch(e){}var b=$('#backBtn');if(b)b.classList.add('hidden');if(window.__test&&window.__test.renderHome){try{window.__test.renderHome();}catch(e){}}var q=$('#q');if(q)q.value='';}
+/* الرئيسية والمحفوظات بلا واجهة التشخيص المحصورة بـ?debug=1 وبلا قسم المفضلة المحذوف من القالب:
+   نستخدم دوال التطبيق العامة نفسها إن حُمّل، وإلا تنقّل/أحداث حقيقية. */
+function home(){
+  try{
+    if(typeof renderHome==='function'){
+      if(typeof state!=='undefined'&&state){
+        state.query='';state.topic=null;state.direct=null;state.directIdx=null;
+        state.browse=false;state.chapter=null;state.resumeFrom=null;state.currentBook=null;
+        state.scope='all';state.tab='all';state.fGrade='';state.sort='';
+        state.fNumFrom='';state.fNumTo='';state.fChapter='';
+        if(state.fBooks&&state.fBooks.clear)state.fBooks.clear();
+      }
+      var mb=$('#modalBack');if(mb)mb.classList.add('hidden');
+      var sg=$('#sugg');if(sg){sg.classList.add('hidden');sg.innerHTML='';}
+      try{history.replaceState({sh:1},'',location.pathname);}catch(e){}
+      renderHome();
+      var q=$('#q');if(q)q.value='';
+      var b=$('#backBtn');if(b)b.classList.add('hidden');
+      return true;
+    }
+  }catch(e){}
+  location.href=location.pathname;return false;
+}
+function escHtml(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function openFavs(){
+  /* القائمة الحقيقية: أحداث على أزرار التطبيق (أدواتي ← المفضلة) */
+  var mt=$('#myToolsBtn');
+  if(mt){mt.click();var fv=$('#mtFav');
+    if(fv){fv.click();var mb=$('#modalBack');
+      if(mb&&!mb.classList.contains('hidden'))return true;}}
+  /* احتياطي إن لم يُحمَّل التطبيق: نفس قائمة riwaq_favs الموحدة في نافذة الموقع */
+  var favs=[];try{favs=JSON.parse(localStorage.getItem('riwaq_favs')||'[]');}catch(e){}
+  if(!Array.isArray(favs))favs=[];
+  var mb2=$('#modalBack'),body=$('#modalBody');if(!mb2||!body)return false;
+  var items=favs.length?favs.map(function(f){
+    var href='?h='+encodeURIComponent(f.b)+':'+encodeURIComponent(f.n);
+    var label=f.s?escHtml(f.s):(escHtml(f.b)+' · حديث '+arNum(f.n));
+    return '<div class="bm-item"><a class="bm-open" href="'+href+'"><span class="bm-snip">'+label+'</span></a></div>';
+  }).join(''):'<p class="src-line">لا توجد أحاديث في المفضلة بعد. افتح أي حديث واضغط «مفضلة».</p>';
+  body.innerHTML='<div class="modal-head"><h3 id="modalTitle">المفضلة ('+arNum(favs.length)+')</h3>'+
+    '<button type="button" class="modal-close" id="favSheetClose" aria-label="إغلاق">إغلاق ✕</button></div>'+items;
+  mb2.classList.remove('hidden');
+  var cl=$('#favSheetClose');if(cl){cl.onclick=function(){mb2.classList.add('hidden');};cl.focus();}
+  return true;
+}
+window.RiwaqNav={home:home,favorites:openFavs};
 function scrollTo_(el){if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
 var curTab='home';
-function applyTab(){bar.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.dataset.t===curTab);});}
+function applyTab(){bar.querySelectorAll('.tab').forEach(function(x){var on=x.dataset.t===curTab;x.classList.toggle('on',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});}
 function mark(n){curTab=n;applyTab();}
 bar.addEventListener('click',function(e){
   var b=e.target.closest('.tab');if(!b)return;var t=b.dataset.t;
-  if(t==='home'){home();window.scrollTo({top:0,behavior:'smooth'});mark('home');}
-  else if(t==='books'){home();setTimeout(function(){scrollTo_($('#grid'));},60);mark('books');}
-  else if(t==='search'){window.scrollTo({top:0,behavior:'smooth'});var q=$('#q');if(q)setTimeout(function(){q.focus();},250);mark('search');}
-  else if(t==='fav'){home();setTimeout(function(){var f=$('#favSec');if(f&&f.textContent.trim())scrollTo_(f);else{var m=$('#toast')||null;var el=document.createElement('div');el.className='toast show';el.textContent='لا توجد أحاديث محفوظة بعد. اضغط «مفضلة» تحت أي حديث.';document.body.appendChild(el);setTimeout(function(){el.remove();},2600);}},60);mark('fav');}
+  if(t==='home'){if(home())window.scrollTo({top:0,behavior:'smooth'});mark('home');}
+  else if(t==='books'){if(home())setTimeout(function(){scrollTo_($('#grid'));},60);mark('books');}
+  else if(t==='search'){if(home()){window.scrollTo({top:0,behavior:'smooth'});setTimeout(function(){var q=$('#q');if(q)q.focus();},250);}mark('search');}
+  else if(t==='fav'){openFavs();mark('fav');}
   else if(t==='more'){var s=$('#srcBtn');if(s)s.click();}
 });
 mark('home');
@@ -3654,12 +3734,12 @@ function dress(){
       o.appendChild(m);
     }
     var st=c.querySelector('.b-state');
-    if(st&&!/جارٍ|تعذّر/.test(st.textContent)&&!/حديث$/.test(st.textContent)){var t=CNT[c.dataset.id].toLocaleString('ar-EG',{useGrouping:false})+' حديث';if(st.textContent!==t)st.textContent=t;}
+    if(st&&CNT[c.dataset.id]!=null&&!/جارٍ|تعذّر/.test(st.textContent)&&!/حديث$/.test(st.textContent)){var t=arNum(CNT[c.dataset.id])+' حديث';if(st.textContent!==t)st.textContent=t;}
   });
-  if(!$('#secBooks')){var h=document.createElement('div');h.className='sec-h';h.id='secBooks';h.style.order=11;h.innerHTML='<b>الكتب التسعة</b>';g.parentNode.insertBefore(h,g);}
+  if(!$('#secBooks')){var h=document.createElement('div');h.className='sec-h';h.id='secBooks';h.style.order=11;h.innerHTML='<b aria-hidden="true">الكتب التسعة</b>';g.parentNode.insertBefore(h,g);}
   }
   var tp=$('#topics');
-  if(tp&&!tp.querySelector('.sec-h')){var h2=document.createElement('div');h2.className='sec-h';h2.style.padding='0 18px';h2.innerHTML='<b>التصنيفات</b><button type="button">عرض الكل</button>';h2.querySelector('button').onclick=function(){var a=$('#tpAll');if(a)a.click();};tp.insertBefore(h2,tp.firstChild);}
+  if(tp&&!tp.querySelector('.sec-h')){var h2=document.createElement('div');h2.className='sec-h';h2.style.padding='0 18px';h2.innerHTML='<b aria-hidden="true">التصنيفات</b><button type="button">عرض الكل</button>';h2.querySelector('button').onclick=function(){var a=$('#tpAll');if(a)a.click();};tp.insertBefore(h2,tp.firstChild);}
   document.querySelectorAll('.h-card').forEach(function(c){
     var main=c.querySelector('.h-actions-main'),fav=c.querySelector('[data-fav]');
     if(main&&fav&&fav.parentNode!==main){main.insertBefore(fav,main.lastElementChild);}
@@ -3669,11 +3749,13 @@ function dress(){
     if(n!==t&&!e.children.length)e.textContent=n;
   });
   document.querySelectorAll('.book-sub').forEach(function(e){
-    var h=document.querySelector('.book-head h2');if(!h||e.dataset.d)return;
+    var h=document.querySelector('.book-head h2');if(!h)return;
     var bk=(typeof BOOKS!=='undefined')&&BOOKS.find(function(x){return x.name===h.textContent.trim();});
     if(!bk)return;
-    var n=(typeof state!=='undefined'&&state.books[bk.id])?state.books[bk.id].length:CNT[bk.id];
-    e.textContent=bk.name+' \u00b7 '+n.toLocaleString('ar-EG',{useGrouping:false})+' حديثًا';e.dataset.d='1';
+    var n=CNT[bk.id]!=null?CNT[bk.id]:((typeof state!=='undefined'&&state.books[bk.id])?state.books[bk.id].length:null);
+    if(n==null)return;
+    var t=bk.name+' \u00b7 '+arNum(n)+' حديثًا';
+    if(e.textContent!==t)e.textContent=t;
   });
   document.body.classList.toggle('has-h',!!document.querySelector('.h-card'));
   document.querySelectorAll('#list>.h-card:only-child').forEach(function(c){
@@ -3685,6 +3767,24 @@ function dress(){
     c.insertBefore(s,c.firstChild);
   });
   applyTab();
+  syncSuggest();
+}
+/* قائمة الاقتراحات: combobox + aria-activedescendant على العنصر المختار (.sel) */
+function syncSuggest(){
+  var q=$('#q'),sg=$('#sugg');if(!q||!sg)return;
+  q.setAttribute('role','combobox');q.setAttribute('aria-autocomplete','list');
+  q.setAttribute('aria-controls','sugg');q.setAttribute('aria-haspopup','listbox');
+  var open=!sg.classList.contains('hidden')&&sg.children.length>0;
+  q.setAttribute('aria-expanded',open?'true':'false');
+  var sel=null;
+  sg.querySelectorAll('.sugg-item').forEach(function(it,i){
+    if(!it.id)it.id='sugg-opt-'+i;
+    var on=it.classList.contains('sel');
+    it.setAttribute('aria-selected',on?'true':'false');
+    if(on)sel=it;
+  });
+  if(open&&sel)q.setAttribute('aria-activedescendant',sel.id);
+  else q.removeAttribute('aria-activedescendant');
 }
 
 (function(){
@@ -3696,6 +3796,7 @@ function dress(){
   };
 })();
 new MutationObserver(function(){dress();}).observe($('#app'),{childList:true,subtree:true});
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.id==='sugg'||(t.classList&&t.classList.contains('sugg-item'))){syncSuggest();break;}}}).observe($('#app'),{attributes:true,attributeFilter:['class'],subtree:true});
 dress();
 })();
 </script>
@@ -5316,6 +5417,7 @@ html[data-theme="dark"] .fb-box .fb-text p{color:#ece5d3}
     var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
     document.documentElement.setAttribute("data-theme",t);
     try{localStorage.setItem("riwaq_theme",t);}catch(e){}
+    try{var r=JSON.parse(localStorage.getItem("riwaq_reader_v1")||"{}");if(r&&typeof r==="object"){r.theme=t;localStorage.setItem("riwaq_reader_v1",JSON.stringify(r));}}catch(e){}
     sync();});
   sync();
   var at=document.getElementById("allTopicsBtn");

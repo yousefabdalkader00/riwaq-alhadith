@@ -15,18 +15,60 @@
     if(cur===null||cur===""){try{localStorage.setItem(nk,v);}catch(e){}}
   }
 }catch(e){}})();
+/* توحيد المفضلة: riwaq_favs هو المفتاح الوحيد بين الرئيسية وصفحات الأحاديث.
+   riwaq_saved القديم {id:"bukhari:1",t,u} يُرحَّل إليه {b,n,s,ts} بلا فقدان،
+   وما لا يُفسَّر يبقى في riwaq_saved ولا يُحذف. */
+(function(){try{
+  var raw=localStorage.getItem("riwaq_saved");if(!raw)return;
+  var saved;try{saved=JSON.parse(raw);}catch(e){return;}
+  if(!Array.isArray(saved))return;
+  if(!saved.length){localStorage.removeItem("riwaq_saved");return;}
+  var favRaw=localStorage.getItem("riwaq_favs"),favs=[];
+  if(favRaw){try{favs=JSON.parse(favRaw);}catch(e){return;}}
+  if(!Array.isArray(favs))return;
+  var seen={};favs.forEach(function(f){if(f&&f.b!=null&&f.n!=null)seen[f.b+":"+String(f.n)]=1;});
+  var left=[];
+  saved.forEach(function(o){
+    var m=o&&typeof o.id==="string"&&/^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(o.id);
+    if(!m){left.push(o);return;}
+    var key=m[1]+":"+m[2];if(seen[key])return;seen[key]=1;
+    favs.push({b:m[1],n:/^[0-9]+$/.test(m[2])?parseInt(m[2],10):m[2],s:String(o.t||"").slice(0,90),ts:Date.now()});
+  });
+  localStorage.setItem("riwaq_favs",JSON.stringify(favs));
+  if(left.length)localStorage.setItem("riwaq_saved",JSON.stringify(left));
+  else localStorage.removeItem("riwaq_saved");
+}catch(e){}})();
   var KEY = "riwaq_reader_v1";
   var d = document.documentElement;
   var cfg = { size: 22, lh: 2.1, width: 760, font: "matn", theme: "light" };
   var stored = null;
   try { stored = localStorage.getItem(KEY); if (stored) { var s = JSON.parse(stored); for (var k in s) if (s[k] != null) cfg[k] = s[k]; } } catch (e) {}
-  if (!stored && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) cfg.theme = "dark";
+  /* الثيم المشترك: riwaq_theme يكسب؛ وإن غاب رُحّل إليه ثيم القارئ المحفوظ */
+  var sharedTheme = null;
+  try { sharedTheme = localStorage.getItem("riwaq_theme"); } catch (e) {}
+  if (sharedTheme === "dark" || sharedTheme === "light") cfg.theme = sharedTheme;
+  else if (stored && (cfg.theme === "dark" || cfg.theme === "light")) { try { localStorage.setItem("riwaq_theme", cfg.theme); } catch (e) {} }
+  else if (!stored && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) cfg.theme = "dark";
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+    try { localStorage.setItem("riwaq_theme", cfg.theme); } catch (e) {}
+  }
+  /* خط النسخ لا يُحمَّل في صفحات الأحاديث افتراضيًا؛ يُجلب فقط عند اختياره */
+  var naskhLoaded = false;
+  function ensureNaskh() {
+    if (naskhLoaded) return; naskhLoaded = true;
+    try {
+      var l = document.createElement("link"); l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap";
+      document.head.appendChild(l);
+    } catch (e) {}
+  }
   function apply() {
     d.style.setProperty("--hsize", cfg.size + "px");
     d.style.setProperty("--lh", cfg.lh);
     d.style.setProperty("--rwidth", cfg.width + "px");
+    if (cfg.font === "naskh") ensureNaskh();
     d.style.setProperty("--mfont", cfg.font === "ui" ? 'var(--ui)' : (cfg.font === "naskh" ? '"Noto Naskh Arabic","Amiri",serif' : 'var(--matn)'));
     d.setAttribute("data-theme", cfg.theme);
     var bs = document.querySelectorAll("[data-press]");
@@ -159,29 +201,87 @@
     }, "image/png");
   });
 
-  function saved() { try { return JSON.parse(localStorage.getItem("riwaq_saved") || "[]"); } catch (e) { return []; } }
+  /* المفضلة الموحدة riwaq_favs بنفس شكل التطبيق {b,n,s,ts} */
+  function favs() { try { var a = JSON.parse(localStorage.getItem("riwaq_favs") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function favRef() {
+    var id = acts ? acts.getAttribute("data-id") || "" : "";
+    var m = /^([a-z]+):([0-9]+(?:\.[0-9]+)?)$/.exec(id);
+    return m ? { b: m[1], n: /^[0-9]+$/.test(m[2]) ? parseInt(m[2], 10) : m[2] } : null;
+  }
   if (el("saveBtn")) {
-    var sv = el("saveBtn"), id = acts.getAttribute("data-id");
-    var on = saved().some(function (o) { return o.id === id; });
+    var sv = el("saveBtn"), ref = favRef();
+    var on = !!ref && favs().some(function (o) { return o.b === ref.b && String(o.n) === String(ref.n); });
     sv.textContent = on ? "محفوظ ✓" : "حفظ";
+    sv.setAttribute("aria-pressed", String(on));
     sv.addEventListener("click", function () {
-      var a = saved(), i = -1;
-      for (var j = 0; j < a.length; j++) if (a[j].id === id) { i = j; break; }
-      if (i >= 0) { a.splice(i, 1); sv.textContent = "حفظ"; }
-      else { a.push({ id: id, t: bookName() + " — حديث " + numAr(), u: location.href }); sv.textContent = "محفوظ ✓"; }
-      try { localStorage.setItem("riwaq_saved", JSON.stringify(a)); } catch (e) {}
+      if (!ref) return;
+      var a = favs(), i = -1;
+      for (var j = 0; j < a.length; j++) if (a[j].b === ref.b && String(a[j].n) === String(ref.n)) { i = j; break; }
+      if (i >= 0) { a.splice(i, 1); sv.textContent = "حفظ"; sv.setAttribute("aria-pressed", "false"); }
+      else {
+        a.unshift({ b: ref.b, n: ref.n, s: (matnText() || refLine()).slice(0, 90), ts: Date.now() });
+        sv.textContent = "محفوظ ✓"; sv.setAttribute("aria-pressed", "true");
+      }
+      try { localStorage.setItem("riwaq_favs", JSON.stringify(a)); } catch (e) {}
     });
   }
+  /* ملاحظة: نافذة حوار منسقة داخل الصفحة بدل prompt المتصفح */
   if (el("noteBtn")) el("noteBtn").addEventListener("click", function () {
-    var id = acts.getAttribute("data-id"), cur = "";
+    var btn = this, id = acts.getAttribute("data-id"), cur = "";
     try { cur = (JSON.parse(localStorage.getItem("riwaq_notes") || "{}"))[id] || ""; } catch (e) {}
-    var v = prompt("ملاحظتك على هذا الحديث (تُحفظ على جهازك فقط):", cur);
-    if (v === null) return;
-    var o = {};
-    try { o = JSON.parse(localStorage.getItem("riwaq_notes") || "{}"); } catch (e) {}
-    if (v.trim()) o[id] = v.trim(); else delete o[id];
-    try { localStorage.setItem("riwaq_notes", JSON.stringify(o)); } catch (e) {}
+    var back = document.createElement("div");
+    back.className = "note-back";
+    back.innerHTML =
+      '<div class="note-dialog" role="dialog" aria-modal="true" aria-labelledby="noteTitle">' +
+      '<h2 id="noteTitle">ملاحظتك على هذا الحديث</h2>' +
+      '<p class="note-hint">تُحفظ على جهازك فقط، ولا تُرسل إلى أي خادم.</p>' +
+      '<label class="note-lbl" for="noteText">الملاحظة</label>' +
+      '<textarea id="noteText" rows="5"></textarea>' +
+      '<div class="note-actions">' +
+      '<button type="button" class="btn primary" id="noteSave">حفظ</button>' +
+      (cur ? '<button type="button" class="btn" id="noteDel">حذف الملاحظة</button>' : '') +
+      '<button type="button" class="btn" id="noteCancel">إلغاء</button>' +
+      '</div></div>';
+    document.body.appendChild(back);
+    var ta = back.querySelector("#noteText");
+    ta.value = cur;
+    function close() {
+      document.removeEventListener("keydown", onKey, true);
+      back.remove();
+      if (btn && btn.focus) btn.focus();
+    }
+    function persist(v) {
+      var o = {};
+      try { o = JSON.parse(localStorage.getItem("riwaq_notes") || "{}"); } catch (e) {}
+      if (v && v.trim()) o[id] = v.trim(); else delete o[id];
+      try { localStorage.setItem("riwaq_notes", JSON.stringify(o)); } catch (e) {}
+      btn.textContent = o[id] ? "ملاحظة ✓" : "ملاحظة";
+      close();
+    }
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.key !== "Tab") return;
+      var f = back.querySelectorAll("textarea,button");
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    document.addEventListener("keydown", onKey, true);
+    back.addEventListener("click", function (e) { if (e.target === back) close(); });
+    back.querySelector("#noteSave").addEventListener("click", function () { persist(ta.value); });
+    back.querySelector("#noteCancel").addEventListener("click", close);
+    var del = back.querySelector("#noteDel");
+    if (del) del.addEventListener("click", function () { persist(""); });
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
   });
+  if (el("noteBtn")) {
+    try {
+      var _notes = JSON.parse(localStorage.getItem("riwaq_notes") || "{}");
+      if (_notes[acts.getAttribute("data-id")]) el("noteBtn").textContent = "ملاحظة ✓";
+    } catch (e) {}
+  }
 
   apply();
 })();

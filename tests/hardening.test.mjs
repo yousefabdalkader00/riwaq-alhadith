@@ -122,7 +122,7 @@ try { await api.fetchTimed("https://example.invalid/x"); } catch (e) { timedOut 
 ok("الجلب المعلّق يُلغى بالمهلة", timedOut);
 
 /* ---- تحميل متوازٍ محدود في ensureAllBooks (بند ٢) ---- */
-const allBlock = slice("async function ensureAllBooks(){", "\nfunction gradeClass(");
+const allBlock = slice("async function ensureAllBooks(onBook){", "\nfunction gradeClass(");
 {
   const books = Array.from({ length: 7 }, (_, i) => ({ id: "b" + i, name: "كتاب " + i }));
   const state = { books: {}, cached: {}, failedBooks: {} };
