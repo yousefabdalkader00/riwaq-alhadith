@@ -21,6 +21,8 @@ def local_refs(page):
     for ref in RE_REF.findall(page):
         if ref.startswith(("http://", "https://", "//", "mailto:", "tel:", "data:", "#", "javascript:")):
             continue
+        if "'" in ref or "+" in ref or "${" in ref:
+            continue  # قالب جافاسكربت داخل نص، ليس رابطاً ثابتاً
         path = urlsplit(ref).path
         if not path:
             continue
