@@ -38,8 +38,38 @@ jobs:
       - name: خطوط عربية للصورة
         run: |
           mkdir -p fonts
-          curl -sSL -o fonts/NotoNaskhArabic.ttf "https://github.com/google/fonts/raw/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf"
-          curl -sSL -o fonts/NotoKufiArabic.ttf "https://github.com/google/fonts/raw/main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf"
+          python3 - <<'PY'
+          import urllib.request, sys
+          FONTS = {
+              "fonts/NotoNaskhArabic.ttf": [
+                  "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf",
+                  "https://raw.githubusercontent.com/google/fonts/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf",
+              ],
+              "fonts/NotoKufiArabic.ttf": [
+                  "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf",
+                  "https://raw.githubusercontent.com/google/fonts/main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf",
+              ],
+          }
+          for out, urls in FONTS.items():
+              ok = False
+              for u in urls:
+                  try:
+                      with urllib.request.urlopen(u, timeout=60) as r:
+                          data = r.read()
+                  except Exception as e:
+                      print("fail", u, e)
+                      continue
+                  if len(data) > 100000 and data[:4] == b"\x00\x01\x00\x00":
+                      open(out, "wb").write(data)
+                      print("ok", out, len(data), u)
+                      ok = True
+                      break
+                  print("bad payload", len(data), u)
+              if not ok:
+                  sys.exit("font download failed: " + out)
+          PY
           ls -l fonts
 
       - name: تثبيت Pillow
