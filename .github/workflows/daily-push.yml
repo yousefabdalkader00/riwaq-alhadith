@@ -79,9 +79,6 @@ jobs:
               if not skip:
                   if now < target:
                       send_after = target.isoformat()
-                  elif now >= target + datetime.timedelta(hours=1):
-                      print("Too late today (after 13:00 Cairo) - skipping.")
-                      skip = 1
           else:
               delay = int(os.environ.get("TEST_DELAY", "0") or 0)
               if delay > 0:
