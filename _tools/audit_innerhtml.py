@@ -6,8 +6,8 @@
   escaped   — النص المدرج يمرّ على esc() أو textContent أو قيم ثابتة معروفة
   static    — قالب ثابت بلا أي قيمة متغيرة
   review    — فيه متغير غير ممرّر على esc() ويحتاج مراجعة يدوية
-يكتب tools/innerhtml-audit.md ويفشل لو ظهر موضع review جديد غير مسجّل في
-tools/innerhtml-allow.txt.
+يكتب _tools/innerhtml-audit.md ويفشل لو ظهر موضع review جديد غير مسجّل في
+_tools/innerhtml-allow.txt.
 """
 import os
 import re
@@ -15,8 +15,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["index.html", "next-app.js", "reader.js", "sharh-patch.js", "books.html"]
-ALLOW = os.path.join(ROOT, "tools", "innerhtml-allow.txt")
-OUT = os.path.join(ROOT, "tools", "innerhtml-audit.md")
+ALLOW = os.path.join(ROOT, "_tools", "innerhtml-allow.txt")
+OUT = os.path.join(ROOT, "_tools", "innerhtml-audit.md")
 
 
 def classify(line):
