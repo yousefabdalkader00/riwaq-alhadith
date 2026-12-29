@@ -44,7 +44,7 @@ const BOOKS = [
 ];
 const TOTAL_ROWS = 67284; /* احتياطي فقط: المصدر الواحد للأعداد counts.json (totals.with_text) ويُجلب في loadCounts؛ يبقى هذا الرقم لما يتعذّر الجلب (مثل file://) */
 let countsTotal=null,countsByBook=null,countsPromise=null; /* تُملأ من counts.json في loadCounts */
-const CACHE_VER = 16; /* سياسة الكاش: يُرفع مع أي تحديث لبيانات الكتب أو ملفات d-*.gz */
+const CACHE_VER = 17; /* ١٧: تغيّر تطبيع الهمزة على الواو والياء، فيلزم إعادة بناء h.norm المخزَّن */ /* سياسة الكاش: يُرفع مع أي تحديث لبيانات الكتب أو ملفات d-*.gz */
 const BASE=(typeof window!=="undefined"&&window.__RIWAQ_BASE)||"";
 const MATN_REF=/^(بمثله|نحوه|مثله|بمعناه|بنحو|بمثل حديث|بمثل هذا|مثل حديث|نحو حديث)/;
 
