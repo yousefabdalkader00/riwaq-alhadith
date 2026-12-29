@@ -30,16 +30,16 @@ jobs:
           fetch-depth: 1
 
       - name: إعادة توليد صفحات الأحاديث
-        run: python3 tools/regen_h.py --out h --meta matn --allow-h --confirm REPLACE-H
+        run: python3 _tools/regen_h.py --out h --meta matn --allow-h --confirm REPLACE-H
 
       - name: تحديث السايت ماب
-        run: python3 tools/gen_sitemaps.py --touch
+        run: python3 _tools/gen_sitemaps.py --touch
 
       - name: فحوصات الجودة
         run: |
-          python3 tools/test_matn_titles.py
-          python3 tools/check_h_links.py h
-          python3 tools/test_h_seo.py h
+          python3 _tools/test_matn_titles.py
+          python3 _tools/check_h_links.py h
+          python3 _tools/test_h_seo.py h
 
       - name: الالتزام بالناتج على نفس الفرع
         run: |

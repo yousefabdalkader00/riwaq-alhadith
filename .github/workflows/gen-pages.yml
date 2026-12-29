@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: فحص حارس المولّد
-        run: python3 tools/test_guards.py
+        run: python3 _tools/test_guards.py
       - name: Generate
         env:
           ONLY: ${{ github.event.inputs.only }}
@@ -50,7 +50,7 @@ jobs:
           CONFIRM: ${{ github.event.inputs.confirm }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
         run: |
-          python3 tools/gen_pages.py --out "$OUT_DIR" --only "$ONLY"
+          python3 _tools/gen_pages.py --out "$OUT_DIR" --only "$ONLY"
       - name: Commit
         if: ${{ github.event.inputs.dry_run != 'true' }}
         env:

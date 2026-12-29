@@ -21,23 +21,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: منع الملفات الداخلية في الجذر (P0-١)
+        run: python3 _tools/check_public_clean.py
       - name: حارس المولّد
-        run: python3 tools/test_guards.py
+        run: python3 _tools/test_guards.py
       - name: تطابق الأعداد
-        run: python3 tools/counts.py --check
+        run: python3 _tools/counts.py --check
       - name: اختبارات البحث
-        run: node tests/search.test.mjs
+        run: node _tests/search.test.mjs
       - name: اختبارات الفلاتر (بند ١٩)
-        run: node tests/filters.test.mjs
+        run: node _tests/filters.test.mjs
       - name: اختبارات مسار الموضوع (بند ٢٢)
-        run: node tests/topic-progress.test.mjs
+        run: node _tests/topic-progress.test.mjs
       - name: حراس واجهة النتائج
-        run: node tests/ui-guards.test.mjs
+        run: node _tests/ui-guards.test.mjs
       - name: فحص الروابط
-        run: python3 tools/check_links.py --sample 800
+        run: python3 _tools/check_links.py --sample 800
       - name: تطابق رقم النسخة
-        run: python3 tools/bump_version.py --check
+        run: python3 _tools/bump_version.py --check
       - name: خرائط الموقع محدّثة
-        run: python3 tools/gen_sitemaps.py --check
+        run: python3 _tools/gen_sitemaps.py --check
       - name: جرد innerHTML
-        run: python3 tools/audit_innerhtml.py
+        run: python3 _tools/audit_innerhtml.py

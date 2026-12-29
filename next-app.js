@@ -53,6 +53,7 @@ const DIACRITICS = /[ً-ْٰـ]/g;
 function normalize(s){
   return String(s==null?"":s).replace(DIACRITICS,"")
     .replace(/[أإآٱ]/g,"ا").replace(/ء/g,"ا")
+    .replace(/[ؤئ]/g,"") /* الهمزة على الواو أو الياء تُطوى: «مسؤول» و«مسئول» تصيران «مسول» */
     .replace(/ة/g,"ه").replace(/ى/g,"ي")
     .replace(/[^ء-غف-ي٠-٩0-9\s]/g," ")
     .replace(/\s+/g," ").trim();
@@ -65,6 +66,7 @@ function normalizeWithMap(s){
     if((code>=0x64B&&code<=0x652)||code===0x670||code===0x640) continue; // تشكيل وتطويل
     if(c==="أ"||c==="إ"||c==="آ"||c==="ٱ") c="ا";
     else if(c==="ء") c="ا";
+    else if(c==="ؤ"||c==="ئ") continue; // الهمزة على واو/ياء تُطوى مثل normalize تمامًا
     else if(c==="ة") c="ه";
     else if(c==="ى") c="ي";
     if(!/[ء-غف-ي٠-٩0-9\s]/.test(c)) c=" ";
@@ -82,7 +84,7 @@ const TOPIC_RE_CACHE={};
    والكلمة التي فيها تاء مربوطة تُطابق على نص يحفظ «ة» حتى لا تختلط «العمرة» بـ«عمره». */
 function normKeepTa(s){
   return String(s||"").replace(DIACRITICS,"")
-    .replace(/[أإآٱ]/g,"ا").replace(/ء/g,"ا").replace(/ى/g,"ي")
+    .replace(/[أإآٱ]/g,"ا").replace(/ء/g,"ا").replace(/[ؤئ]/g,"").replace(/ى/g,"ي")
     .replace(/[^ء-غف-ي٠-٩0-9\s]/g," ").replace(/\s+/g," ").trim();
 }
 const T_SUF4="(?:$|\\s|ا|ه|ات|ين|ون|ان|ها|هم|هن|هما|كم|ك|نا|تين|يه|وا)";

@@ -8,7 +8,8 @@
       "with_text": 7580,
       "empty": 9,
       "pages": 7589,
-      "chapter_pages": 97
+      "chapter_pages": 97,
+      "gap_pages": 0
     },
     "muslim": {
       "name": "صحيح مسلم",
@@ -17,7 +18,8 @@
       "with_text": 7360,
       "empty": 203,
       "pages": 7563,
-      "chapter_pages": 57
+      "chapter_pages": 57,
+      "gap_pages": 0
     },
     "abudawud": {
       "name": "سنن أبي داود",
@@ -26,7 +28,8 @@
       "with_text": 5272,
       "empty": 2,
       "pages": 5274,
-      "chapter_pages": 43
+      "chapter_pages": 43,
+      "gap_pages": 0
     },
     "tirmidhi": {
       "name": "سنن الترمذي",
@@ -35,7 +38,8 @@
       "with_text": 3924,
       "empty": 74,
       "pages": 3998,
-      "chapter_pages": 49
+      "chapter_pages": 49,
+      "gap_pages": 0
     },
     "nasai": {
       "name": "سنن النسائي",
@@ -44,7 +48,8 @@
       "with_text": 5679,
       "empty": 86,
       "pages": 5765,
-      "chapter_pages": 51
+      "chapter_pages": 51,
+      "gap_pages": 0
     },
     "ibnmajah": {
       "name": "سنن ابن ماجه",
@@ -53,7 +58,8 @@
       "with_text": 4338,
       "empty": 5,
       "pages": 4343,
-      "chapter_pages": 38
+      "chapter_pages": 38,
+      "gap_pages": 0
     },
     "malik": {
       "name": "موطأ مالك",
@@ -62,7 +68,8 @@
       "with_text": 1829,
       "empty": 29,
       "pages": 1858,
-      "chapter_pages": 61
+      "chapter_pages": 61,
+      "gap_pages": 0
     },
     "ahmed": {
       "name": "مسند أحمد",
@@ -71,7 +78,8 @@
       "with_text": 27757,
       "empty": 11,
       "pages": 27728,
-      "chapter_pages": 0
+      "chapter_pages": 0,
+      "gap_pages": 10
     },
     "darimi": {
       "name": "سنن الدارمي",
@@ -80,7 +88,8 @@
       "with_text": 3545,
       "empty": 0,
       "pages": 3536,
-      "chapter_pages": 0
+      "chapter_pages": 0,
+      "gap_pages": 10
     }
   },
   "totals": {
@@ -90,8 +99,9 @@
     "empty": 419,
     "pages": 67654,
     "chapter_pages": 396,
+    "gap_pages": 20,
     "duplicate_numbers": 49,
     "duplicate_rows": 49,
-    "static_pages": 68050
+    "static_pages": 68070
   }
 }

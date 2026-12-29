@@ -1,0 +1,19 @@
+# مواضع innerHTML المصنّفة "review" وتم فحصها يدويًا.
+# السبب في كل سطر: القيمة المُدرجة إما رقم داخلي (arNum/عدّ) أو جزء HTML
+# بُني في مكان آخر مع esc() على نصوص المستخدم (الوسوم وأسماء القوائم والملاحظات).
+next-app.js:537
+next-app.js:974
+next-app.js:1024
+next-app.js:1133
+next-app.js:1138
+next-app.js:1403
+next-app.js:1665
+next-app.js:1682
+next-app.js:1836
+next-app.js:1885
+next-app.js:1966
+next-app.js:2209
+next-app.js:2226
+index.html:3360
+index.html:3605
+next-app.js:2279
