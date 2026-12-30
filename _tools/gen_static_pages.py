@@ -49,6 +49,28 @@ def targets():
     return out
 
 
+BASE_404 = '<base href="/riwaq-alhadith/">\n'
+
+
+def fix_404(path):
+    """صفحة 404 تُخدَم لأي مسار مفقود، فمساراتها كانت مطلقة.
+
+    نجعلها نسبية مع <base href> لجذر الموقع: تعمل من أي عمق، وتصير مثل بقية
+    الصفحات الثابتة (وهو ما يفحصه workflow توحيد الصفحات).
+    """
+    s = open(path, encoding="utf-8").read()
+    if "/riwaq-alhadith/" not in s:
+        return s, s
+    orig = s
+    if '<base href="/riwaq-alhadith/">' in s:
+        return orig, orig
+    s = s.replace('href="/riwaq-alhadith/', 'href="').replace('src="/riwaq-alhadith/', 'src="')
+    s = s.replace('action="/riwaq-alhadith/', 'action="')
+    if "<base " not in s:
+        s = re.sub(r"(<head[^>]*>)", r"\1\n" + BASE_404, s, count=1)
+    return orig, s
+
+
 def transform(path):
     s = open(path, encoding="utf-8").read()
     orig = s
@@ -85,6 +107,14 @@ def transform(path):
     s = s.replace("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                   "style-src 'self' 'unsafe-inline'")
     s = s.replace("font-src 'self' https://fonts.gstatic.com data:", "font-src 'self' data:")
+
+    # ٤ج) P1-5: توضيح أن رقم الموضوع يحسب كل ألفاظه لا الكلمة الواحدة
+    if os.path.basename(path).startswith("topic-t") and "lead-note" not in s:
+        s = re.sub(r'(<p class="lead">.*?</p>)',
+                   r'\1\n<p class="lead-note" style="font-size:14px;opacity:.85;margin-top:-4px">'
+                   r'الرقم أعلاه يحسب كل ألفاظ الموضوع مجتمعة، لا الكلمة الواحدة، '
+                   r'ولهذا يختلف عن عدد نتائج البحث عن الكلمة نفسها داخل التطبيق.</p>',
+                   s, count=1, flags=re.S)
 
     # ٥) الهيدر: نحفظ شريط التنقل إن وُجد، ونبدّل الهيدر القديم بهيدر التطبيق
     crumb = ""
@@ -132,8 +162,9 @@ def main():
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     changed = 0
-    for p in targets():
-        orig, new = transform(p)
+    p404 = os.path.join(ROOT, "404.html")
+    for p in targets() + ([p404] if os.path.exists(p404) else []):
+        orig, new = (fix_404(p) if p.endswith("404.html") else transform(p))
         if new != orig:
             changed += 1
             if not args.check:
