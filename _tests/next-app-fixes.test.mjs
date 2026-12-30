@@ -41,16 +41,18 @@ ok("طلب الفتح نفسه أثناء التحميل يرجع الوعد ا�
 ok("hashchange يتجاهل الحديث المعروض أصلًا",
   src.includes("String(state.direct)===String(dl[1])"));
 
-/* ---- ٤) نتائج تدريجية: محاكاة runSearch+ensureAllBooks بكتب تكتمل عكس الترتيب ---- */
+/* ---- ٤) البحث الشامل: الكتب الناقصة تُستكمل أولًا ثم رسم واحد ----
+   تغيّر الشرط ٣٠ ديسمبر: ممنوع تتغيّر النتايج تحت إيد المستخدم، فمفيش رسم
+   تدريجي ولا طبقة حاجبة — حالة هادئة داخل مساحة النتائج ورسم واحد في الآخر. */
 {
   const block = slice("let searchSeq=0;", "\nfunction gradeClass(");
   const books = ["bukhari", "muslim", "malik", "darimi"].map((id) => ({ id, name: id }));
   const state = { scope: "all", query: "النية", tab: "all", currentBook: null, books: {}, cached: {}, failedBooks: {} };
   const snapshots = [];
-  let overlayShown = 0;
+  let overlayShown = 0, progress = [];
   const cntEl = { textContent: "" };
-  const documentStub = { getElementById: (id) => (id === "cnt" ? cntEl : { scrollIntoView() {} }) };
-  const delays = { bukhari: 40, muslim: 30, malik: 20, darimi: 10 }; // الأبطأ أولًا في الترتيب
+  const documentStub = { getElementById: (id) => (id === "cnt" ? cntEl : { textContent: "", scrollIntoView() {}, remove() {} }) };
+  const delays = { bukhari: 40, muslim: 30, malik: 20, darimi: 10 };
   const { runSearch } = new Function(
     "BOOKS", "state", "loadBook", "showOverlay", "setOverlay", "hideOverlay",
     "refreshHomeStats", "updateCards", "ensureSharhPatch", "arNum", "refreshList", "document",
@@ -59,20 +61,19 @@ ok("hashchange يتجاهل الحديث المعروض أصلًا",
     async (b) => { await new Promise((r) => setTimeout(r, delays[b.id])); state.books[b.id] = [{ n: 1 }]; },
     () => { overlayShown++; }, () => {}, () => {}, () => {}, () => {},
     async () => {}, arNum,
-    // refreshList الحقيقية تعيد الحساب بترتيب BOOKS؛ هنا نلتقط لقطة بالترتيب نفسه
     () => { snapshots.push(books.filter((b) => state.books[b.id]).map((b) => b.id).join(",")); cntEl.textContent = "نتائج"; },
     documentStub);
   await runSearch(true);
-  ok("النتائج ظهرت تدريجيًا قبل اكتمال الكتب كلها",
-    snapshots.length >= 4 && snapshots[0] !== "bukhari,muslim,malik,darimi");
-  ok("اللقطة النهائية كاملة وبترتيب الكتب الثابت",
-    snapshots[snapshots.length - 1] === "bukhari,muslim,malik,darimi");
-  ok("لا طبقة حاجبة أثناء البحث التدريجي", overlayShown === 0);
+  ok("مفيش رسم للنتائج قبل اكتمال الكتب كلها", snapshots.length === 1);
+  ok("الرسم الوحيد بعد اكتمال الكتب وبترتيب BOOKS الثابت",
+    snapshots[0] === "bukhari,muslim,malik,darimi");
+  ok("لا طبقة حاجبة أثناء البحث", overlayShown === 0);
   ok("كل كتاب حُمّل مرة واحدة", Object.keys(state.books).length === 4);
+  ok("البحث بيمرّر وضع quiet لـensureAllBooks", block.includes("{quiet:true"));
 }
 /* ensureAllBooks بلا callback (الموضوعات) تُبقي الطبقة الحاجبة كما كانت */
 {
-  const block = slice("async function ensureAllBooks(onBook){", "\nfunction gradeClass(");
+  const block = slice("async function ensureAllBooks(onBook,opts){", "\nfunction gradeClass(");
   const books = [{ id: "a", name: "أ" }];
   const state = { books: {}, cached: {}, failedBooks: {} };
   let shown = 0, hidden = 0;
