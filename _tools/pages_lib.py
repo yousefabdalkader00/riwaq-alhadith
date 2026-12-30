@@ -116,6 +116,78 @@ def page_key(n):
     return s.replace(".", "-")
 
 
+# ==================== الشروح (OpenITI) ====================
+# النص من نفس خريطة sharh-patch.js ونفس المصادر، ويُخزَّن في d-sharhtext.json.gz
+# المولَّد بـ_tools/gen_sharhtext.py. الصفحة تحمل الشرح كاملًا مطويًّا (details)
+# فيقرأه محرك البحث بلا جافاسكربت، ولا يحتاج الزائر جلبًا عند الفتح.
+SHARH_FILE = os.path.join(ROOT, "d-sharhtext.json.gz")
+SHARH_DATA = None
+SHARH_SRC = None
+
+
+def _sharh_sources():
+    """عنوان الشرح ومصدره ورابطه من sharh-patch.js — مصدر واحد للحقيقة."""
+    global SHARH_SRC
+    if SHARH_SRC is not None:
+        return SHARH_SRC
+    SHARH_SRC = {}
+    path = os.path.join(ROOT, "sharh-patch.js")
+    if not os.path.exists(path):
+        return SHARH_SRC
+    src = open(path, encoding="utf-8").read()
+    for m in re.finditer(r"^    ([a-z]+): \{\n(.*?)^    \}", src, re.S | re.M):
+        bid, body = m.group(1), m.group(2)
+        def grab(key):
+            mm = re.search(key + r': "([^"]*)"', body)
+            return mm.group(1) if mm else ""
+        SHARH_SRC[bid] = {"title": grab("title"), "btn": grab("btn"), "src": grab("src"), "url": grab("url")}
+    return SHARH_SRC
+
+
+def load_sharh():
+    global SHARH_DATA
+    if SHARH_DATA is None:
+        SHARH_DATA = {}
+        if os.path.exists(SHARH_FILE):
+            with gzip.open(SHARH_FILE, "rt", encoding="utf-8") as f:
+                SHARH_DATA = json.load(f)
+    return SHARH_DATA
+
+
+def sharh_of(bid, n):
+    """فقرات شرح الحديث أو [] إن لم يكن له شرح متحقق."""
+    data = load_sharh()
+    book = data.get(bid) or {}
+    key = str(int(n)) if isinstance(n, float) and n.is_integer() else str(n)
+    return book.get(key) or []
+
+
+def render_sharh(bid, n):
+    """قسم الشرح المطويّ داخل صفحة الحديث (محتوى حقيقي، بلا جافاسكربت)."""
+    paras = sharh_of(bid, n)
+    if not paras:
+        return ""
+    meta = _sharh_sources().get(bid) or {}
+    title = meta.get("title") or "شرح الحديث"
+    btn = meta.get("btn") or "الشرح"
+    src = meta.get("src") or ""
+    url = meta.get("url") or ""
+    body = "".join("<p>%s</p>" % esc(p) for p in paras)
+    link = (' <a href="%s" target="_blank" rel="noopener">النص الكامل في OpenITI</a>' % esc(url)) if url else ""
+    return (
+        '\n  <section class="sharh-sec">\n'
+        '    <details class="sharh">\n'
+        '      <summary>%s</summary>\n'
+        '      <div class="sharh-box">\n'
+        '        <h4>%s</h4>\n'
+        '        <div class="fb-text">%s</div>\n'
+        '        <div class="fb-note">%s%s</div>\n'
+        '      </div>\n'
+        '    </details>\n'
+        '  </section>\n'
+    ) % (esc(btn), esc(title), body, esc(src), link)
+
+
 # ==================== تحميل البيانات ====================
 def _fetch(url, cache_dir, name):
     path = os.path.join(cache_dir, name)
@@ -461,6 +533,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '%s'
         '    </div>\n'
         '  </article>\n'
+        '%s\n'
         '\n'
         '  <div class="actions" id="acts" data-id="%s:%s" data-book="%s" data-num="%s" data-issue="%s"></div>\n'
         '\n'
@@ -476,7 +549,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
     ) % (
         esc(title), esc(desc), robots, canon, esc(name), esc(title), esc(desc), canon, site, share,
         _jsonld(bid, book, n_ar, canon, desc, headline=title.rsplit(" | ", 1)[0]), esc(name), crumb, esc(book), n_ar, esc(book), n_ar,
-        esc(text), notice, grades, src, bid, esc(str(n)), esc(book), n_ar, esc(issue), prev_html, next_html)
+        esc(text), notice, grades, src, render_sharh(bid, n), bid, esc(str(n)), esc(book), n_ar, esc(issue), prev_html, next_html)
 
 
 def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE, name=NAME, ci=0):
