@@ -54,16 +54,9 @@
     try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
     try { localStorage.setItem("riwaq_theme", cfg.theme); } catch (e) {}
   }
-  /* خط النسخ لا يُحمَّل في صفحات الأحاديث افتراضيًا؛ يُجلب فقط عند اختياره */
-  var naskhLoaded = false;
-  function ensureNaskh() {
-    if (naskhLoaded) return; naskhLoaded = true;
-    try {
-      var l = document.createElement("link"); l.rel = "stylesheet";
-      l.href = "https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap";
-      document.head.appendChild(l);
-    } catch (e) {}
-  }
+  /* الخطوط صارت محلية (fonts.css) ولا طلب لأي جهة خارجية؛ خط النسخ متاح
+     في نفس الملف ويُحمَّل عند أول استخدام فعلي. */
+  function ensureNaskh() {}
   function apply() {
     d.style.setProperty("--hsize", cfg.size + "px");
     d.style.setProperty("--lh", cfg.lh);
@@ -140,18 +133,46 @@
   var thBtn = el("themeBtn");
   if (thBtn) thBtn.addEventListener("click", function () { cfg.theme = cfg.theme === "dark" ? "light" : "dark"; save(); apply(); });
 
-  function matnText() { var m = document.querySelector(".matn"); return m ? m.textContent.replace(/\s+/g, " ").trim() : ""; }
+  /* المتن وحده: صفحة الحديث تعرض المتن أولًا والسند مطويًا، فالنسخ والصورة
+     والمقتطف المحفوظ تُبنى على المتن لا على السند (P1-1, P1-2, P2-4). */
+  function matnText() {
+    var m = document.querySelector(".matn");
+    var t = m ? m.textContent.replace(/\s+/g, " ").trim() : "";
+    if (!t) { var i = document.querySelector(".isnad-t"); t = i ? i.textContent.replace(/\s+/g, " ").trim() : ""; }
+    return t;
+  }
+  function isnadText() {
+    var i = document.querySelector(".isnad-t");
+    return i ? i.textContent.replace(/\s+/g, " ").trim() : "";
+  }
   function bookName() { return acts ? acts.getAttribute("data-book") : ""; }
   function numAr() { return acts ? acts.getAttribute("data-num") : ""; }
   function refLine() { return bookName() + " — حديث " + numAr(); }
 
+  /* النسخ لا يكذب: لا يُعلن النجاح إلا إذا نجح فعلًا (P1-3) */
   function copy(txt, btn) {
-    var done = function () { var o = btn.textContent; btn.textContent = "تم النسخ ✓"; setTimeout(function () { btn.textContent = o; }, 1400); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
-    else { var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove(); done(); }
+    var o = btn ? btn.textContent : "";
+    function ok() { if (!btn) return; btn.textContent = "تم النسخ ✓"; setTimeout(function () { btn.textContent = o; }, 1400); }
+    function fail() { if (!btn) return; btn.textContent = "تعذّر النسخ — حدّد النص يدويًا"; setTimeout(function () { btn.textContent = o; }, 2800); }
+    function legacy() {
+      var t = document.createElement("textarea");
+      t.value = txt; t.setAttribute("readonly", "");
+      t.style.position = "fixed"; t.style.top = "-1000px"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      var done = false;
+      try { done = document.execCommand("copy"); } catch (e) { done = false; }
+      t.remove();
+      if (done) ok(); else fail();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok, legacy);
+    } else legacy();
   }
   if (el("copyBtn")) el("copyBtn").addEventListener("click", function () { copy(matnText(), this); });
-  if (el("copyRefBtn")) el("copyRefBtn").addEventListener("click", function () { copy(matnText() + "\n\n" + refLine() + "\n" + location.href, this); });
+  if (el("copyRefBtn")) el("copyRefBtn").addEventListener("click", function () {
+    var full = [matnText(), isnadText()].filter(Boolean).join("\n\n");
+    copy(full + "\n\n" + refLine() + "\n" + location.href, this);
+  });
 
   if (el("shareBtn")) el("shareBtn").addEventListener("click", function () {
     var self = this;
@@ -159,7 +180,8 @@
     else if (navigator.clipboard) { navigator.clipboard.writeText(location.href); self.textContent = "تم نسخ الرابط ✓"; setTimeout(function () { self.textContent = "مشاركة"; }, 1400); }
   });
 
-  if (el("cardBtn")) el("cardBtn").addEventListener("click", function () {
+  /* صورة الحديث: تُرسم من المتن بعد جاهزية خط أميري، لا قبله (P1-2) */
+  function drawCard() {
     var t = matnText(), W = 1080, H = 1080, c = document.createElement("canvas");
     c.width = W; c.height = H;
     var x = c.getContext("2d");
@@ -199,6 +221,14 @@
       var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "hadith-" + numAr() + ".png"; a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     }, "image/png");
+  }
+  if (el("cardBtn")) el("cardBtn").addEventListener("click", function () {
+    var btn = this;
+    function run() { btn.removeAttribute("aria-busy"); drawCard(); }
+    btn.setAttribute("aria-busy", "true");
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(run, run);
+    } else run();
   });
 
   /* المفضلة الموحدة riwaq_favs بنفس شكل التطبيق {b,n,s,ts} */
@@ -282,6 +312,19 @@
       if (_notes[acts.getAttribute("data-id")]) el("noteBtn").textContent = "ملاحظة ✓";
     } catch (e) {}
   }
+
+  /* زر نسخ السند داخل الطوية: النسخ الافتراضي صار للمتن وحده */
+  (function () {
+    var box = document.querySelector(".isnad"), sum = box && box.querySelector("summary");
+    if (!sum) return;
+    var cb = document.createElement("button");
+    cb.type = "button"; cb.className = "isnad-copy"; cb.textContent = "نسخ السند";
+    sum.appendChild(cb);
+    cb.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      copy(isnadText(), cb);
+    });
+  })();
 
   apply();
 })();

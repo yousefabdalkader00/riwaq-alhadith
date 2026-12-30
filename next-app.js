@@ -486,10 +486,20 @@ async function loadBookInner(book,force,quiet){
       idbSet(book.id,{v:CACHE_VER,data:parsed});
     }
     if(!parsed){
-      const txt=await fetchWithProgress(book.url,(got,total)=>{
-        if(total){state.loading[book.id]=Math.round(got/total*100);updateCards();setOverlay("تحميل "+book.name,fmtBytes(got)+" من "+fmtBytes(total),Math.round(got/total*100));}
-        else setOverlay("تحميل "+book.name,fmtBytes(got),-1);
-      });
+      /* احتياطي محلي (P3-4): لو تعطّلت الشبكة الخارجية يُقرأ الكتاب من نسخة
+         مضغوطة داخل الموقع، بنفس بيانات المصدر المثبّت أعلاه. المصدر الخارجي
+         يبقى الأساس؛ والنسخة المحلية لا تُستخدم إلا عند فشله. */
+      let txt=null;
+      try{
+        txt=await fetchWithProgress(book.url,(got,total)=>{
+          if(total){state.loading[book.id]=Math.round(got/total*100);updateCards();setOverlay("تحميل "+book.name,fmtBytes(got)+" من "+fmtBytes(total),Math.round(got/total*100));}
+          else setOverlay("تحميل "+book.name,fmtBytes(got),-1);
+        });
+      }catch(e){
+        if(book.src!=="fawaz")throw e;
+        setOverlay("تحميل "+book.name,"تعذّر الوصول إلى المصدر الخارجي، نقرأ نسخة الموقع",-1);
+        txt=await fetchGz(["d-"+book.id+".gz"]);
+      }
       setOverlay("تجهيز "+book.name,"",-1);
       await tick();
       parsed=parseBook(book,JSON.parse(txt));

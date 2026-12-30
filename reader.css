@@ -470,3 +470,81 @@ html[data-theme="dark"] .sharh-box h4 {
 html[data-theme="dark"] .sharh-box .fb-note a {
   color: var(--gold-soft);
 }
+
+/* ===== 2026-12-30: متن أولًا والسند مطويًا (P1-1)، وروابط قريبة (P3-6) ===== */
+.isnad {
+  margin: 6px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--field);
+}
+.isnad > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 11px 14px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soft);
+  font-family: var(--ui);
+}
+.isnad > summary::-webkit-details-marker { display: none; }
+.isnad > summary::before {
+  content: "▾";
+  font-size: 12px;
+  color: var(--gold);
+  transition: transform .15s ease;
+}
+.isnad[open] > summary::before { transform: rotate(180deg); }
+.isnad > summary .isnad-copy {
+  margin-inline-start: auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--soft);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-family: var(--ui);
+  cursor: pointer;
+  min-height: 32px;
+}
+.isnad-t {
+  font-family: var(--matn);
+  font-size: calc(var(--hsize) - 3px);
+  line-height: calc(var(--lh) - .2);
+  color: var(--soft);
+  padding: 0 14px 13px;
+  text-align: justify;
+}
+.note-grade {
+  margin: 10px 0 4px;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: var(--soft);
+  border-inline-start: 3px solid var(--gold-soft);
+  padding-inline-start: 10px;
+}
+.near { margin-top: 16px; }
+.near h2 {
+  font-family: var(--ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--soft);
+  margin: 0 0 8px;
+}
+.near-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.near-list a {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 13.5px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: var(--shadow-1);
+}
+body.focus .near { display: none; }
