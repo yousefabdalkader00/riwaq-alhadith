@@ -888,8 +888,19 @@ async function runSearch(userGo){
        ما تتم كل الكتب: مفيش نتائج بتتغيّر تحت إيد القارئ وهو بيتصفح. */
     const missing=BOOKS.filter(b=>!state.books[b.id]);
     if(missing.length){
+      /* الأداء: تُرسم النتائج من الكتب المحمّلة فورًا، ثم تُستكمل الكتب
+         واحدًا واحدًا مع إعادة الرسم بعد كل كتاب. مطابقة كل كتاب لا تتغيّر،
+         والمجموع النهائي هو نفسه؛ الفرق أن أول نتيجة تظهر بعد أول كتاب
+         بدل انتظار الكتب التسعة كلها. */
+      refreshList();
       searchPending(0,missing.length);
-      await ensureAllBooks(null,{quiet:true,onProgress:(done,total)=>{
+      await ensureAllBooks((b,done,total)=>{
+        if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
+        const y=window.scrollY;
+        refreshList();
+        searchPending(done,total);
+        try{window.scrollTo(0,y);}catch(e){}
+      },{quiet:true,onProgress:(done,total)=>{
         if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
         searchPending(done,total);
       }});
@@ -904,16 +915,19 @@ async function runSearch(userGo){
 
 /* حالة هادئة داخل مساحة النتائج بدل الطبقة الحاجبة وبدل تعديل الأعداد */
 function searchPending(done,total){
-  const listEl=document.getElementById("list");
-  const cnt=document.getElementById("cnt");
-  if(cnt)cnt.textContent="";
-  if(!listEl)return;
+  /* التنبيه خارج #list حتى لا يُمسح مع إعادة رسم النتائج التقدمية */
+  const meta=document.getElementById("rmeta");
+  if(!meta)return;
   let box=document.getElementById("searchPending");
   if(!box){
-    listEl.innerHTML='<div class="load-note" id="searchPending" role="status" aria-live="polite">'+
-      '<span class="ln-t">بنجهّز البحث في الكتب التسعة…</span>'+
-      '<span class="ln-p" id="searchPendingP"></span></div>';
-    box=document.getElementById("searchPending");
+    box=document.createElement("div");
+    box.className="load-note";
+    box.id="searchPending";
+    box.setAttribute("role","status");
+    box.setAttribute("aria-live","polite");
+    box.innerHTML='<span class="ln-t">بنجهّز البحث في الكتب التسعة…</span> '+
+      '<span class="ln-p" id="searchPendingP"></span>';
+    meta.appendChild(box);
   }
   const p=document.getElementById("searchPendingP");
   if(p)p.textContent=done?arNum(done)+" من "+arNum(total):"";
