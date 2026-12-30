@@ -2,9 +2,22 @@ name: التنبيه اليومي بحديث
 
 on:
   schedule:
-    - cron: "3 6 * * *"
-    - cron: "3 7 * * *"
-    - cron: "3 8 * * *"
+    # جيت هاب بيأخر التشغيلات المجدولة ساعات (وصل التأخير ١٠ ساعات).
+    # فبنشغّل الوركفلو كل ساعتين على مدار اليوم؛ أول تشغيل يوصل قبل ١٢ الظهر
+    # بيسجّل الإرسال عند OneSignal على ١٢:٠٠ بتوقيت القاهرة بالظبط (send_after)،
+    # والباقي بيتخطّى لأن فيه تشغيل سابق في نفس اليوم. التوقيت هنا UTC = القاهرة - 2.
+    - cron: "3 22 * * *"   # 00:03 القاهرة
+    - cron: "3 0 * * *"   # 02:03 القاهرة
+    - cron: "3 2 * * *"   # 04:03 القاهرة
+    - cron: "3 4 * * *"   # 06:03 القاهرة
+    - cron: "3 6 * * *"   # 08:03 القاهرة
+    - cron: "3 8 * * *"   # 10:03 القاهرة
+    - cron: "3 10 * * *"   # 12:03 القاهرة
+    - cron: "3 12 * * *"   # 14:03 القاهرة
+    - cron: "3 14 * * *"   # 16:03 القاهرة
+    - cron: "3 16 * * *"   # 18:03 القاهرة
+    - cron: "3 18 * * *"   # 20:03 القاهرة
+    - cron: "3 20 * * *"   # 22:03 القاهرة
   workflow_dispatch:
     inputs:
       test_subscription_id:
@@ -97,7 +110,7 @@ jobs:
           send_after = ""
           if event == "schedule":
               # نسخ احتياطية: أول جوب ناجح في اليوم هو اللي يبعت
-              api = "https://api.github.com/repos/" + os.environ["REPO"] + "/actions/workflows/daily-push.yml/runs?event=schedule&per_page=20"
+              api = "https://api.github.com/repos/" + os.environ["REPO"] + "/actions/workflows/daily-push.yml/runs?event=schedule&per_page=50"
               rq = urllib.request.Request(api, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
               runs = json.load(urllib.request.urlopen(rq, timeout=30))["workflow_runs"]
               for r in runs:
