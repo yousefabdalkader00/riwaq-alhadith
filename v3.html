@@ -15,6 +15,13 @@
 @font-face{font-family:'Naskh';font-weight:400;font-display:swap;src:url('fonts/noto-naskh-arabic-400-arabic.woff2') format('woff2')}
 body.night{--cream:#0E1526;--card:#151F33;--line:#2B3A55;--ink:#EAE5D8;--mut:#B0A48B;--gold-l:#E9CD7E;--chipbg:#1C2840;--gold:#D8B551}
 body.night .hcard,body.night .verse{box-shadow:none}
+body.night .icons .ic .c{background:#22304C;border-color:#3B4C6B}
+body.night .icons .ic .c svg{color:#E9CD7E}
+body.night .bcard .c{background:#22304C;border-color:#3B4C6B}
+body.night .row .n{background:#22304C;border-color:#3B4C6B}
+body.night .sbox{background:#182339;border-color:#33425C}
+body.night .tab{border-top:1px solid #22304C}
+
 :root{--navy:#16233F;--chipbg:#FBF3DF;--navy2:#1B2B4C;--gold:#C9A227;--gold-l:#E4C46B;--cream:#F8F4EA;--card:#FFFDF8;--line:#E7DCC2;--ink:#22304A;--mut:#8C7A50}
 *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
 html,body{margin:0;padding:0}
@@ -224,18 +231,38 @@ function chapterOf(k,n){
   for (let i=0;i<chs.length;i++){ if (n >= chs[i][1] && n <= chs[i][2]) return chs[i][0]; }
   return '';
 }
-function matnSplit(k,n,text){
-  if (!MATN || !MATN[k]) return null;
-  const o = Number(MATN[k][String(Number(n)-1)]);
-  if (o>0 && o < text.length-20){
-    let m = text.slice(o);
-    const q = m.search(/["«\u201c]/);
-    if (q > 0 && q < 90) m = m.slice(q+1);
-    m = m.replace(/^[\s\u200e\u200f:"«»\u201c\u201d]+/,'');
-    return {isnad:text.slice(0,o), matn:m};
+function matnHeur(t){
+  const CH=/^(?:وَحَدَّثَنَا|وَحَدَّثَنِي|حَدَّثَنَا|حَدَّثَنِي|حَدَّثَنَاهُ|أَخْبَرَنَا|أَخْبَرَنِي|أَخْبَرَنَاهُ|عَنْ|عَنِ|قَالَ|قَالَتْ|قَالُوا|يَقُولُ|تَقُولُ|سَمِعْتُ|سَمِعَ)[^،:.]{0,70}[،:.]\s*/;
+  const STOP=/^أَنَّ\s+(رَسُولَ|النَّبِيَّ|نَبِيَّ)/;
+  let s=t,g=0;
+  while(g++<14){ if(STOP.test(s))break; const m=s.match(CH); if(!m)break; const rest=s.slice(m[0].length); if(rest.length<60)break; s=rest; }
+  if(/^(عَنْ|عَنِ)\s/.test(s)){
+    const qi2=s.search(/\b(قَالَ|قَالَتْ|يَقُولُ|تَقُولُ|سَمِعْتُ)\b/);
+    if(qi2>0 && qi2<160) s=s.slice(qi2);
   }
-  return null;
+  const ai=s.indexOf('أَنَّ ');
+  if(ai>0 && ai<140){ s=s.slice(ai); }
+  else { const qi=s.search(/["«\u201c]/); if(qi>=0 && qi<40) s=s.slice(qi+1); }
+  s=s.replace(/^[\s\u200e\u200f:"«»\u201c\u201d]+/,'');
+  return s.length>40 ? s : null;
 }
+function matnSplit(k,n,text){
+  if (MATN && MATN[k]){
+    const o = Number(MATN[k][String(Number(n)-1)]);
+    if (o>0 && o < text.length-20){
+      let m = text.slice(o);
+      const q = m.search(/["«\u201c]/);
+      if (q > 0 && q < 90) m = m.slice(q+1);
+      m = m.replace(/^[\s\u200e\u200f:"«»\u201c\u201d]+/,'');
+      const ISN=/^(حَدَّثَنَا|حَدَّثَنِي|أَخْبَرَنَا|أَخْبَرَنِي|عَنْ|عَنِ|قَالَ|وَحَدَّثَنَا)/;
+      if (ISN.test(m)){ const alt=matnHeur(text); if (alt && !ISN.test(alt)) m=alt; }
+      if (m.length>20) return {isnad:text.slice(0,o), matn:m};
+    }
+  }
+  const h = matnHeur(text);
+  return h ? {isnad:'', matn:h} : null;
+}
+
 let SHARH = null, SHARH_P = null;
 async function loadSharh(){
   if (SHARH) return SHARH;
