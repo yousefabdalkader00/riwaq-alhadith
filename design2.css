@@ -1133,3 +1133,60 @@ html[data-theme="dark"] .fb-box .fb-text p{color:#ece5d3}
 .h-actions-compact .mini-btn{flex:1 1 auto;justify-content:center;text-align:center;min-height:44px;padding:7px 10px;font-size:13px;border-radius:999px;white-space:nowrap}
 .h-actions-compact .nav-btn{flex:0 1 auto;opacity:.85}
 .h-card .src-links{padding:6px 10px!important;font-size:12.5px;margin-top:10px}
+/* ===== حالة انتظار هادئة داخل النتائج (بند ٣) ===== */
+.load-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 16px 16px;
+  margin: 14px 0;
+  box-shadow: var(--shadow-1);
+}
+.load-note .ln-t {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.load-note .ln-p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* ===== لا توجد نتائج: بطاقة مفيدة (بند ٢) ===== */
+.empty-rich {
+  text-align: start;
+  padding: 22px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  margin: 14px 0;
+}
+.empty-rich .er-t {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.empty-rich .er-h {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.9;
+  color: var(--soft);
+}
+.empty-rich .er-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.empty-rich .er-acts .mini-btn {
+  min-height: var(--h-ctl);
+  padding: 8px 16px;
+}

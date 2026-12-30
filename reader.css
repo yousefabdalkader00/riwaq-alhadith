@@ -390,3 +390,83 @@ body.focus .fab {
   gap: 8px;
   margin-top: 14px;
 }
+/* ---------- شرح الحديث: محتوى مطويّ في الصفحة (بلا جافاسكربت) ---------- */
+.sharh-sec {
+  margin: 18px 0 0;
+}
+.sharh {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.sharh summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 16px;
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--forest);
+  cursor: pointer;
+  list-style: none;
+}
+.sharh summary::-webkit-details-marker {
+  display: none;
+}
+.sharh summary::after {
+  content: "⌄";
+  margin-inline-start: auto;
+  font-size: 15px;
+  color: var(--soft);
+  transition: transform .18s ease;
+}
+.sharh[open] summary::after {
+  transform: rotate(180deg);
+}
+.sharh[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme="dark"] .sharh summary {
+  color: var(--gold-soft);
+}
+.sharh-box {
+  padding: 14px 16px 16px;
+  border-inline-start: 4px solid var(--gold);
+  background: var(--field);
+}
+.sharh-box h4 {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--gold-ink, #7A5F2E);
+}
+html[data-theme="dark"] .sharh-box h4 {
+  color: var(--gold-soft);
+}
+.sharh-box .fb-text p {
+  margin: 0 0 12px;
+  font-family: var(--matn);
+  font-size: calc(var(--hsize) - 4px);
+  line-height: 1.95;
+  color: var(--ink);
+  text-align: justify;
+}
+.sharh-box .fb-note {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-family: var(--ui);
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--soft);
+}
+.sharh-box .fb-note a {
+  color: var(--forest);
+}
+html[data-theme="dark"] .sharh-box .fb-note a {
+  color: var(--gold-soft);
+}

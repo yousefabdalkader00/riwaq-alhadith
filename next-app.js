@@ -874,45 +874,71 @@ async function runSearch(userGo){
   const my=++searchSeq;
   const q0=state.query,book0=state.currentBook;
   if(state.scope==="all"&&state.query&&state.tab==="all"){
-    /* نتائج تدريجية: كل كتاب يكتمل تُعاد الحسابات من الصفر بترتيب BOOKS
-       الثابت، فالترتيب النهائي مطابق لانتظار التسعة كلهم. */
-    let scrolled=false;
-    await ensureAllBooks((b,done,total)=>{
+    /* الكتب الناقصة تُستكمل أولًا، والقائمة ما بتترسمش غير مرة واحدة بعد
+       ما تتم كل الكتب: مفيش نتائج بتتغيّر تحت إيد القارئ وهو بيتصفح. */
+    const missing=BOOKS.filter(b=>!state.books[b.id]);
+    if(missing.length){
+      searchPending(0,missing.length);
+      await ensureAllBooks(null,{quiet:true,onProgress:(done,total)=>{
+        if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
+        searchPending(done,total);
+      }});
       if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
-      refreshList();
-      const cnt=document.getElementById("cnt");
-      if(cnt&&done<total)cnt.textContent+=" · جارٍ تحميل باقي الكتب ("+arNum(done)+" من "+arNum(total)+")…";
-      if(userGo&&!scrolled){scrolled=true;const m=document.getElementById("filters")||document.getElementById("rmeta");if(m)setTimeout(()=>m.scrollIntoView({behavior:"smooth",block:"start"}),60);}
-    });
+      searchPendingDone();
+    }
   }
   if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
   refreshList();
   if(userGo&&state.query){const m=document.getElementById("filters")||document.getElementById("rmeta");if(m)setTimeout(()=>m.scrollIntoView({behavior:"smooth",block:"start"}),250);}
 }
 
-async function ensureAllBooks(onBook){
+/* حالة هادئة داخل مساحة النتائج بدل الطبقة الحاجبة وبدل تعديل الأعداد */
+function searchPending(done,total){
+  const listEl=document.getElementById("list");
+  const cnt=document.getElementById("cnt");
+  if(cnt)cnt.textContent="";
+  if(!listEl)return;
+  let box=document.getElementById("searchPending");
+  if(!box){
+    listEl.innerHTML='<div class="load-note" id="searchPending" role="status" aria-live="polite">'+
+      '<span class="ln-t">بنجهّز البحث في الكتب التسعة…</span>'+
+      '<span class="ln-p" id="searchPendingP"></span></div>';
+    box=document.getElementById("searchPending");
+  }
+  const p=document.getElementById("searchPendingP");
+  if(p)p.textContent=done?arNum(done)+" من "+arNum(total):"";
+}
+function searchPendingDone(){
+  const box=document.getElementById("searchPending");
+  if(box)box.remove();
+}
+
+async function ensureAllBooks(onBook,opts){
   /* أول بحث شامل موعد جلب طبقة الشروح أيضًا، بالتوازي مع الكتب.
-     onBook اختياري: عند تمريره لا طبقة حاجبة، ويُنادى بعد كل كتاب
-     (نجاحًا أو فشلًا نهائيًا) لعرض النتائج تدريجيًا. */
+     onBook اختياري: عند تمريره لا طبقة حاجبة، ويُنادى بعد كل كتاب.
+     opts.quiet: بلا طبقة حاجبة وبلا رسم نتائج؛ التقدّم يوصل عبر opts.onProgress
+     حتى تبقى مساحة النتائج هادئة أثناء التحميل. */
   const progressive=typeof onBook==="function";
+  const quiet=!!(opts&&opts.quiet);
+  const blocking=!progressive&&!quiet;
   const patchP=ensureSharhPatch().catch(()=>{});
   const missing=BOOKS.filter(b=>!state.books[b.id]);
   if(!missing.length){await patchP;return;}
   /* تحميل متوازٍ محدود بثلاثة كتب (بند ٢) مع بقاء رسائل التقدم وإعادة
      المحاولة ثلاث مرات لكل كتاب كما كانت */
   let done=0,next=0;
-  if(!progressive)showOverlay("تجهيز البحث الشامل","جارٍ تجهيز الكتب… ("+arNum(0)+" من "+arNum(missing.length)+")");
+  if(blocking)showOverlay("تجهيز البحث الشامل","جارٍ تجهيز الكتب… ("+arNum(0)+" من "+arNum(missing.length)+")");
   async function worker(){
     while(next<missing.length){
       const b=missing[next++];
-      if(!progressive)setOverlay("تجهيز البحث الشامل",(state.cached[b.id]?"فتح ":"تحميل ")+b.name+" ("+arNum(done+1)+" من "+arNum(missing.length)+")",-1);
+      if(blocking)setOverlay("تجهيز البحث الشامل",(state.cached[b.id]?"فتح ":"تحميل ")+b.name+" ("+arNum(done+1)+" من "+arNum(missing.length)+")",-1);
       let ok=false;
       for(let attempt=1;attempt<=3&&!ok;attempt++){
         try{
           await loadBook(b,false,true);ok=true;
         }catch(e){
           if(attempt<3){
-            if(!progressive)setOverlay("تعذّر تحميل "+b.name+" · إعادة المحاولة تلقائيًا ("+arNum(attempt+1)+" من ٣)","",-1);
+            if(blocking)setOverlay("تعذّر تحميل "+b.name+" · إعادة المحاولة تلقائيًا ("+arNum(attempt+1)+" من ٣)","",-1);
             await new Promise(r=>setTimeout(r,1500*attempt));
           }
         }
@@ -920,12 +946,13 @@ async function ensureAllBooks(onBook){
       if(!ok){state.failedBooks[b.id]=true;updateCards();}
       done++;
       if(progressive){try{onBook(b,done,missing.length);}catch(e){}}
+      else if(quiet){if(opts.onProgress){try{opts.onProgress(done,missing.length);}catch(e){}}}
       else setOverlay("تجهيز البحث الشامل","اكتمل "+arNum(done)+" من "+arNum(missing.length)+" كتب",-1);
     }
   }
   await Promise.all(Array.from({length:Math.min(3,missing.length)},()=>worker()));
   await patchP;
-  if(!progressive)hideOverlay();
+  if(blocking)hideOverlay();
   refreshHomeStats();
 }
 
@@ -1179,6 +1206,10 @@ function refreshList(){
   if(!res.length){
     document.getElementById("cnt").textContent="لا توجد نتائج";
     listEl.innerHTML=emptyState(raw,res);
+    const cs=document.getElementById("clearSearch");
+    if(cs)cs.onclick=clearSearch;
+    const bb=document.getElementById("browseBooks");
+    if(bb)bb.onclick=()=>{state.query="";state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;state.topic=null;renderHome();};
     return;
   }
   renderPage();
@@ -1198,7 +1229,33 @@ function emptyState(raw,res){
       return`<div class="empty">لا تتضمن بيانات هذا الكتاب أحكامًا مفصلة للمحدثين في المصادر التي تحققنا منها، فلا يمكن عرض قائمة بالضعيف منها دون اجتهاد غير موثق.</div>`;
     return`<div class="empty">لا توجد أحاديث حُكم عليها بالضعف مطابقة للبحث الحالي.</div>`;
   }
-  return`<div class="empty">لا توجد نتائج مطابقة.</div>`;
+  return noResultsCard();
+}
+
+/* لا توجد نتائج: بطاقة مفيدة بدل سطر واحد — سبب + ما يجرّبه + طريق للخروج */
+function noResultsCard(){
+  const q=(state.query||"").trim();
+  const inBook=!!state.currentBook&&state.scope!=="all";
+  const where=inBook?"«"+esc(state.currentBook.name)+"»":"الكتب التسعة";
+  const head=q?"لا توجد نتائج لـ«"+esc(q)+"» في "+where:"لا توجد نتائج في "+where;
+  return '<div class="empty empty-rich">'+
+    '<p class="er-t">'+head+'</p>'+
+    '<p class="er-h">جرّب كلمة واحدة من الحديث بدل الجملة كاملة، أو كلمة أقصر منها، أو ابحث بدون تشكيل. البحث يطابق نص الحديث كما ورد فيه.</p>'+
+    '<div class="er-acts">'+
+      '<button type="button" class="mini-btn" id="clearSearch">مسح البحث</button>'+
+      '<button type="button" class="mini-btn" id="browseBooks">تصفّح الكتب التسعة</button>'+
+    '</div></div>';
+}
+
+/* مسح البحث: رجوع للرئيسية بنفس مسار زر الرجوع في الترويسة */
+function clearSearch(){
+  state.query="";state.direct=null;state.directIdx=null;state.browse=false;
+  state.chapter=null;state.topic=null;state.resumeFrom=null;
+  const qi=document.getElementById("q-static");
+  if(qi)qi.value="";
+  hideToast();
+  try{history.replaceState({sh:1},"",location.pathname);}catch(e){}
+  renderHome();
 }
 
 function renderPage(){
