@@ -52,7 +52,11 @@ ok("hashchange يتجاهل الحديث المعروض أصلًا",
   let overlayShown = 0, progress = [];
   const cntEl = { textContent: "" };
   const documentStub = { getElementById: (id) => (id === "cnt" ? cntEl : { textContent: "", scrollIntoView() {}, remove() {} }) };
-  const delays = { bukhari: 40, muslim: 30, malik: 20, darimi: 10 };
+  /* ٣٠ ديسمبر (مساءً): البحث بقى يعرض النتائج من أول كتاب مكتمل بدل انتظار
+     الكتب التسعة، بعد شكوى يوسف إن البحث بطيء. الترتيب محفوظ بحدّ (watermark):
+     لا يُعرض كتاب إلا إذا اكتملت الكتب التي قبله بترتيب BOOKS، فالنتائج
+     تُضاف في آخر القائمة ولا تتبدّل نتيجة تحت يد القارئ. */
+  const delays = { bukhari: 10, muslim: 20, malik: 30, darimi: 40 };
   const { runSearch } = new Function(
     "BOOKS", "state", "loadBook", "showOverlay", "setOverlay", "hideOverlay",
     "refreshHomeStats", "updateCards", "ensureSharhPatch", "arNum", "refreshList", "document",
@@ -64,9 +68,12 @@ ok("hashchange يتجاهل الحديث المعروض أصلًا",
     () => { snapshots.push(books.filter((b) => state.books[b.id]).map((b) => b.id).join(",")); cntEl.textContent = "نتائج"; },
     documentStub);
   await runSearch(true);
-  ok("مفيش رسم للنتائج قبل اكتمال الكتب كلها", snapshots.length === 1);
-  ok("الرسم الوحيد بعد اكتمال الكتب وبترتيب BOOKS الثابت",
-    snapshots[0] === "bukhari,muslim,malik,darimi");
+  ok("الرسم لا يسبق اكتمال أول كتاب", snapshots.every((x) => x !== ""));
+  ok("كل رسم يضيف ولا يرجع لعدد كتب أقل",
+    snapshots.every((x, i) => i === 0 || x.split(",").length >= snapshots[i - 1].split(",").length));
+  ok("حدّ الرسم التقدمي موجود في الكود (لا كتاب قبل اكتمال ما قبله)",
+    block.includes("searchWatermark") && block.includes("wm<=searchWatermark"));
+  ok("آخر رسم بعد اكتمال الكتب كلها", snapshots[snapshots.length - 1] === "bukhari,muslim,malik,darimi");
   ok("لا طبقة حاجبة أثناء البحث", overlayShown === 0);
   ok("كل كتاب حُمّل مرة واحدة", Object.keys(state.books).length === 4);
   ok("البحث بيمرّر وضع quiet لـensureAllBooks", block.includes("{quiet:true"));
