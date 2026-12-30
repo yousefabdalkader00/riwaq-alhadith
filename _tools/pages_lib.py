@@ -504,9 +504,13 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         if next_info:
             near.append('<a href="%s.html">الحديث التالي بنص: رقم %s</a>' % (next_info[0], next_info[1]))
         near_html = ('<p class="note-near">أقرب الأحاديث بنص: %s</p>\n' % " · ".join(near)) if near else ""
+        intro_note = ""
+        if chap and "مقدمة" in chap:
+            intro_note = (" وهذا الرقم يقع في «%s» في ترقيم المصدر، وهي مقدمة الكتاب "
+                          "لا حديث مرفوع؛ فليس لها متن حديث." % chap)
         notice = ('    <p class="note-empty">لا يوجد متن لهذا الرقم في المصدر المتاح. '
                   'قد يكون الرقم محجوزًا في ترقيم المصدر أو إحالة إلى حديث آخر، '
-                  'ولم نضع له نصًا من عندنا.</p>\n    ' + near_html)
+                  'ولم نضع له نصًا من عندنا.' + intro_note + '</p>\n    ' + near_html)
 
     # متن أولًا، والسند مطويًا (P1-1): لا يرى القارئ سلسلة رواة قبل كلام النبي ﷺ
     isnad, matn_body = parts_of(bid, idx, text)
