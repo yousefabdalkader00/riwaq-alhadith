@@ -32,15 +32,15 @@ a{color:inherit;text-decoration:none}
 #app{max-width:640px;margin:0 auto}
 /* header */
 header{position:sticky;top:0;z-index:30;background:#16233F;color:#F6EFDD}
-.hero{padding:0 14px 78px;background-color:#16233F;background-image:linear-gradient(180deg,#16233F 0,#16233F calc(100% - 78px),#232A3A calc(100% - 58px),#4A443A calc(100% - 42px),#7E7259 calc(100% - 26px),#C0B394 calc(100% - 12px),#F8F4EA 100%)}
+.hero{padding:0 14px 24px;background-color:#16233F;background-image:linear-gradient(180deg,#16233F 0,#16233F calc(100% - 18px),#F8F4EA 100%)}
 
-.bhead{padding:20px 16px 78px;background-color:#16233F;background-image:linear-gradient(180deg,#16233F 0,#16233F calc(100% - 78px),#232A3A calc(100% - 58px),#4A443A calc(100% - 42px),#7E7259 calc(100% - 26px),#C0B394 calc(100% - 12px),#F8F4EA 100%)}
+.bhead{padding:20px 16px 24px;background-color:#16233F;background-image:linear-gradient(180deg,#16233F 0,#16233F calc(100% - 18px),#F8F4EA 100%)}
 
-body.night .hero,body.night .bhead{background-color:#16233F;background-image:linear-gradient(180deg,#16233F 0,#16233F calc(100% - 78px),#1A2438 calc(100% - 50px),#141C2C calc(100% - 26px),#0E1526 100%)}
+body.night .hero,body.night .bhead{background-color:#16233F;background-image:linear-gradient(180deg,#16233F 0,#16233F calc(100% - 18px),#0E1526 100%)}
 
-.topfade{height:44px;margin:0;pointer-events:none;
-background:linear-gradient(180deg,#16233F 0%,#2A3145 34%,#6B5F49 66%,#C4B79A 86%,rgba(248,244,234,0) 100%)}
-body.night .topfade{background:linear-gradient(180deg,#16233F 0%,#1A2438 40%,#141C2C 70%,rgba(14,22,38,0) 100%)}
+.topfade{height:20px;margin:0;pointer-events:none;
+background:linear-gradient(180deg,#16233F 0%,#16233F 40%,#F8F4EA 100%)}
+body.night .topfade{background:linear-gradient(180deg,#16233F 0%,#16233F 40%,#0E1526 100%)}
 #nb[data-state="on"]{color:#F4DE9B;border-color:rgba(201,162,39,.7);background:rgba(201,162,39,.18)}
 #nb[data-state="on"] .dot{display:block}
 #nb .dot{display:none;position:absolute;top:5px;left:6px;width:6px;height:6px;border-radius:50%;background:#F4DE9B;box-shadow:0 0 0 2px rgba(201,162,39,.25)}
@@ -123,7 +123,7 @@ body.night .nbsheet button.main{background:var(--gold);color:#16233F;border-colo
 .row .ch svg{width:14px;height:14px}
 .list{margin:0 14px;overflow:hidden}
 /* book header */
-.bhead{background-color:#16233F;color:#F6EFDD;padding:20px 16px 78px;text-align:center}
+.bhead{background-color:#16233F;color:#F6EFDD;padding:20px 16px 24px;text-align:center}
 .bhead .orn{width:30px;height:30px;margin:0 auto 8px;color:var(--gold)}
 .bhead h1{font-family:'Amiri',serif;font-size:23px;margin:0;font-weight:700}
 .bhead .sub{font-size:10.5px;color:rgba(246,239,221,.6);margin-top:5px}
@@ -445,7 +445,7 @@ async function vTopic(id){
 function vSearch(q){
   tab('home'); setTitle('بحث');
   q = q || '';
-  app().innerHTML = '<div class="bhead" style="padding:14px 14px 78px;text-align:start"><div class="sbox" style="margin:0">'+IC.search+'<input id="sq" value="'+esc(q)+'" placeholder="ابحث في الحديث…" enterkeyhint="search"></div></div>'
+  app().innerHTML = '<div class="bhead" style="padding:14px 14px 24px;text-align:start"><div class="sbox" style="margin:0">'+IC.search+'<input id="sq" value="'+esc(q)+'" placeholder="ابحث في الحديث…" enterkeyhint="search"></div></div>'
    + '<div class="sec"><b>البحث</b><span id="cnt" style="font-size:10.5px;color:#8C7A50">'+(q?'جارٍ البحث…':'اكتب كلمة ثم Enter')+'</span></div><div id="res" class="list card">'+(q?'<div class="spin">جارٍ البحث في الكتب</div>':'<div class="empty">البحث يعمل على كل الكتب بكلمة واحدة بحدود الكلمة، مع «ال» اختيارية.</div>')+'</div><div style="height:18px"></div>';
   const inp = $('#sq');
   inp.focus();
