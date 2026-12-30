@@ -31,8 +31,27 @@ a{color:inherit;text-decoration:none}
 .wrap{max-width:640px;margin:0 auto}
 #app{max-width:640px;margin:0 auto}
 /* header */
-header{position:sticky;top:0;z-index:30;background:linear-gradient(175deg,#1B2B4C,#16233F);color:#F6EFDD;
-border-bottom:1px solid rgba(201,162,39,.28)}
+header{position:sticky;top:0;z-index:30;background:#1B2B4C;color:#F6EFDD}
+.hero{padding-bottom:210px;
+background:linear-gradient(180deg,#1B2B4C 0%,#16233F calc(100% - 260px),#182642 calc(100% - 215px),rgba(24,38,66,.86) calc(100% - 170px),rgba(30,44,74,.6) calc(100% - 122px),rgba(60,70,92,.34) calc(100% - 72px),rgba(140,138,130,.14) calc(100% - 30px),rgba(248,244,234,0) 100%)}
+body.night .hero{background:linear-gradient(180deg,#1B2B4C 0%,#16233F calc(100% - 260px),#16233F calc(100% - 215px),rgba(22,35,63,.86) calc(100% - 170px),rgba(22,35,63,.6) calc(100% - 122px),rgba(18,26,42,.34) calc(100% - 72px),rgba(14,22,38,.14) calc(100% - 30px),rgba(14,22,38,0) 100%)}
+.topfade{height:52px;margin:0;pointer-events:none;
+background:linear-gradient(180deg,#16233F 0%,rgba(22,35,63,.78) 30%,rgba(22,35,63,.48) 58%,rgba(22,35,63,.2) 82%,rgba(22,35,63,0) 100%)}
+#nb[data-state="on"]{color:#F4DE9B;border-color:rgba(201,162,39,.7);background:rgba(201,162,39,.18)}
+#nb[data-state="on"] .dot{display:block}
+#nb .dot{display:none;position:absolute;top:5px;left:6px;width:6px;height:6px;border-radius:50%;background:#F4DE9B;box-shadow:0 0 0 2px rgba(201,162,39,.25)}
+#nb{position:relative}
+.nbsheet{position:fixed;inset:0;background:rgba(10,16,28,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.nbsheet.hidden{display:none}
+.nbsheet .card2{background:var(--card);color:var(--ink);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 16px 22px;border:1px solid var(--line)}
+body.night .nbsheet .card2{background:#151F33;border-color:#2A3A55}
+.nbsheet h3{margin:0 0 6px;font-family:'Amiri',serif;font-size:18px}
+.nbsheet p{margin:0 0 10px;font-size:12.5px;color:var(--mut);line-height:1.8}
+.nbsheet ol{margin:0 0 12px;padding-inline-start:18px;font-size:12.5px;line-height:1.9;color:var(--ink)}
+.nbsheet .row2{display:flex;gap:8px}
+.nbsheet button{flex:1;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.nbsheet button.main{background:var(--navy);color:#F6EFDD;border-color:var(--navy)}
+body.night .nbsheet button.main{background:var(--gold);color:#16233F;border-color:var(--gold)}
 .hbar{display:flex;align-items:center;gap:10px;padding:11px 14px;max-width:640px;margin:0 auto}
 .hbar .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
 .hbar .mk{width:34px;height:34px;border-radius:11px;border:1px solid rgba(201,162,39,.45);display:grid;place-items:center;color:var(--gold);flex:none}
@@ -149,6 +168,7 @@ body.night .pager .p1{background:#25324B}
     <div style="min-width:0"><b>رواق الحديث</b><div class="sub">موسوعة الحديث الشريف</div></div></div>
   <a class="hb" href="#/s/" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></a>
   <a class="hb" href="#/fav" aria-label="المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z"/></svg></a>
+  <button class="hb" id="nb" aria-label="التنبيه اليومي" data-state="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8.6a6 6 0 0 0-12 0c0 6.4-2.4 8-2.4 8a.9.9 0 0 0 .6 1.6h15.6a.9.9 0 0 0 .6-1.6S18 15 18 8.6z"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/></svg><i class="dot"></i></button>
   <button class="hb" id="night" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 1 1 9.6 4a6.7 6.7 0 0 0 10.4 10.5z"/></svg></button>
 </div></header>
 <main id="app"><div class="spin">جارٍ التحميل</div></main>
@@ -158,6 +178,12 @@ body.night .pager .p1{background:#25324B}
   <a href="#/t" data-t="topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l8.5 4.5L12 12.5 3.5 8z"/><path d="M4 12.5L12 17l8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg>الموضوعات</a>
   <a href="#/fav" data-t="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z"/></svg>المفضلة</a>
 </nav>
+<div class="nbsheet hidden" id="nbsheet"><div class="card2">
+  <h3 id="nbt">التنبيه اليومي</h3>
+  <p id="nbw"></p>
+  <ol id="nbs"></ol>
+  <div class="row2"><button type="button" id="nbx">إغلاق</button><button type="button" class="main" id="nba">تفعيل</button></div>
+</div></div>
 <script>
 const BOOKS = [{"k": "bukhari", "n": "صحيح البخاري", "a": "الإمام محمد بن إسماعيل البخاري", "f": ["d-bukhari.gz"], "c": 7589, "ch": 97}, {"k": "muslim", "n": "صحيح مسلم", "a": "الإمام مسلم بن الحجاج", "f": ["d-muslim.gz"], "c": 7563, "ch": 57}, {"k": "abudawud", "n": "سنن أبي داود", "a": "الإمام أبو داود السجستاني", "f": ["d-abudawud.gz"], "c": 5274, "ch": 43}, {"k": "tirmidhi", "n": "سنن الترمذي", "a": "الإمام الترمذي", "f": ["d-tirmidhi.gz"], "c": 3998, "ch": 49}, {"k": "nasai", "n": "سنن النسائي", "a": "الإمام النسائي", "f": ["d-nasai.gz"], "c": 5765, "ch": 51}, {"k": "ibnmajah", "n": "سنن ابن ماجه", "a": "الإمام ابن ماجه", "f": ["d-ibnmajah.gz"], "c": 4343, "ch": 38}, {"k": "malik", "n": "موطأ مالك", "a": "الإمام مالك بن أنس", "f": ["d-malik.gz"], "c": 1858, "ch": 61}, {"k": "ahmed", "n": "مسند أحمد", "a": "الإمام أحمد بن حنبل", "f": ["d-ahmad1.gz", "d-ahmad2.gz", "d-ahmad3.gz"], "c": 27728, "ch": 0}, {"k": "darimi", "n": "سنن الدارمي", "a": "الإمام الدارمي", "f": ["d-darimi.gz"], "c": 3536, "ch": 0}];
 const TOPICS = [{"i": 1, "t": "أحاديث الصلاة", "q": "الصلاة", "c": "٦٣٩٦"}, {"i": 2, "t": "أحاديث الصيام", "q": "الصيام", "c": "١٠٨١"}, {"i": 3, "t": "أحاديث الزكاة", "q": "الزكاة", "c": "٤٣٣"}, {"i": 4, "t": "أحاديث الحج والعمرة", "q": "الحج والعمرة", "c": "١٥٥٦"}, {"i": 5, "t": "أحاديث الطهارة", "q": "الطهارة", "c": "١٤٠١"}, {"i": 6, "t": "أحاديث الإيمان", "q": "الإيمان", "c": "٧٨٩"}, {"i": 7, "t": "أحاديث الدعاء", "q": "الدعاء", "c": "٤٦٦٨"}, {"i": 8, "t": "أحاديث الأخلاق", "q": "الأخلاق", "c": "٦٥١"}, {"i": 9, "t": "أحاديث الصدقة", "q": "الصدقة", "c": "١٤٧٢"}, {"i": 10, "t": "أحاديث الجهاد", "q": "الجهاد", "c": "٣٠٠"}, {"i": 11, "t": "أحاديث النكاح", "q": "النكاح", "c": "٤٨١"}, {"i": 12, "t": "أحاديث الجنائز", "q": "الجنائز", "c": "٨٥٥"}, {"i": 13, "t": "أحاديث العلم", "q": "العلم", "c": "١٦٩٠"}, {"i": 14, "t": "أحاديث الزهد", "q": "الزهد", "c": "١٩"}, {"i": 15, "t": "أحاديث التوبة", "q": "التوبة", "c": "٩٧٦"}, {"i": 16, "t": "أحاديث القرآن", "q": "القرآن", "c": "٣٤٢٧"}, {"i": 17, "t": "أحاديث الرزق والتجارة", "q": "الرزق والتجارة", "c": "٧٣٢"}, {"i": 18, "t": "أحاديث بر الوالدين", "q": "بر الوالدين", "c": "١٥٥"}, {"i": 19, "t": "أحاديث الصبر", "q": "الصبر", "c": "٢٧٨"}, {"i": 20, "t": "أحاديث الاستغفار", "q": "الاستغفار", "c": "٢٦٥"}, {"i": 21, "t": "أحاديث النية", "q": "النية", "c": "١٧٦"}, {"i": 22, "t": "أحاديث صلة الرحم", "q": "صلة الرحم", "c": "٢٣٠"}, {"i": 23, "t": "أحاديث الكذب", "q": "الكذب", "c": "٤٩٠"}, {"i": 24, "t": "أحاديث الغيبة والنميمة", "q": "الغيبة والنميمة", "c": "٥٤"}, {"i": 25, "t": "أحاديث الربا", "q": "الربا", "c": "٢٤١"}, {"i": 26, "t": "أحاديث الحسد", "q": "الحسد", "c": "٥٣"}, {"i": 27, "t": "أحاديث الشكر", "q": "الشكر", "c": "٧٧"}, {"i": 28, "t": "أحاديث الصدق", "q": "الصدق", "c": "٥٢٩"}, {"i": 29, "t": "أحاديث الأمانة", "q": "الأمانة", "c": "٢٢٢"}, {"i": 30, "t": "أحاديث التسبيح", "q": "التسبيح", "c": "٧١٢"}, {"i": 31, "t": "أحاديث الأذان", "q": "الأذان", "c": "٣٢٠"}, {"i": 32, "t": "أحاديث المساجد", "q": "المساجد", "c": "٢٣٤٢"}, {"i": 33, "t": "أحاديث الجمعة", "q": "الجمعة", "c": "١١٨٢"}, {"i": 34, "t": "أحاديث الحيض والنفاس", "q": "الحيض والنفاس", "c": "٢٣٦"}, {"i": 35, "t": "أحاديث الميراث", "q": "الميراث", "c": "٤٥٣"}, {"i": 36, "t": "أحاديث الطلاق", "q": "الطلاق", "c": "٤٨٥"}, {"i": 37, "t": "أحاديث العتق والرق", "q": "العتق والرق", "c": "٥٠١"}, {"i": 38, "t": "أحاديث الحدود", "q": "الحدود", "c": "٤٠١"}, {"i": 39, "t": "أحاديث الأشربة والخمر", "q": "الأشربة والخمر", "c": "٦٥٤"}, {"i": 40, "t": "أحاديث الأطعمة", "q": "الأطعمة", "c": "١٢٦٩"}, {"i": 41, "t": "أحاديث اللباس والزينة", "q": "اللباس والزينة", "c": "٧٩٠"}, {"i": 42, "t": "أحاديث الطب والمرض", "q": "الطب والمرض", "c": "٦١٠"}, {"i": 43, "t": "أحاديث الفتن وأشراط الساعة", "q": "الفتن وأشراط الساعة", "c": "١٤٦٦"}, {"i": 44, "t": "أحاديث الجنة والنار", "q": "الجنة والنار", "c": "٤٤٠٨"}, {"i": 45, "t": "أحاديث فضل الصحابة", "q": "فضل الصحابة", "c": "٨٠٢"}, {"i": 46, "t": "أحاديث رمضان", "q": "رمضان", "c": "٨٩٧"}, {"i": 47, "t": "أحاديث التوكل واليقين", "q": "التوكل واليقين", "c": "٢١٧"}, {"i": 48, "t": "أحاديث حقوق المسلم", "q": "حقوق المسلم", "c": "٣٧"}, {"i": 49, "t": "أحاديث النساء والأولاد", "q": "النساء والأولاد", "c": "٢١٨٤"}, {"i": 50, "t": "أحاديث الأيمان والنذور", "q": "الأيمان والنذور", "c": "٩٥٩"}, {"i": 51, "t": "أحاديث السفر", "q": "السفر", "c": "٨٧٣"}, {"i": 52, "t": "أحاديث الرؤيا والمنام", "q": "الرؤيا والمنام", "c": "٤٧٠"}];
@@ -447,6 +473,116 @@ function vFav(){
   const rows = f.map(x=>{ const b=BOOKBY[x.k]; if(!b) return ''; return '<a class="row" href="#/h/'+x.k+'/'+x.n+'"><div class="n">'+ar(x.n)+'</div><div><b>'+esc(b.n)+'</b><span>حديث '+ar(x.n)+'</span></div><div class="ch">'+IC.next+'</div></a>'; }).join('');
   app().innerHTML = '<div class="sec"><b>المفضلة</b><span style="font-size:10.5px;color:#8C7A50">'+ar(f.length)+' محفوظ</span></div><div class="list card">'+rows+'</div><div style="height:18px"></div>';
 }
+
+/* ===== التنبيه اليومي (OneSignal) — جرس في الهيدر ===== */
+(function(){
+  var b=document.getElementById('nb'); if(!b) return;
+  var APP_ID='7a4e9513-4c4a-4083-a565-8f9540d21cb7';
+  var SAFARI_WEB_ID='web.onesignal.auto.18f55e14-9585-4855-a0ee-ea6515e10e22';
+  var dir='/', SW_PATH='OneSignalSDKWorker.js', SW_ABS='/OneSignalSDKWorker.js';
+  var ua=navigator.userAgent||'';
+  var isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var canPush=('serviceWorker' in navigator)&&('Notification' in window)&&('PushManager' in window)&&location.protocol==='https:';
+  var OS=null, booting=null, state='off', busy=false;
+  var sheet=document.getElementById('nbsheet'), tEl=document.getElementById('nbt'), wEl=document.getElementById('nbw'),
+      sEl=document.getElementById('nbs'), aEl=document.getElementById('nba'), xEl=document.getElementById('nbx');
+  var TXT={
+    on:{t:'التنبيه مفعّل', w:'هيوصلك حديث جديد كل يوم الساعة ١٢ الضهر على الجهاز ده.', a:'إيقاف التنبيه'},
+    off:{t:'التنبيه اليومي', w:'فعّله ويوصلك حديث جديد كل يوم الساعة ١٢ الضهر. مجاني ومن غير أي تسجيل.', a:'تفعيل التنبيه'},
+    blocked:{t:'الإشعارات مقفولة من المتصفح', w:'المتصفح رافض يعرض إشعارات الموقع، فمش هتوصلك لحد ما تفتحها من إعداداته.', a:'جرّب التفعيل تاني'},
+    paused:{t:'الاشتراك اتوقف', w:'المتصفح لغى اشتراكك. ضغطة واحدة ويرجع.', a:'إعادة التفعيل'},
+    'ios-install':{t:'محتاج تضيف الموقع للشاشة الرئيسية', w:'الآيفون مش بيدعم إشعارات المواقع من سفاري مباشرة، لازم تفتح الموقع من أيقونته على الشاشة الرئيسية.', a:'فعّلت الإضافة — افحص تاني'},
+    unsupported:{t:'المتصفح ده مش بيدعم الإشعارات', w:'افتح الموقع من كروم على أندرويد، أو من سفاري على الآيفون بعد إضافته للشاشة الرئيسية.', a:'افحص تاني'},
+    error:{t:'تعذّر الاتصال بخدمة الإشعارات', w:'اتأكد إن النت شغال وجرّب تاني بعد شوية.', a:'جرّب تاني'},
+    checking:{t:'بنتحقق من الحالة…', w:'ثانية واحدة.', a:'…'}
+  };
+  var STEPS={
+    blocked:['دوس على أيقونة القفل أو «ⓘ» جنب عنوان الموقع في شريط العنوان.','اختار «الأذونات» أو «إعدادات الموقع».','دوّر على «الإشعارات» وخليها «السماح».','ارجع هنا ودوس «جرّب التفعيل تاني».'],
+    'ios-install':['افتح الموقع في سفاري.','دوس زر المشاركة: المربع اللي فوقه سهم طالع.','اختار «إضافة إلى الشاشة الرئيسية».','افتح الموقع من الأيقونة الجديدة، وبعدين دوس الجرس.']
+  };
+  function detect(){
+    if(!canPush) return (isIOS&&!standalone)?'ios-install':'unsupported';
+    if(isIOS&&!standalone) return 'ios-install';
+    var p=(typeof Notification!=='undefined')?Notification.permission:'default';
+    if(p==='denied') return 'blocked';
+    if(p==='granted'){ if(!OS) return 'checking'; var sub=OS.User&&OS.User.PushSubscription; return (sub&&sub.optedIn)?'on':'paused'; }
+    return 'off';
+  }
+  function render(){
+    b.setAttribute('data-state',state);
+    var t=TXT[state]||TXT.off;
+    b.setAttribute('aria-label',t.t);
+    if(!tEl) return;
+    tEl.textContent=t.t; wEl.textContent=t.w;
+    var st=STEPS[state];
+    sEl.innerHTML=st?st.map(function(x){return '<li>'+x+'</li>';}).join(''):'';
+    sEl.style.display=st?'block':'none';
+    aEl.textContent=busy?'جارٍ التنفيذ…':t.a;
+    aEl.disabled=busy||state==='checking'||state==='unsupported';
+  }
+  function boot(){
+    if(booting) return booting;
+    booting=new Promise(function(res,rej){
+      window.OneSignalDeferred=window.OneSignalDeferred||[];
+      OneSignalDeferred.push(function(O){
+        O.init({appId:APP_ID,safari_web_id:SAFARI_WEB_ID,serviceWorkerPath:SW_PATH,serviceWorkerParam:{scope:dir},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}})
+        .then(function(){
+          OS=O;
+          try{O.User.PushSubscription.addEventListener('change',function(){state=detect();render();});}catch(e){}
+          try{O.Notifications.addEventListener('permissionChange',function(){state=detect();render();});}catch(e){}
+          res(O);
+        }).catch(rej);
+      });
+      var sc=document.createElement('script');
+      sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      sc.async=true; sc.onerror=function(){rej(new Error('sdk'));};
+      document.head.appendChild(sc);
+    });
+    booting.catch(function(){booting=null;});
+    return booting;
+  }
+  function openSheet(){ if(!sheet) return; sheet.classList.remove('hidden'); state=detect(); render(); }
+  function closeSheet(){ if(sheet) sheet.classList.add('hidden'); }
+  function run(fn){
+    if(busy) return; busy=true; render();
+    Promise.resolve().then(fn).catch(function(){state='error';}).then(function(){busy=false;render();});
+  }
+  function enable(){
+    run(function(){
+      return boot().then(async function(O){
+        if(Notification.permission!=='granted'){ try{ await O.Notifications.requestPermission(); }catch(e){} }
+        if(Notification.permission==='denied'){ state='blocked'; openSheet(); return; }
+        try{ if(O.Notifications.permission) await O.User.PushSubscription.optIn(); }catch(e){}
+        await new Promise(function(r){setTimeout(r,800);});
+        state=detect(); if(state!=='on') openSheet();
+      });
+    });
+  }
+  function disable(){
+    run(function(){ return boot().then(async function(O){ try{ await O.User.PushSubscription.optOut(); }catch(e){} await new Promise(function(r){setTimeout(r,500);}); state=detect(); }); });
+  }
+  function recheck(){ run(function(){ return boot().then(async function(O){ await new Promise(function(r){setTimeout(r,300);}); state=detect(); if(state!=='on') openSheet(); }); }); }
+  b.addEventListener('click',function(){
+    state=detect();
+    if(state==='on') return disable();
+    if(state==='blocked'||state==='paused'||state==='error'||state==='ios-install'||state==='unsupported') return openSheet();
+    return enable();
+  });
+  if(aEl) aEl.addEventListener('click',function(){
+    if(state==='on') return disable();
+    if(state==='blocked'||state==='paused'||state==='error') return enable();
+    if(state==='ios-install'||state==='unsupported') return recheck();
+    return enable();
+  });
+  if(xEl) xEl.addEventListener('click',closeSheet);
+  if(sheet) sheet.addEventListener('click',function(e){ if(e.target===sheet) closeSheet(); });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ state=detect(); render(); } });
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register(SW_ABS,{scope:dir}).catch(function(){}); }
+  state=detect(); render();
+  if(canPush&&!(isIOS&&!standalone)&&Notification.permission==='granted'){ boot().then(function(){state=detect();render();}).catch(function(){state='error';render();}); }
+})();
+
 /* ---------- daily / archive / about ---------- */
 function dayIndex(len){ const d=new Date(); const start=new Date(d.getFullYear(),0,0); const n=Math.floor((d-start)/86400000); return len? n%len : 0; }
 async function vDaily(){
@@ -516,9 +652,11 @@ function route(){
   if(saved==='1') set(true);
   const b=$('#night'); if(b) b.onclick=()=>set(!document.body.classList.contains('night'));
 })();
-window.addEventListener('hashchange', ()=>{ window.scrollTo(0,0); route(); });
+function addFade(){ try{ const ap=document.getElementById('app'); if(ap && !ap.querySelector('.hero') && !ap.querySelector('.topfade')) ap.insertAdjacentHTML('afterbegin','<div class="topfade"></div>'); }catch(e){} }
+window.addEventListener('hashchange', ()=>{ window.scrollTo(0,0); route(); setTimeout(addFade,80); setTimeout(addFade,400); });
 loadChapters().catch(()=>{});
 route();
+setTimeout(addFade,120); setTimeout(addFade,600);
 </script>
 </body>
 </html>
