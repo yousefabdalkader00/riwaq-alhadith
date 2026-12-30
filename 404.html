@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
+<script src="pages-theme.js"></script>
+
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,36 +11,28 @@
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#193D32">
 <link rel="icon" href="/riwaq-alhadith/favicon-192.png">
-<style>
-:root{--forest:#193D32;--paper:#F5F1E7;--panel:#FFFDF8;--ink:#292D28;--soft:#5F6157;--line:#E5DFD2;--gold:#B49A62}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);
-font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.9}
-main{max-width:680px;margin:0 auto;padding:48px 18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 24px;text-align:center}
-.brand{font-weight:700;font-size:20px;color:var(--forest)}
-h1{font-size:28px;margin:14px 0 6px;color:var(--forest)}
-p{color:var(--soft)}
-form{display:flex;gap:8px;margin:20px 0}
-input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;background:#fff}
-button{min-height:48px;border:0;border-radius:12px;padding:10px 22px;background:var(--forest);color:#fff;font:inherit;cursor:pointer}
-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
-nav a{min-height:44px;display:inline-grid;place-items:center;padding:8px 16px;border:1px solid var(--line);
-border-radius:999px;color:var(--forest);text-decoration:none;background:#fff}
-nav a:hover{border-color:var(--gold)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-</style>
+<link rel="stylesheet" href="riwaq.css">
 </head>
 <body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="app-title" href="index.html"><img class="brand-mark" src="icon-192.png" alt="" width="38" height="38" decoding="async">رواق الحديث</a>
+    <div class="topbar-tools">
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري"><span class="ico-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></span><span class="ico-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg></span></button>
+      <a class="icon-btn" href="index.html" aria-label="البحث في الموقع">بحث</a>
+    </div>
+  </div>
+</header>
 <main>
   <div class="card">
     <div class="brand">رواق الحديث</div>
     <h1>الصفحة دي موش موجودة</h1>
     <p>يمكن الرابط اتكتب غلط، أو الرقم ده بلا متن في المصدر. جرّب تبحث بالكلمة أو الجملة في الكتب التسعة، أو ابدأ من كتاب من دول:</p>
-    <form action="/riwaq-alhadith/index.html" method="get" role="search">
+    <form class="search-form" action="/riwaq-alhadith/index.html" method="get" role="search">
       <input name="q" type="search" enterkeyhint="search" aria-label="ابحث في الأحاديث بكلمة أو جملة" placeholder="ابحث في الكتب التسعة…" autocomplete="off">
       <button type="submit" aria-label="ابدأ البحث">بحث</button>
     </form>
-    <nav aria-label="روابط سريعة">
+    <nav class="quick" aria-label="روابط سريعة">
       <a href="/riwaq-alhadith/index.html">الرئيسية</a>
       <a href="/riwaq-alhadith/books.html">الكتب التسعة</a>
       <a href="/riwaq-alhadith/book-bukhari.html">صحيح البخاري</a>
