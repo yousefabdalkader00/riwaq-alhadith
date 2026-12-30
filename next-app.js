@@ -880,6 +880,10 @@ function showSuggest(input){
 }
 
 let searchSeq=0;
+/* حدّ الرسم التقدمي: لا تُعرض نتائج كتاب إلا إذا اكتملت الكتب التي قبله
+   بترتيب BOOKS، فتظهر النتائج الجديدة في آخر القائمة فقط ولا تتبدّل
+   نتيجة تحت يد القارئ. -1 = بلا حد (السلوك القديم). */
+let searchWatermark=-1;
 async function runSearch(userGo){
   const my=++searchSeq;
   const q0=state.query,book0=state.currentBook;
@@ -892,19 +896,25 @@ async function runSearch(userGo){
          واحدًا واحدًا مع إعادة الرسم بعد كل كتاب. مطابقة كل كتاب لا تتغيّر،
          والمجموع النهائي هو نفسه؛ الفرق أن أول نتيجة تظهر بعد أول كتاب
          بدل انتظار الكتب التسعة كلها. */
-      refreshList();
-      searchPending(0,missing.length);
+      let wm=0;
+      while(wm<BOOKS.length&&state.books[BOOKS[wm].id])wm++;
+      searchWatermark=wm;                 /* ما اكتمل قبل البحث فقط */
+      searchPending(wm,BOOKS.length);
       await ensureAllBooks((b,done,total)=>{
         if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
+        while(wm<BOOKS.length&&(state.books[BOOKS[wm].id]||state.failedBooks[BOOKS[wm].id]))wm++;
+        if(wm<=searchWatermark)return;    /* لا رسم قبل اكتمال الكتاب التالي بالترتيب */
+        searchWatermark=wm;
         const y=window.scrollY;
         refreshList();
-        searchPending(done,total);
+        searchPending(wm,BOOKS.length);
         try{window.scrollTo(0,y);}catch(e){}
       },{quiet:true,onProgress:(done,total)=>{
         if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
         searchPending(done,total);
       }});
       if(my!==searchSeq||state.query!==q0||state.currentBook!==book0)return;
+      searchWatermark=-1;
       searchPendingDone();
     }
   }
@@ -915,19 +925,16 @@ async function runSearch(userGo){
 
 /* حالة هادئة داخل مساحة النتائج بدل الطبقة الحاجبة وبدل تعديل الأعداد */
 function searchPending(done,total){
-  /* التنبيه خارج #list حتى لا يُمسح مع إعادة رسم النتائج التقدمية */
-  const meta=document.getElementById("rmeta");
-  if(!meta)return;
+  const listEl=document.getElementById("list");
+  const cnt=document.getElementById("cnt");
+  if(cnt)cnt.textContent="";
+  if(!listEl)return;
   let box=document.getElementById("searchPending");
   if(!box){
-    box=document.createElement("div");
-    box.className="load-note";
-    box.id="searchPending";
-    box.setAttribute("role","status");
-    box.setAttribute("aria-live","polite");
-    box.innerHTML='<span class="ln-t">بنجهّز البحث في الكتب التسعة…</span> '+
-      '<span class="ln-p" id="searchPendingP"></span>';
-    meta.appendChild(box);
+    listEl.innerHTML='<div class="load-note" id="searchPending" role="status" aria-live="polite">'+
+      '<span class="ln-t">بنجهّز البحث في الكتب التسعة…</span>'+
+      '<span class="ln-p" id="searchPendingP"></span></div>';
+    box=document.getElementById("searchPending");
   }
   const p=document.getElementById("searchPendingP");
   if(p)p.textContent=done?arNum(done)+" من "+arNum(total):"";
@@ -999,10 +1006,11 @@ function isNumQuery(q){return /^[0-9٠-٩]+$/.test(String(q||"").trim());}
 function baseResults(){
   const q=normalize(state.query||"");
   const book=state.currentBook;
+  const VISIBLE=searchWatermark>=0?BOOKS.slice(0,searchWatermark+1):BOOKS;
   let pool=[];
   if(state.topic&&!state.query){
     const terms=state.topic[1];
-    for(const b of BOOKS){
+    for(const b of VISIBLE){
       const bl=state.books[b.id];if(!bl)continue;
       for(const h of bl){if(topicHit(h,terms))pool.push({book:b,h});}
     }
@@ -1011,7 +1019,7 @@ function baseResults(){
   const terms=qTerms(q);
   const numeric=isNumQuery(state.query);
   if(!book){
-    for(const b of BOOKS){
+    for(const b of VISIBLE){
       const l=state.books[b.id];
       if(!l)continue;
       for(const h of l){
@@ -1042,7 +1050,7 @@ function baseResults(){
   }
   if(!q&&!state.browse&&!state.chapter&&!state.resumeFrom)return [];
   if(state.scope==="all"&&q){
-    for(const b of BOOKS){
+    for(const b of VISIBLE){
       const bl=state.books[b.id];if(!bl)continue;
       for(const h of bl){
         const sc=rowScore(searchText(h),q,terms,state.searchMode);
@@ -2764,3 +2772,21 @@ window.addEventListener("hashchange",()=>{
 });
 
 /* طبقة الشروح تُحمَّل كسولًا عند أول فتح كتاب أو بحث شامل: انظر ensureSharhPatch */
+/* BENCH (محلي فقط) */
+if(location.search.indexOf("bench=1")>=0){
+  var _t0=performance.now(),_first=null;
+  var _iv=setInterval(function(){
+    var card=document.querySelector(".h-text");
+    if(!_first&&card){
+      _first=performance.now()-_t0;
+      var nb=0; try{nb=Object.keys(state.books).length;}catch(e){}
+      var c=document.getElementById("cnt");
+      console.log("BENCH first_card_ms="+Math.round(_first)+" books_loaded="+nb+" cnt="+(c?c.textContent:"-"));
+    }
+    if(_first&&Object.keys(state.books||{}).length>=9){
+      var c2=document.getElementById("cnt");
+      console.log("BENCH all_books_ms="+Math.round(performance.now()-_t0)+" cnt="+(c2?c2.textContent:"-"));
+      clearInterval(_iv);
+    }
+  },20);
+}
