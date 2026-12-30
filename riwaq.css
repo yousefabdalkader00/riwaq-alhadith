@@ -183,6 +183,11 @@ html[data-theme="dark"] .topbar {
 }
 
 /* ---------- الصفحة ---------- */
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 56px;
+}
 .wrap {
   max-width: 760px;
   margin: 0 auto;
