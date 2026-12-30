@@ -64,6 +64,16 @@ body.night .nbsheet button.main{background:var(--gold);color:#16233F;border-colo
 .hbar .sub{font-size:9.5px;color:rgba(246,239,221,.55);margin-top:-2px}
 .hb{width:34px;height:34px;border-radius:11px;border:1px solid rgba(201,162,39,.3);display:grid;place-items:center;color:var(--gold-l);flex:none;background:transparent;cursor:pointer}
 .hb svg{width:17px;height:17px}
+@media (max-width:400px){
+  .hbar{padding:9px 10px;gap:6px}
+  .hb{width:30px;height:30px;border-radius:9px}
+  .hb svg{width:15px;height:15px}
+  .hbar .mk{width:29px;height:29px;border-radius:9px}
+  .hbar .mk svg{width:16px;height:16px}
+  .hbar .brand{gap:7px}
+  .hbar b{font-size:14px}
+  .hbar .sub{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 /* hero arch */
 .hero{background:linear-gradient(175deg,#1B2B4C,#16233F);color:#F6EFDD;padding:0 14px 26px}
 .arch{border-radius:120px 120px 16px 16px;border:1px solid rgba(201,162,39,.5);padding:24px 14px 20px;text-align:center;position:relative}
