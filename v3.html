@@ -173,6 +173,89 @@ body.night .pager .p1{background:#25324B}
 .spin:after{content:"";display:block;width:18px;height:18px;margin:10px auto 0;border:2px solid #E0D2B2;border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .more{display:block;text-align:center;padding:13px;margin:12px 14px 0;font-size:12px;font-weight:600;color:var(--gold);background:var(--card);border:1px solid var(--line);border-radius:12px;font-family:inherit;cursor:pointer;width:calc(100% - 28px)}
+/* ===== THEME v2: cream paper + ink navy + gold (3 colours) ===== */
+:root{--navy:#1B2340;--navy2:#1B2340;--cream:#F2EBD9;--card:#FFFCF4;--line:#E4D8BC;--ink:#1B2340;--mut:#7C6C4A;--gold:#A8842A;--gold-l:#C9A227;--chipbg:#F7EFDC}
+body.night{--navy:#D9C48A;--cream:#12182C;--card:#1B2340;--line:#2E3852;--ink:#EDE6D4;--mut:#A79C82;--gold:#D9C48A;--gold-l:#E4CE93;--chipbg:#202A46}
+body{background:var(--cream);color:var(--ink)}
+header{background:var(--cream);color:var(--ink);border-bottom:1px solid var(--line)}
+body.night header{background:#0E1424;border-bottom:1px solid var(--line)}
+.hb{color:var(--ink);border:1px solid var(--line);background:transparent}
+body.night .hb{color:var(--gold);border-color:var(--line)}
+.hbar b{color:var(--ink)}
+.hbar .sub{color:var(--mut)}
+.hbar .mk{color:var(--gold);border-color:var(--line);background:var(--card)}
+#nb[data-state="on"]{color:var(--gold);border-color:var(--gold);background:rgba(168,132,42,.10)}
+body.night #nb[data-state="on"]{background:rgba(217,196,138,.14)}
+.hero,.bhead{background-color:var(--cream);background-image:none;color:var(--ink)}
+body.night .hero,body.night .bhead{background-color:var(--cream);background-image:none}
+.topfade{display:none}
+.arch{background:var(--card);border-color:rgba(168,132,42,.38)}
+.arch:before{border-color:rgba(168,132,42,.12)}
+body.night .arch{background:var(--card);border-color:rgba(217,196,138,.28)}
+.arch h1{color:var(--ink)}
+.bhead h1{color:var(--ink)}
+.bhead .sub{color:var(--mut)}
+.arch .g{color:var(--gold)}
+.arch p{color:var(--mut)}
+.rule i{background:linear-gradient(90deg,transparent,var(--gold))}
+.rule i:last-child{background:linear-gradient(270deg,transparent,var(--gold))}
+.rule s{background:var(--gold)}
+.hero .sbox,.bhead .sbox{background:var(--card);border-color:var(--line);color:var(--mut)}
+.hero .sbox input,.bhead .sbox input{color:var(--ink)}
+.hero .sbox input::placeholder,.bhead .sbox input::placeholder{color:var(--mut)}
+.hero .sbox svg,.bhead .sbox svg{color:var(--gold)}
+.icons .ic .c{background:var(--card);border-color:var(--line);color:var(--ink)}
+.icons .ic .c svg{color:var(--ink)}
+body.night .icons .ic .c{background:var(--card);border-color:var(--line)}
+body.night .icons .ic .c svg{color:var(--ink)}
+.icons .ic span{color:var(--mut)}
+.sec b{color:var(--ink)}
+.sec a{color:var(--gold)}
+.card,.hcard,.verse,.bcard,.tcard,.pills .p,.more,details.sanad{background:var(--card);border-color:var(--line)}
+.hcard{box-shadow:0 6px 18px rgba(60,48,24,.05)}
+body.night .hcard{box-shadow:none}
+.bcard .c{background:var(--chipbg);border-color:var(--line);color:var(--gold)}
+body.night .bcard .c{background:var(--chipbg);border-color:var(--line)}
+.bcard b{color:var(--ink)}
+.bcard span{color:var(--mut)}
+.row{border-bottom:1px solid var(--line)}
+.row .n{background:var(--chipbg);border-color:var(--line);color:var(--gold)}
+.row .ch{color:var(--gold)}
+.row span{color:var(--mut)}
+.chips i{border-color:rgba(168,132,42,.35);color:var(--gold)}
+body.night .chips i{border-color:rgba(217,196,138,.35)}
+.crumb{color:var(--mut)}
+.crumb a{color:var(--gold)}
+.kick{color:var(--gold)}
+.hcard .lbl{color:var(--gold)}
+.dia i{background:linear-gradient(90deg,transparent,var(--line))}
+.dia i:last-child{background:linear-gradient(270deg,transparent,var(--line))}
+.dia s{background:var(--gold)}
+.note{border-top:1px dashed var(--line);color:var(--mut)}
+.pills .p svg{color:var(--gold)}
+.pager .p1{background:var(--navy);color:var(--cream)}
+body.night .pager .p1{background:var(--gold);color:#12182C}
+.pager .p2{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tab{background:var(--cream);border-top:1px solid var(--line)}
+body.night .tab{background:#0E1424;border-top:1px solid var(--line)}
+.tab a{color:var(--mut)}
+.tab a.on{color:var(--gold)}
+.empty,.spin{color:var(--mut)}
+.spin:after{border:2px solid var(--line);border-top-color:var(--gold)}
+.hit{border-bottom:1px solid var(--line)}
+.hit .m{color:var(--mut)}
+.hit mark{background:rgba(168,132,42,.22);color:inherit}
+body.night .hit mark{background:rgba(217,196,138,.22)}
+.tcard span{color:var(--mut)}
+.tcard b{color:var(--ink)}
+.nbsheet .card2{background:var(--card);color:var(--ink);border-color:var(--line)}
+body.night .nbsheet .card2{background:var(--card);border-color:var(--line)}
+.nbsheet p,.nbsheet ol{color:var(--ink)}
+.nbsheet button{border-color:var(--line);color:var(--ink)}
+.nbsheet button.main{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+body.night .nbsheet button.main{background:var(--gold);color:#12182C;border-color:var(--gold)}
+.nbsheet h3{color:var(--ink)}
+
 </style>
 </head>
 <body>
