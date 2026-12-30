@@ -338,6 +338,14 @@ def chapter_of(chapters, bid, idx):
     return ""
 
 
+def chapter_index(chapters, bid, idx):
+    """فهرس الباب (لرابط b<ci>.html) أو None."""
+    for ci, (name, start, end) in enumerate(chapters.get(bid) or []):
+        if start <= idx <= end:
+            return ci
+    return None
+
+
 def matn_of(splitmap, bid, idx, text):
     """المتن كما يعرضه التطبيق: من موضع الفصل (بفهرس الصف) ثم قصّ السند الباقي.
 
@@ -366,6 +374,52 @@ def matn_of(splitmap, bid, idx, text):
     return m if len(m) >= 10 else ""
 
 
+def parts_of(bid, idx, text):
+    """(السند، المتن) بنفس قاعدة التطبيق: خريطة d-matn ثم قصّ السند الباقي.
+
+    أي شك أو نقص في التغطية => ("", text) أي النص الكامل كما هو، فلا يُفقد نص
+    ولا يُنسب كلام إلى غير موضعه.
+    """
+    if not text:
+        return "", ""
+    start = None
+    sp = (SPLITMAP_CACHE.get(bid) or {}).get(str(idx)) if idx >= 0 else None
+    if sp is not None:
+        try:
+            sp = int(sp)
+        except (TypeError, ValueError):
+            sp = None
+        if sp is not None and 0 <= sp < len(text):
+            start = sp
+            m = text[sp:]
+            q = m.find('"')
+            if 0 <= q < 220:
+                after = m[q + 1:]
+                if len(after.strip()) >= 20:
+                    start = sp + q + 1
+    if start is None:
+        hm = heuristic_matn(text)
+        if hm and len(hm) < len(text):
+            i = text.find(hm[:40])
+            if i > 0:
+                start = i
+    if not start:
+        return "", text
+    isnad = re.sub(r'[\s\u200f"\u00ab]+$', '', text[:start]).strip()
+    matn = re.sub(r'^[\s\u200f"\u00ab]+', '', text[start:])
+    matn = re.sub(r'[\u00bb"]+\s*$', '', matn).strip()
+    if len(plain(matn)) < 10 or not isnad or isnad_start(plain(matn)):
+        return "", text
+    # حارس علمي: الجزء الأول يجب أن يحمل علامة سند صريحة، وإلا فالفصل خاطئ
+    # وقد يُعرض متن الحديث على أنه سند. عند الشك: النص كامل كما هو.
+    flat = _DIAC.sub("", isnad)
+    if not re.search(r"(حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا|سمعت|روى|عن\s|قال|قالت|يعني)", flat):
+        return "", text
+    if len(plain(isnad)) + len(plain(matn)) < int(len(plain(text)) * 0.9):
+        return "", text
+    return isnad, matn
+
+
 # ==================== القالب ====================
 def _j(s):
     """تهريب نص لسياق JSON (لا HTML)."""
@@ -389,7 +443,7 @@ def _jsonld(bid, book, n_ar, url, desc, headline=None):
 
 
 def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site=SITE, name=NAME,
-                  share=SHARE, prev_info=None, next_info=None):
+                  share=SHARE, prev_info=None, next_info=None, near_items=None):
     """صفحة حديث واحدة.
 
     meta="legacy" يعيد إنتاج الصفحات الحالية حرفيًا (لاختبار المطابقة).
@@ -422,7 +476,11 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         elif matn and not isnad_start(matn) and not is_reference(matn):
             head = cut(matn, 70) if len(matn) > 70 else matn
             title = "%s — %s · حديث %s | %s" % (head, book, n_ar, name)
-            desc = (matn[:155] + "…") if len(matn) > 155 else matn
+            # وصف فريد: المتن ثم الكتاب ورقم الحديث، فلا يتكرر وصف بين صفحتين (P3-5)
+            tail = " — %s، حديث %s" % (book, n_ar)
+            room = max(60, 152 - len(tail))
+            d0 = matn[:room].rstrip()
+            desc = (d0 + "…" if len(matn) > len(d0) else d0) + tail
         elif is_reference(matn) or is_reference(t):
             # إحالة إلى حديث سابق: عنوان صادق من الباب، لا سند ولا اختراع متن
             head = chap or "حديث محال إلى ما قبله"
@@ -450,6 +508,28 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
                   'قد يكون الرقم محجوزًا في ترقيم المصدر أو إحالة إلى حديث آخر، '
                   'ولم نضع له نصًا من عندنا.</p>\n    ' + near_html)
 
+    # متن أولًا، والسند مطويًا (P1-1): لا يرى القارئ سلسلة رواة قبل كلام النبي ﷺ
+    isnad, matn_body = parts_of(bid, idx, text)
+    if isnad and matn_body:
+        body_html = ('    <p class="matn">%s</p>\n'
+                     '    <details class="isnad"><summary>السند</summary>'
+                     '<p class="isnad-t">%s</p></details>\n' % (esc(matn_body), esc(isnad)))
+    else:
+        body_html = '    <p class="matn">%s</p>\n' % esc(text)
+
+    # غياب الحكم في الصحيحين يُشرح ولا يُترك فراغًا (P1-4)
+    grade_note = ""
+    if text and not row["g"] and bid in ("bukhari", "muslim"):
+        grade_note = ('    <p class="note-grade">%s من الصحيحين المتفق على صحتهما، ولم يسجّل المصدر '
+                      'حكمًا فرديًا لهذا الحديث؛ فلا نضع حكمًا من عندنا.</p>\n' % esc(book))
+
+    near_html = ""
+    if near_items:
+        items = "".join('<a href="%s.html">حديث %s</a>' % (k, na) for k, na in near_items)
+        near_html = ('  <section class="near" aria-label="أحاديث قريبة">\n'
+                     '    <h2>أحاديث قريبة</h2>\n'
+                     '    <div class="near-list">%s</div>\n  </section>\n' % items)
+
     grades = "    "
     if row["g"]:
         chips = []
@@ -464,10 +544,12 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
             grades = '    <div class="grade">%s</div>' % "".join(chips)
 
     if chap:
+        ci = chapter_index(chapters, bid, idx)
+        ch_inner = ('<a href="b%d.html">%s</a>' % (ci, esc(chap))) if ci is not None else ('<span>%s</span>' % esc(chap))
         crumb = ('  <a href="../../index.html">الرئيسية</a><span class="sep">›</span>\n'
                  '  <a href="../../book-%s.html">%s</a><span class="sep">›</span>'
-                 '<span>%s</span><span class="sep">›</span>\n  <span>حديث %s</span>\n'
-                 % (bid, esc(book), esc(chap), n_ar))
+                 '%s<span class="sep">›</span>\n  <span>حديث %s</span>\n'
+                 % (bid, esc(book), ch_inner, n_ar))
         src = "      المصدر: %s — حديث رقم %s · %s · <a href=\"../../index.html\">%s</a>\n" % (
             esc(book), n_ar, esc(chap), esc(name))
     else:
@@ -489,7 +571,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '<html lang="ar" dir="rtl" data-theme="light">\n'
         '<head>\n'
         '<meta charset="utf-8">\n'
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src \'self\' https://fonts.gstatic.com data:; script-src \'self\'; connect-src \'self\'">\n'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\'; font-src \'self\' data:; script-src \'self\'; connect-src \'self\'">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<title>%s</title>\n'
         '<meta name="description" content="%s">\n'
@@ -505,8 +587,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="theme-color" content="#193D32">\n'
         '<link rel="icon" href="../../favicon-192.png">\n'
-        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap">\n'
+        '<link rel="stylesheet" href="../../fonts.css">\n'
         '<link rel="stylesheet" href="../../reader.css">\n'
         '<script type="application/ld+json">%s</script>\n'
         '</head>\n'
@@ -526,13 +607,15 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '  <article class="card">\n'
         '    <span class="badge">%s · حديث رقم %s</span>\n'
         '    <h1>%s — حديث %s</h1>\n'
-        '    <p class="matn">%s</p>\n'
+        '%s'
         '%s'
         '%s\n'
+        '%s'
         '    <div class="src">\n'
         '%s'
         '    </div>\n'
         '  </article>\n'
+        '%s'
         '%s\n'
         '\n'
         '  <div class="actions" id="acts" data-id="%s:%s" data-book="%s" data-num="%s" data-issue="%s"></div>\n'
@@ -549,7 +632,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
     ) % (
         esc(title), esc(desc), robots, canon, esc(name), esc(title), esc(desc), canon, site, share,
         _jsonld(bid, book, n_ar, canon, desc, headline=title.rsplit(" | ", 1)[0]), esc(name), crumb, esc(book), n_ar, esc(book), n_ar,
-        esc(text), notice, grades, src, render_sharh(bid, n), bid, esc(str(n)), esc(book), n_ar, esc(issue), prev_html, next_html)
+        body_html, notice, grades, grade_note, src, near_html, render_sharh(bid, n), bid, esc(str(n)), esc(book), n_ar, esc(issue), prev_html, next_html)
 
 
 def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE, name=NAME, ci=0):
@@ -574,7 +657,7 @@ def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE
     return (
         '<!doctype html>\n<html lang="ar" dir="rtl" data-theme="light">\n<head>\n'
         '<meta charset="utf-8">\n'
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src \'self\' https://fonts.gstatic.com data:; script-src \'self\'; connect-src \'self\'">\n'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\'; font-src \'self\' data:; script-src \'self\'; connect-src \'self\'">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<title>%s</title>\n<meta name="description" content="%s">\n'
         '<link rel="canonical" href="%s">\n'
@@ -585,8 +668,7 @@ def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE
         '<meta property="og:url" content="%s">\n'
         '<meta name="theme-color" content="#193D32">\n'
         '<link rel="icon" href="../../favicon-192.png">\n'
-        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap">\n'
+        '<link rel="stylesheet" href="../../fonts.css">\n'
         '<link rel="stylesheet" href="../../reader.css">\n'
         '<script type="application/ld+json">%s</script>\n'
         '<style>.toc{list-style:none;padding:0;margin:10px 0}.toc li{border-bottom:1px solid var(--line);padding:10px 0}.toc a{font-weight:600}.ex{color:var(--soft);font-size:14px;font-family:var(--matn);margin-top:4px}</style>\n'

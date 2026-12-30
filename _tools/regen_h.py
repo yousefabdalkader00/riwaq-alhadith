@@ -66,6 +66,22 @@ def book_pages(bid, rows, chapters, meta, with_chapters=True, keep=None):
             j += step
         return None
 
+    def near_links(i, count=3):
+        """أقرب الأحاديث بنص حول هذا الحديث، بلا تكرار (P3-6)."""
+        out, seen = [], set()
+        for step in (-1, 1, -2, 2, -3, 3):
+            j = i + step
+            if not (0 <= j < len(rows)) or not has_text[j]:
+                continue
+            if keys[j] in seen:
+                continue
+            seen.add(keys[j])
+            n = rows[j]["n"]
+            out.append((keys[j], P.ar_num(n) if isinstance(n, int) else str(n)))
+            if len(out) >= count:
+                break
+        return out
+
     idxs = keep if keep is not None else range(len(rows))
     for i in idxs:
         prev_info = neighbor(i, -1)
@@ -74,7 +90,8 @@ def book_pages(bid, rows, chapters, meta, with_chapters=True, keep=None):
             bid, rows[i], i, chapters,
             prev_info[0] if prev_info else None,
             next_info[0] if next_info else None,
-            meta=meta, prev_info=prev_info, next_info=next_info)
+            meta=meta, prev_info=prev_info, next_info=next_info,
+            near_items=near_links(i) if has_text[i] else None)
     if keep is None:
         ints = sorted(set(r["n"] for r in rows if isinstance(r["n"], int)))
         present = set(ints)

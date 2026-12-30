@@ -40,7 +40,9 @@ TOPBAR = (
 
 def targets():
     out = sorted(glob.glob(os.path.join(ROOT, "topic-t*.html")))
-    for name in ("books.html", "privacy.html", "archive.html", "sitemap.html", "404.html"):
+    # 404.html مستثنى عمدًا: يُخدَم لأي مسار مفقود، فمسارات أصوله مطلقة
+    # (/riwaq-alhadith/...) ولا تصلح معها المسارات النسبية.
+    for name in ("books.html", "privacy.html", "archive.html", "sitemap.html"):
         p = os.path.join(ROOT, name)
         if os.path.exists(p):
             out.append(p)
@@ -63,11 +65,26 @@ def transform(path):
     s = re.sub(r"\n?<style>.*?</style>", "", s, flags=re.S)
 
     # ٤) ورقة أنماط واحدة
-    if 'href="riwaq.css"' not in s:
+    if 'riwaq.css' not in s:
         s = re.sub(r'(<link rel="stylesheet" href="https://fonts\.googleapis\.com[^"]*"[^>]*>)',
                    r'\1\n<link rel="stylesheet" href="riwaq.css">', s, count=1)
-    if 'href="riwaq.css"' not in s:
+    if 'riwaq.css' not in s:
         s = re.sub(r"(</head>)", '<link rel="stylesheet" href="riwaq.css">\n\\1', s, count=1)
+
+    # ٤ب) الخطوط محلية: لا طلب لأي جهة خارجية (P3-1)
+    s = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>', '', s)
+    s = re.sub(r'<noscript><link rel="stylesheet" href="https://fonts\.googleapis\.com/css2[^"]*"></noscript>', '', s)
+    s = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2[^"]*"[^>]*>',
+               '<link rel="stylesheet" href="fonts.css">', s)
+    if 'fonts.css' not in s:
+        if 'href="riwaq.css"' in s:
+            s = s.replace('<link rel="stylesheet" href="riwaq.css">',
+                          '<link rel="stylesheet" href="riwaq.css">\n<link rel="stylesheet" href="fonts.css">', 1)
+        else:
+            s = re.sub(r"(</head>)", '<link rel="stylesheet" href="fonts.css">\n\\1', s, count=1)
+    s = s.replace("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+                  "style-src 'self' 'unsafe-inline'")
+    s = s.replace("font-src 'self' https://fonts.gstatic.com data:", "font-src 'self' data:")
 
     # ٥) الهيدر: نحفظ شريط التنقل إن وُجد، ونبدّل الهيدر القديم بهيدر التطبيق
     crumb = ""
