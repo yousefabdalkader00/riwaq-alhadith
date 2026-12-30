@@ -1,0 +1,46 @@
+name: توحيد الصفحات الثابتة على هوية التطبيق
+
+# يطبّق _tools/gen_static_pages.py على الصفحات الثابتة (٥٢ موضوع + فهرس الكتب +
+# الخصوصية + الأرشيف + خريطة الموقع + ٤٠٤) ثم يلتزم بالناتج.
+# التغيير محصور في: الهيدر، ورقة الأنماط، سكربت الوضع الليلي، وسم <html>.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: تطبيق هيدر التطبيق والوضع الليلي
+        run: python3 _tools/gen_static_pages.py
+      - name: فحص أن كل صفحة صارت على الهيدر الجديد
+        run: |
+          python3 - <<'PY'
+          import glob, sys
+          files = sorted(glob.glob("topic-t*.html")) + ["books.html", "privacy.html", "archive.html", "sitemap.html", "404.html"]
+          # 404 يُخدَم من أعماق مختلفة، فمسارات أصوله مطلقة عن الجذر.
+          bad = []
+          for f in files:
+              s = open(f, encoding="utf-8").read()
+              if 'class="topbar"' not in s or 'riwaq.css' not in s or 'pages-theme.js' not in s:
+                  bad.append(f)
+          print("صفحات ناقصة:", bad if bad else "لا شيء", "من", len(files))
+          sys.exit(1 if bad else 0)
+          PY
+      - name: الالتزام بالناتج
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add topic-t*.html books.html privacy.html archive.html sitemap.html 404.html
+          if git diff --cached --quiet; then
+            echo "لا تغييرات — الصفحات مطابقة."
+            exit 0
+          fi
+          git commit -m "static pages: app header, dark mode, single stylesheet"
+          git push
