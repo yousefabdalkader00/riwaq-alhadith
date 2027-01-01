@@ -83,6 +83,13 @@ def transform(path):
         # بعض الصفحات فيها <head> و<meta> في سطر واحد، فالإدخال بعد <head> مباشرة
         s = re.sub(r"<head>", "<head>\n" + THEME_JS, s, count=1)
 
+    # ٢ب) لون شريط المتصفح ومنطقة الأمان: عاجي نهاراً (pages-theme.js يبدّله ليلياً)
+    s = s.replace('<meta name="viewport" content="width=device-width,initial-scale=1">',
+                  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">')
+    if 'name="theme-color"' not in s:
+        s = re.sub(r'(<meta name="viewport"[^>]*>\n)',
+                   r'\1<meta name="theme-color" content="#F8F5EE">\n', s, count=1)
+
     # ٣) نشيل الأنماط المحلية كلها
     s = re.sub(r"\n?<style>.*?</style>", "", s, flags=re.S)
 
