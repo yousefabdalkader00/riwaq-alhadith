@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'">
@@ -53,15 +53,36 @@ ul.links li a{display:inline-block;border:1.5px solid var(--line);background:#ff
 footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--mut)}
 .note{font-size:13.5px;color:var(--mut);background:var(--field);border-radius:14px;padding:10px 14px;margin:14px 0}
 .icon-btn{min-width:44px;min-height:44px}button,a.btn{min-height:44px}
+/* darkmode-book */
+/* ===== الوضع الليلي — لوحة ألوان 2027-01-01 (صفحات الكتب) ===== */
+#themeBtn{background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:10px;cursor:pointer;padding:0;display:inline-grid;place-items:center;min-width:44px;min-height:44px}
+#themeBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html[data-theme="dark"]{--bg:#191D1B;--mut:#AFB8AF}
+html[data-theme="dark"] body{background:#191D1B;color:#EEEAE0}
+html[data-theme="dark"] #themeBtn{background:#2C332E;border-color:#3B443D;color:#EEEAE0}
+html[data-theme="dark"] .had{background:#232824;border-color:#3B443D;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+html[data-theme="dark"] .had .txt{color:#F0ECE2}
+html[data-theme="dark"] ul.links li a{background:#232824;border-color:#3B443D;color:#EEEAE0}
+html[data-theme="dark"] .cta{background:#2F6B52;color:#F4FAF5}
+html[data-theme="dark"] .brand span{color:#9BD4B4}
+html[data-theme="dark"] h1{color:#E5CE9C}
+html[data-theme="dark"] th,html[data-theme="dark"] footer,html[data-theme="dark"] .lead,html[data-theme="dark"] .had .meta{color:#AFB8AF}
+html[data-theme="dark"] .note{background:#1E2421;color:#DCE3DA;border:1px solid #3B443D}
+html[data-theme="dark"] nav.crumb a{background:#2C332E;color:#E5CE9C}
+html[data-theme="dark"] .had .meta a,html[data-theme="dark"] .had .grade{background:#2C332E;color:#E5CE9C}
+html[data-theme="dark"] a{color:#9BD4B4}
+html[data-theme="dark"] td,html[data-theme="dark"] th{border-bottom-color:#3B443D}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "رواق الحديث", "item": "https://yousefabdalkader00.github.io/riwaq-alhadith/"}, {"@type": "ListItem", "position": 2, "name": "فهرس الكتب والموضوعات", "item": "https://yousefabdalkader00.github.io/riwaq-alhadith/books.html"}, {"@type": "ListItem", "position": 3, "name": "صحيح مسلم", "item": "https://yousefabdalkader00.github.io/riwaq-alhadith/book-muslim.html"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Book", "name": "صحيح مسلم", "url": "https://yousefabdalkader00.github.io/riwaq-alhadith/book-muslim.html", "inLanguage": "ar", "isPartOf": {"@type": "WebSite", "name": "رواق الحديث", "url": "https://yousefabdalkader00.github.io/riwaq-alhadith/"}}</script>
 <link rel="stylesheet" href="riwaq.css">
 <link rel="stylesheet" href="fonts.css">
+<script src="pages-theme.js"></script>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="brand" href="https://yousefabdalkader00.github.io/riwaq-alhadith/">رواق <span>الحديث</span></a><nav class="crumb"><a href="https://yousefabdalkader00.github.io/riwaq-alhadith/books.html">فهرس الكتب والموضوعات</a></nav></header>
+<header class="top"><a class="brand" href="https://yousefabdalkader00.github.io/riwaq-alhadith/">رواق <span>الحديث</span></a><div class="top-tools"><button id="themeBtn" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري"><span class="ico-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></span><span class="ico-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg></span></button><nav class="crumb"><a href="https://yousefabdalkader00.github.io/riwaq-alhadith/books.html">فهرس الكتب والموضوعات</a></nav></div></header>
 <h1>صحيح مسلم</h1>
 <p class="lead">صحيح مسلم في «رواق الحديث»: ٧٣٦٠ حديثًا مسجّلًا في المصدر، مع النص والحكم كما سجّله المصدر. هذه الصفحة تعرض أول ١٥ حديثًا، وبقية الكتاب داخل التطبيق بالبحث والتصفح.</p>
 <a class="cta" href="https://yousefabdalkader00.github.io/riwaq-alhadith/">ابحث في صحيح مسلم داخل التطبيق</a>

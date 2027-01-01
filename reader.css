@@ -548,3 +548,53 @@ html[data-theme="dark"] .sharh-box .fb-note a {
   box-shadow: var(--shadow-1);
 }
 body.focus .near { display: none; }
+
+/* ===================== الوضع الليلي — لوحة ألوان 2027-01-01 =====================
+   صفحات الأحاديث المفردة (h/**). نفس لوحة التطبيق: خلفية فحمية دافئة، بطاقات أفتح،
+   أخضر وذهبي ظاهرين، وتباين عالي للنص. الوضع النهاري ما بيتغيّرش. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #191D1B;
+  --panel: #232824;
+  --panel-2: #2A302B;
+  --field: #1E2421;
+  --tint: #2C332E;
+  --line: #3B443D;
+  --ink: #EEEAE0;
+  --soft: #AFB8AF;
+  --gold: #D9C08D;
+  --gold-soft: #E5CE9C;
+  --gold-ink: #E5CE9C;
+  --forest-3: #2F6B52;
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, .5);
+  --shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
+}
+html[data-theme="dark"] body {
+  background: var(--paper);
+  color: var(--ink);
+}
+html[data-theme="dark"] ::selection {
+  background: #3E5A4A;
+  color: #F7F4EC;
+}
+html[data-theme="dark"] .topbar {
+  background: #1B3A2F;
+  border-bottom-color: rgba(217, 192, 141, .32);
+}
+html[data-theme="dark"] .brand {
+  color: #F5F1E6;
+}
+html[data-theme="dark"] .icon-btn {
+  background: rgba(255, 255, 255, .1);
+  color: #F2EDE1;
+  border-color: rgba(255, 255, 255, .18);
+}
+html[data-theme="dark"] .matn,
+html[data-theme="dark"] .isnad-t,
+html[data-theme="dark"] .sharh-box .fb-text p {
+  color: #F0ECE2;
+}
+html[data-theme="dark"] .card {
+  background: var(--panel);
+  border-color: var(--line);
+}

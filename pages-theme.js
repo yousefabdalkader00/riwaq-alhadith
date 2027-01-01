@@ -13,7 +13,7 @@
   function set(t) {
     document.documentElement.setAttribute("data-theme", t);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", t === "dark" ? "#12211A" : "#193D32");
+    if (m) m.setAttribute("content", t === "dark" ? "#1B3A2F" : "#193D32");
   }
   set(current());
   function wire() {
