@@ -163,11 +163,11 @@ p{margin:0 0 var(--s4)}
 .eyebrow{font-size:var(--t-12);letter-spacing:.9px;text-transform:none;color:var(--gold-ink);font-weight:600;margin:0 0 6px}
 .lead{color:var(--muted);font-size:var(--t-15);line-height:1.9;margin:0}
 .matn{
-  font-family:'Amiri','Noto Naskh Arabic',serif;
+  font-family:'Noto Naskh Arabic','Noto Naskh Arabic','Amiri',serif;
   font-size:var(--t-24);line-height:2.05;color:var(--text);margin:0;
 }
 .isnad{
-  font-family:'Amiri','Noto Naskh Arabic',serif;
+  font-family:'Noto Naskh Arabic','Noto Naskh Arabic','Amiri',serif;
   font-size:17px;line-height:1.95;color:var(--muted);margin:0 0 var(--s4);
 }
 .small{font-size:var(--t-13);color:var(--muted);line-height:1.7}
@@ -245,7 +245,7 @@ p{margin:0 0 var(--s4)}
 .searchbar > svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:1.7;flex:0 0 auto}
 .searchbar input{
   flex:1;min-width:0;border:0;background:none;color:var(--text);
-  font-family:'Amiri',serif;font-size:var(--t-20);line-height:1.5;padding:14px 0;
+  font-family:'Noto Naskh Arabic','Amiri',serif;font-size:var(--t-20);line-height:1.5;padding:14px 0;
 }
 .searchbar input::placeholder{color:var(--muted);opacity:.75;font-family:'Cairo',sans-serif;font-size:var(--t-15)}
 .searchbar input:focus{outline:none}
@@ -438,7 +438,7 @@ a > svg:not([class]){width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fi
 .sharh summary::-webkit-details-marker{display:none}
 .sharh summary svg{width:17px;height:17px;stroke:var(--gold-ink);fill:none;stroke-width:1.8;transition:transform var(--t) var(--e);margin-inline-start:auto}
 .sharh[open] summary svg{transform:rotate(180deg)}
-.sharh .body{padding:0 var(--s5) var(--s5);color:var(--muted);font-family:'Amiri',serif;font-size:18px;line-height:2}
+.sharh .body{padding:0 var(--s5) var(--s5);color:var(--muted);font-family:'Noto Naskh Arabic','Amiri',serif;font-size:18px;line-height:2}
 @keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .sharh[open] .body{animation:slideDown var(--t2) var(--e)}
 
@@ -487,7 +487,7 @@ a > svg:not([class]){width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fi
 .result{padding:var(--s4);display:block;color:var(--text)}
 .result .r-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .result .r-src{font-size:var(--t-12);font-weight:600;color:var(--gold-ink)}
-.result .r-txt{font-family:'Amiri',serif;font-size:19px;line-height:1.95;color:var(--text);
+.result .r-txt{font-family:'Noto Naskh Arabic','Amiri',serif;font-size:19px;line-height:1.95;color:var(--text);
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .result:active{transform:scale(.995)}
 mark{
