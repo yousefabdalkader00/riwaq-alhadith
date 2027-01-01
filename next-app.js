@@ -445,7 +445,8 @@ function parseBook(book,json){
       list.push({n:h.idInBook,t:h.arabic,g:[],weak:false});
     }
   }
-  for(const h of list)h.norm=normalize(h.t); // التطبيع مرة واحدة هنا
+  /* التطبيع كسول (normOf): فتح الكتاب لا يطبّع آلاف النصوص دفعة واحدة؛
+     يُحسب لكل حديث عند أول بحث يمسّه ويُخزَّن عليه بعدها. */
   return list;
 }
 
@@ -509,7 +510,6 @@ async function loadBookInner(book,force,quiet){
       idbSet(book.id,{v:CACHE_VER,data:parsed});
     }else{
       for(const h of parsed){if(typeof h.t==="string")h.t=h.t.replace(/[\u200e\u200f]+$/,"");}
-    for(const h of parsed){if(!h.norm)h.norm=normalize(h.t);}
     }
     /* استبعاد ما لا نص له أو رقمه غير صالح (يشمل نسخ الكاش القديمة):
        لا يُعرض ولا يُعدّ ولا يُربط */
@@ -955,7 +955,7 @@ function suggestFor(raw){
   for(const b of (state.currentBook?[state.currentBook]:BOOKS)){
     const l=state.books[b.id];if(!l)continue;
     for(const h of l){
-      if(!h.norm||!h.norm.includes(q))continue;
+      if(!normOf(h).includes(q))continue;
       out.push({kind:"حديث "+arNum(h.n),label:sugSnippet(h.t,q),sub:b.name,run:()=>{
         if(state.currentBook&&state.currentBook.id===b.id){
           state.direct=String(h.n);state.directIdx=null;state.query="";state.browse=false;state.chapter=null;state.topic=null;
@@ -1104,6 +1104,7 @@ function gradeClass(h){
 }
 function qTerms(q){return String(q||"").split(/\s+/).filter(Boolean);}
 const AR2EN=s=>String(s||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+function normOf(h){return h.norm||(h.norm=normalize(h.t));}
 function rowScore(norm,q,terms,mode){
   if(!norm)return 0;
   if(mode==="phrase")return norm.includes(q)?3:0;
@@ -1112,9 +1113,18 @@ function rowScore(norm,q,terms,mode){
   if(terms.length>1){for(const t of terms)if(!norm.includes(t))return 0;return 2;}
   return 0;
 }
-function searchText(h){return state.searchMode==="isnad"?String(h.norm||"").slice(0,260):h.norm;}
+function searchText(h){const n=normOf(h);return state.searchMode==="isnad"?n.slice(0,260):n;}
 function isNumQuery(q){return /^[0-9٠-٩]+$/.test(String(q||"").trim());}
+let _baseCacheKey="",_baseCacheVal=null;
 function baseResults(){
+  /* كاش نتيجة الأساس: إعادة الرسم للفلاتر/الفرز لا تعيد مسح ٦٧ ألف حديث */
+  const _ck=[state.query,state.scope,state.currentBook?state.currentBook.id:"",state.tab,state.direct,state.directIdx,state.chapter?state.chapter.from+":"+state.chapter.to:"",state.resumeFrom,state.topic?TOPICS.indexOf(state.topic):-1,state.searchMode,state.browse?1:0,searchWatermark,Object.keys(state.books).length].join("|");
+  if(_ck===_baseCacheKey&&_baseCacheVal)return _baseCacheVal;
+  const _r=baseResultsInner();
+  if(!_r.pending){_baseCacheKey=_ck;_baseCacheVal=_r;}
+  return _r;
+}
+function baseResultsInner(){
   const q=normalize(state.query||"");
   const book=state.currentBook;
   const VISIBLE=searchWatermark>=0?BOOKS.slice(0,searchWatermark+1):BOOKS;
@@ -1156,7 +1166,7 @@ function baseResults(){
     return match.map(([i,qn])=>({book,h:l[i],qudsiNum:qn}));
   }
   if(state.tab==="weak"){
-    for(const h of l)if(h.weak&&(!q||h.norm.includes(q)))pool.push({book,h});
+    for(const h of l)if(h.weak&&(!q||normOf(h).includes(q)))pool.push({book,h});
     return pool;
   }
   if(!q&&!state.browse&&!state.chapter&&!state.resumeFrom)return [];
@@ -1271,7 +1281,7 @@ function renderFilters(pool){
   const c=document.getElementById("fClear");if(c)c.onclick=()=>{state.fBooks.clear();state.fGrade="";state.sort="";state.tab="all";state.fNumFrom="";state.fNumTo="";state.fChapter="";refreshList();};
 }
 
-const PAGE=40;
+const PAGE=20; /* أول رسم أخف على التليفون: ٢٠ بطاقة ثم «تحميل المزيد» */
 function refreshList(){
   const listEl=document.getElementById("list"),meta=document.getElementById("rmeta");
   if(!listEl)return;
@@ -1405,9 +1415,11 @@ function renderPage(){
   if(start<state.list.length){
     const slice=state.list.slice(start,start+PAGE);
     const q=normalize(state.query||"");
+    const frag=document.createDocumentFragment();
     for(const item of slice){
-      listEl.appendChild(hadithCard(item.book,item.h,q,item.qudsiNum,item.rc));
+      frag.appendChild(hadithCard(item.book,item.h,q,item.qudsiNum,item.rc));
     }
+    listEl.appendChild(frag);
     state.page++;
   }
   const cnt=document.getElementById("cnt");
@@ -1737,12 +1749,12 @@ async function ensureQudsi(book){
   await loadQudsi();
   // نص الكتاب كاملًا مُطبَّعًا مع فواصل، مع مواضع بدايات الأحاديث
   const offs=[];let big="";
-  for(let i=0;i<list.length;i++){offs.push(big.length);big+=list[i].norm+"";}
+  for(let i=0;i<list.length;i++){offs.push(big.length);big+=normOf(list[i])+"";}
   const GENERIC=new Set("قال رسول الله صلي عليه وسلم عن ابن ان الي في ما لا هو كان ثم عز وجل تعالى يا ايها الناس".split(" "));
   const matched=new Map(); // موضع الحديث -> رقم الحديث القدسي في «الأربعون القدسية»
   outer:
   for(const q of state.qudsi){
-    const words=q.norm.split(" ");
+    const words=normOf(q).split(" ");
     if(words.length<10)continue;
     // ابدأ بعد ذكر الصلاة على النبي لتجنّب السند والعبارات العامة
     let start=words.indexOf("وسلم");
@@ -1763,7 +1775,7 @@ async function ensureQudsi(book){
         while(lo<=hi){const mid=(lo+hi)>>1;if(offs[mid]<=p){ans=mid;lo=mid+1;}else hi=mid-1;}
         // ارفض المطابقة إن وقعت في منطقة سند الحديث نفسه (قبل «وسلم» الأولى فيه)
         const local=p-offs[ans];
-        const wslm=list[ans].norm.indexOf("وسلم");
+        const wslm=normOf(list[ans]).indexOf("وسلم");
         if(wslm>=0&&local<=wslm)continue;
         if(!matched.has(ans))matched.set(ans,q.n);
         if(matched.size>400)break outer;

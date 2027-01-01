@@ -1430,3 +1430,20 @@ html[data-theme="dark"]{background:#0B1220;color-scheme:dark}
 .sharh-btn{flex:1 1 160px;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--gold,#c5a059);background:var(--field,#f8f5ee);color:var(--ink,#123c2e);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .sharh-btn[aria-expanded="true"]{background:var(--gold,#c5a059);color:#fff}
 .no-sharh-note{margin-top:12px;padding:10px 14px;border:1px dashed var(--line,#d8cfb8);border-radius:14px;font-size:13.5px;line-height:1.8;color:var(--soft,#6b7280)}
+
+/* ===== أداء التليفون (٢٠٢٧-٠١-٠١): بلور أقل ورسم كسول للبطاقات =====
+   backdrop-filter على أشرطة ثابتة يعيد رسم ما تحتها مع كل تمرير،
+   وهو أثقل ما في التمرير على تليفون متوسط؛ الخلفية شبه المعتمة
+   تعطي الشكل الزجاجي نفسه تقريباً بلا كلفة. */
+.topbar,.tabbar,.sheet,.modal-card{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.tabbar{background:var(--panel)!important}
+.topbar{background:var(--paper)!important}
+/* بطاقات خارج الشاشة لا تُرسم ولا تُقاس حتى تقترب */
+.h-card,.tp-card,.quick-card,.sources-card{
+  content-visibility:auto;contain-intrinsic-size:auto 220px;
+}
+@media (hover:none){
+  *{transition-duration:.12s!important}
+}
