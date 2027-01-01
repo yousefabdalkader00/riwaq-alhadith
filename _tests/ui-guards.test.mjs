@@ -23,7 +23,7 @@ const refreshStart = src.indexOf("function refreshList(){");
 const refreshEnd = src.indexOf("function emptyState(");
 ok("دالة refreshList موجودة", refreshStart > 0 && refreshEnd > refreshStart);
 const body = src.slice(refreshStart, refreshEnd);
-const guardIdx = body.indexOf("if(!book){meta.textContent=\"\";return;}");
+const guardIdx = body.indexOf("if(!book){state.list=[];renderFilters([]);meta.textContent=\"\";return;}");
 ok("حماية !book موجودة قبل أول قراءة لاسم الكتاب",
   guardIdx > 0 && body.indexOf("esc(book.name)") > guardIdx);
 

@@ -821,7 +821,7 @@ async function openBookInner(id,directN,directI){
   const patchP=ensureSharhPatch().catch(()=>{});
   try{list=await loadBook(book);}catch(e){updateCards();if(directN==null)renderHome();return;}
   await patchP;
-  state.currentBook=book;state.tab="all";state.query="";state.scope="book";state.browse=!!(state.matnOnly&&directN==null);state.chapter=null;state.resumeFrom=null;state.topic=null;state.direct=directN==null?null:String(directN);state.directIdx=(directN!=null&&directI!=null&&directI!=="")?+directI:null;hideToast();
+  state.currentBook=book;state.tab="all";state.query="";state.scope="book";state.browse=(directN==null);state.chapter=null;state.resumeFrom=null;state.topic=null;state.direct=directN==null?null:String(directN);state.directIdx=(directN!=null&&directI!=null&&directI!=="")?+directI:null;hideToast();
   try{
     const u=state.direct!=null?("?h="+encodeURIComponent(book.id)+":"+encodeURIComponent(state.direct)+(state.directIdx?"&i="+encodeURIComponent(state.directIdx):"")):(state.matnOnly?("?m="+encodeURIComponent(book.id)+"&style="+state.matnStyle):location.pathname);
     /* الرابط الحالي يمثّل الهدف نفسه أصلًا (فتح مباشر ?h= أو #h= أو ?m=):
@@ -1285,13 +1285,9 @@ function refreshList(){
   const mw=document.getElementById("moreWrap");if(mw)mw.innerHTML="";
   const book=state.currentBook,q=state.query;
   if(state.direct===null&&state.tab==="all"&&!q&&!state.browse&&!state.chapter&&!state.resumeFrom&&!state.topic){
-    state.list=[];
-    renderFilters([]);
-    if(!book){meta.textContent="";return;}
-    meta.textContent="";
-    listEl.innerHTML=`<div class="empty">اكتب كلمة أو جملة للبحث في ${state.scope==="all"?"الكتب التسعة":esc(book.name)}.<br><button type="button" class="mini-btn" id="browseBtn" style="margin-top:12px">تصفّح الكتاب (${arNum(state.books[book.id].length)} حديثًا)</button></div>`;
-    document.getElementById("browseBtn").onclick=()=>{state.browse=true;refreshList();};
-    return;
+    if(!book){state.list=[];renderFilters([]);meta.textContent="";return;}
+    /* داخل كتاب: الأحاديث تظهر على طول بلا زر تصفح وسيط */
+    state.browse=true;
   }
   const raw=baseResults();
   if(raw.pending){
@@ -1306,7 +1302,7 @@ function refreshList(){
   let base="";
   if(state.direct!==null){
     meta.innerHTML=`<div class="direct-bar"><span>حديث واحد من «${esc(book.name)}» عبر رابط مباشر</span><button class="mini-btn" id="showAll">عرض كل الكتاب</button></div><div class="cnt" id="cnt"></div>`;
-    document.getElementById("showAll").onclick=()=>{state.direct=null;state.directIdx=null;state.browse=false;history.replaceState(null,"",location.pathname);refreshList();};
+    document.getElementById("showAll").onclick=()=>{state.direct=null;state.directIdx=null;state.browse=true;history.replaceState(null,"",location.pathname);refreshList();};
   }else{
     if(state.tab==="qudsi")base="أحاديث قدسية مطابقة · المصدر: الأربعون القدسية. التغطية بحسب المصدر وقد لا تكون شاملة.";
     else if(state.tab==="weak")base="أحاديث حكم عليها أحد المحدثين بالضعف في المصدر.";

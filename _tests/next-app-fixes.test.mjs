@@ -27,8 +27,8 @@ ok("بحث ?q= لا يسبق موضوع ?t= (الأولوية للموضوع ك�
 
 /* ---- ٢) وضع المتون: browse لا يُصفَّر في openBook ---- */
 const openBlock = slice("async function openBookInner", "function renderBookView()");
-ok("openBook يُبقي browse في وضع المتون بلا رابط مباشر",
-  openBlock.includes("state.browse=!!(state.matnOnly&&directN==null)"));
+ok("openBook يعرض أحاديث الكتاب على طول بلا زر تصفح وسيط",
+  openBlock.includes("state.browse=(directN==null)"));
 ok("لا تصفير browse غير المشروط القديم في openBook",
   !openBlock.includes('state.scope="book";state.browse=false'));
 
