@@ -89,7 +89,14 @@
                      "/passages?section=sharh&max_chars=600&per_page=50");
     var p2 = getJSON("https://hdith.com/api/v1/hadiths/" + hadithId +
                      "/commentaries?max_chars=600&per_page=50");
-    return Promise.all([p1, p2]).then(function (res) {
+    /* فشل نقطة واحدة لا يُسقط الشرح كله؛ الخطأ الحقيقي لو فشلتا معاً */
+    var wrap = function (p) {
+      return p.then(function (v) { return { ok: true, v: v }; },
+                    function (e) { return { ok: false, e: e }; });
+    };
+    return Promise.all([wrap(p1), wrap(p2)]).then(function (w) {
+      if (!w[0].ok && !w[1].ok) throw w[0].e;
+      var res = [w[0].ok ? w[0].v : null, w[1].ok ? w[1].v : null];
       var out = [], seen = {};
       function add(c) {
         var key = c.sourceId + "|" + c.volume + "|" + c.page;

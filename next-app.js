@@ -1824,7 +1824,7 @@ function loadHdith(){
   if(hdithP)return hdithP;
   hdithP=new Promise((res,rej)=>{
     const sc=document.createElement("script");
-    sc.src="hdith-sharh.js?v=85";
+    sc.src="hdith-sharh.js?v=86";
     sc.onload=()=>res();
     sc.onerror=()=>{try{sc.remove();}catch(e){}hdithP=null;rej(new Error("hdith-sharh"));};
     document.head.appendChild(sc);
