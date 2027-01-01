@@ -381,7 +381,7 @@ function ensureSharhPatch(){
   sharhPatchP=new Promise((res,rej)=>{
     if(document.querySelector('script[src*="sharh-patch.js"]')){res();return;}
     const sc=document.createElement("script");
-    sc.src="sharh-patch.js?v=33";
+    sc.src="sharh-patch.js?v=34";
     sc.onload=()=>res();
     sc.onerror=()=>{try{sc.remove();}catch(e){}sharhPatchP=null;rej(new Error("sharh-patch"));};
     (document.head||document.documentElement).appendChild(sc);

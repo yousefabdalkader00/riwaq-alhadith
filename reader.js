@@ -353,5 +353,15 @@
     if (sec && near && near.parentNode) near.parentNode.insertBefore(sec, near);
   })();
 
+  /* شرح مسلم والنسائي بالخريطتين المتحقق منهما: قارئ منفصل يُحمَّل لهذين
+     الكتابين فقط، ويستبدل قسم الشرح المضمّن القديم أو يضيفه إن غاب. */
+  (function () {
+    if (!/\/h\/(muslim|nasai)\/[0-9]+\.html$/.test(location.pathname)) return;
+    var sc = document.createElement("script");
+    sc.src = "../../sharh-reader.js?v=81";
+    sc.defer = true;
+    (document.head || document.documentElement).appendChild(sc);
+  })();
+
   apply();
 })();
