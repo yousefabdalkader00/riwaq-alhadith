@@ -3224,450 +3224,6 @@ footer {
   }
 }
 </style>
-<style id="darkmode-v2">/* ===================== الوضع الليلي — لوحة ألوان 2027-01-01 =====================
-   الهدف: خلفية فحمية دافئة مش سودة صريحة، بطاقات أفتح من الخلفية بدرجة واضحة،
-   أخضر الموقع وذهبه ظاهرين، ونصوص بتباين عالي. الكتلة دي بتيجي بعد كل الأنماط
-   القديمة فبتكسب عليها، والوضع النهاري ما بيتغيّرش فيه أي حاجة. */
-
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #191D1B;
-  --panel: #232824;
-  --panel-2: #2A302B;
-  --field: #1E2421;
-  --tint: #2C332E;
-  --line: #3B443D;
-  --ink: #EEEAE0;
-  --soft: #AFB8AF;
-  --blue: #2F6B52;
-  --blue2: #285C47;
-  --accent: #D9C08D;
-  --gold: #D9C08D;
-  --gold-soft: #E5CE9C;
-  --gold-ink: #E5CE9C;
-  --warn: #E3C08A;
-  --clampfade: linear-gradient(to top, var(--panel), rgba(35, 40, 36, 0));
-  --shadow-1: 0 1px 3px rgba(0, 0, 0, .5);
-  --shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
-  --shadow-3: 0 14px 34px rgba(0, 0, 0, .55);
-  --ring: 0 0 0 3px rgba(217, 192, 141, .45);
-}
-
-/* ---------- الخلفية والنصوص ---------- */
-html[data-theme="dark"],
-html[data-theme="dark"] body {
-  background: var(--paper);
-  color: var(--ink);
-}
-html[data-theme="dark"] ::selection {
-  background: #3E5A4A;
-  color: #F7F4EC;
-}
-html[data-theme="dark"] a {
-  color: #9BD4B4;
-}
-html[data-theme="dark"] .soft,
-html[data-theme="dark"] .lead,
-html[data-theme="dark"] .muted,
-html[data-theme="dark"] .h-meta,
-html[data-theme="dark"] .src-line,
-html[data-theme="dark"] .results-meta,
-html[data-theme="dark"] .search-hint,
-html[data-theme="dark"] .b-state,
-html[data-theme="dark"] .tp-c {
-  color: var(--soft);
-}
-
-/* ---------- الهيدر ---------- */
-html[data-theme="dark"] .topbar {
-  background: #1B3A2F;
-  border-bottom-color: rgba(217, 192, 141, .32);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, .4);
-}
-html[data-theme="dark"] .app-title {
-  color: #F5F1E6;
-}
-html[data-theme="dark"] .icon-btn,
-html[data-theme="dark"] .back-btn {
-  background: rgba(255, 255, 255, .1);
-  color: #F2EDE1;
-  border-color: rgba(255, 255, 255, .18);
-}
-html[data-theme="dark"] .icon-btn:active {
-  background: rgba(255, 255, 255, .22);
-}
-
-/* ---------- الهيرو ---------- */
-html[data-theme="dark"] .home-hero,
-html[data-theme="dark"] .hero {
-  background-color: #1D3B30;
-  background-image:
-    radial-gradient(circle at 88% 112%, rgba(217, 192, 141, .18), transparent 62%),
-    linear-gradient(158deg, #235043 0%, #1B3B30 58%, #182E26 100%);
-  border: 1px solid rgba(217, 192, 141, .2);
-  box-shadow: var(--shadow-2);
-}
-html[data-theme="dark"] .home-hero h1,
-html[data-theme="dark"] .hero h1 {
-  color: #FBF8EF;
-}
-html[data-theme="dark"] .home-hero p,
-html[data-theme="dark"] .hero p {
-  color: #D7E2D9;
-}
-html[data-theme="dark"] .home-hero .kicker,
-html[data-theme="dark"] .hero .kicker {
-  color: #E8D2A4;
-}
-html[data-theme="dark"] .home-hero nav a,
-html[data-theme="dark"] .hero nav a {
-  color: #CFE3D6;
-}
-
-/* ---------- مربع البحث ---------- */
-html[data-theme="dark"] .search-box,
-html[data-theme="dark"] .search-box:focus-within {
-  background: var(--field);
-  border-color: rgba(217, 192, 141, .45);
-}
-html[data-theme="dark"] .search-box input,
-html[data-theme="dark"] .home-hero .sb-wrap input,
-html[data-theme="dark"] .sb-wrap input,
-html[data-theme="dark"] .search-input,
-html[data-theme="dark"] input[type="search"],
-html[data-theme="dark"] input[type="text"],
-html[data-theme="dark"] input[type="number"],
-html[data-theme="dark"] select,
-html[data-theme="dark"] textarea {
-  background: var(--field);
-  color: var(--ink);
-  border-color: var(--line);
-}
-html[data-theme="dark"] .search-box input {
-  background: transparent;
-}
-html[data-theme="dark"] .search-box input::placeholder,
-html[data-theme="dark"] .sb-wrap input::placeholder,
-html[data-theme="dark"] input::placeholder,
-html[data-theme="dark"] textarea::placeholder {
-  color: #94A199;
-}
-html[data-theme="dark"] .search-go,
-html[data-theme="dark"] .f-sel select,
-html[data-theme="dark"] .f-num input,
-html[data-theme="dark"] .f-group select {
-  background: var(--field);
-  color: var(--ink);
-  border-color: var(--line);
-}
-html[data-theme="dark"] .search-go {
-  background: transparent;
-  color: var(--gold-soft);
-}
-html[data-theme="dark"] .home-hero .sb-wrap .btn,
-html[data-theme="dark"] .home-hero .sb-wrap button {
-  background: var(--gold);
-  color: #21190A;
-}
-html[data-theme="dark"] .f-lab {
-  color: var(--gold-soft);
-}
-html[data-theme="dark"] option {
-  background: var(--panel);
-  color: var(--ink);
-}
-
-/* ---------- البطاقات والألواح ---------- */
-html[data-theme="dark"] .h-card,
-html[data-theme="dark"] .book-card,
-html[data-theme="dark"] .stats-card,
-html[data-theme="dark"] .hs,
-html[data-theme="dark"] .panel,
-html[data-theme="dark"] .modal,
-html[data-theme="dark"] .sugg,
-html[data-theme="dark"] .ios-hint,
-html[data-theme="dark"] .fav-item,
-html[data-theme="dark"] .tools-menu,
-html[data-theme="dark"] .bm-item,
-html[data-theme="dark"] .nb-sheet,
-html[data-theme="dark"] .tabbar,
-html[data-theme="dark"] .tp-c,
-html[data-theme="dark"] .tp-bar,
-html[data-theme="dark"] #seo-nav,
-html[data-theme="dark"] .empty-rich,
-html[data-theme="dark"] .notif-btn {
-  background: var(--panel);
-  border-color: var(--line);
-  color: var(--ink);
-}
-html[data-theme="dark"] .home-hero .sugg,
-html[data-theme="dark"] .home-hero .sugg .sugg-item:hover {
-  background: var(--panel-2);
-  color: var(--ink);
-}
-html[data-theme="dark"] .tabbar {
-  border-top: 1px solid var(--line);
-}
-html[data-theme="dark"] .tabbar a,
-html[data-theme="dark"] .tabbar .tab {
-  color: var(--soft);
-}
-html[data-theme="dark"] .tabbar a.on,
-html[data-theme="dark"] .tabbar .tab.on {
-  color: var(--gold-soft);
-}
-html[data-theme="dark"] .notif-btn {
-  color: var(--ink);
-}
-html[data-theme="dark"] .notif-btn:hover {
-  background: var(--panel-2);
-}
-html[data-theme="dark"] .notif-btn[data-state="blocked"],
-html[data-theme="dark"] .notif-btn[data-state="paused"],
-html[data-theme="dark"] .notif-btn[data-state="error"],
-html[data-theme="dark"] .nb-status[data-state="blocked"],
-html[data-theme="dark"] .nb-status[data-state="paused"],
-html[data-theme="dark"] .nb-status[data-state="error"],
-html[data-theme="dark"] .nb-bar-in[data-state="blocked"],
-html[data-theme="dark"] .nb-bar-in[data-state="paused"],
-html[data-theme="dark"] .nb-bar-in[data-state="error"],
-html[data-theme="dark"] .badge-warn,
-html[data-theme="dark"] .q-msg {
-  background: #382D1B;
-  color: #EDD3A2;
-  border-color: #5A4A2E;
-}
-html[data-theme="dark"] .nb-status,
-html[data-theme="dark"] .nb-bar-in,
-html[data-theme="dark"] .nb-msg.ok {
-  background: #1F3A2C;
-  color: #B7E0C6;
-  border-color: #31513F;
-}
-html[data-theme="dark"] .nb-msg.err {
-  background: #3A2320;
-  color: #F2C6BD;
-  border-color: #5C3A34;
-}
-html[data-theme="dark"] .nb-status[data-state="on"] {
-  background: #1F3A2C;
-  color: #B7E0C6;
-}
-html[data-theme="dark"] .nb-x,
-html[data-theme="dark"] .nb-grip {
-  background: var(--tint);
-  color: var(--soft);
-}
-html[data-theme="dark"] .nb-secondary,
-html[data-theme="dark"] .nb-primary.nb-danger,
-html[data-theme="dark"] .danger-btn {
-  background: var(--panel-2);
-  color: #F2C6BD;
-  border-color: #5C3A34;
-}
-html[data-theme="dark"] #netBar {
-  background: #382D1B;
-  color: #EDD3A2;
-}
-
-/* ---------- الأزرار والشرائح ---------- */
-html[data-theme="dark"] .chip,
-html[data-theme="dark"] .seg .chip,
-html[data-theme="dark"] .topics-seg .chip,
-html[data-theme="dark"] .seg-b,
-html[data-theme="dark"] .mini-btn,
-html[data-theme="dark"] .act,
-html[data-theme="dark"] .tab,
-html[data-theme="dark"] .sec-more,
-html[data-theme="dark"] .isnad-btn,
-html[data-theme="dark"] .more-btn,
-html[data-theme="dark"] .h-actions-main .act,
-html[data-theme="dark"] .h-actions-main .fav-star {
-  background: var(--panel);
-  border-color: var(--line);
-  color: var(--ink);
-}
-html[data-theme="dark"] .chip.on,
-html[data-theme="dark"] .seg .chip.on,
-html[data-theme="dark"] .topics-seg .chip.on,
-html[data-theme="dark"] .seg-b.on,
-html[data-theme="dark"] .mini-btn.on,
-html[data-theme="dark"] .act.primary,
-html[data-theme="dark"] .tab.on {
-  background: var(--blue);
-  border-color: #3C8064;
-  color: #F2F8F3;
-}
-html[data-theme="dark"] .act:not(.primary):hover,
-html[data-theme="dark"] .mini-btn:hover,
-html[data-theme="dark"] .more-btn:hover {
-  background: var(--panel-2);
-}
-html[data-theme="dark"] .toast {
-  background: #2F6B52 !important;
-  color: #F4FAF5 !important;
-}
-html[data-theme="dark"] .goal-bar {
-  background: var(--tint);
-}
-html[data-theme="dark"] .goal-bar i {
-  background: var(--gold);
-}
-
-/* ---------- الحديث والمتن والسند ---------- */
-html[data-theme="dark"] .h-text,
-html[data-theme="dark"] .h-excerpt,
-html[data-theme="dark"] .matn-t,
-html[data-theme="dark"] .mo1-t,
-html[data-theme="dark"] .mo2-t,
-html[data-theme="dark"] .matn-block,
-html[data-theme="dark"] .fb-box .fb-text p,
-html[data-theme="dark"] .sharh-box,
-html[data-theme="dark"] #list > .h-card:only-child .h-text {
-  background-color: transparent;
-  color: #F0ECE2;
-}
-html[data-theme="dark"] .matn-block,
-html[data-theme="dark"] #list > .h-card:only-child .h-text {
-  background: var(--field);
-  border-color: var(--line);
-}
-html[data-theme="dark"] .isnad-text,
-html[data-theme="dark"] .h-card .src-links,
-html[data-theme="dark"] .matn-only .isnad-text,
-html[data-theme="dark"] .mo1-box,
-html[data-theme="dark"] .mo1-bar,
-html[data-theme="dark"] .mo2-bar,
-html[data-theme="dark"] .sharh-box {
-  background: var(--field);
-  border-color: var(--line);
-  color: #DFE6DF;
-}
-html[data-theme="dark"] .h-num,
-html[data-theme="dark"] .grade-chip,
-html[data-theme="dark"] .mo2-n {
-  background: var(--tint);
-  color: #A9D3BA;
-  border-color: #3E5A4B;
-}
-html[data-theme="dark"] .h-bab,
-html[data-theme="dark"] .matn-h,
-html[data-theme="dark"] .sharh-box h4,
-html[data-theme="dark"] .mo2-bar .mini-btn,
-html[data-theme="dark"] .mo1-bar .mini-btn {
-  color: var(--gold-soft);
-}
-html[data-theme="dark"] .mo1-bar .mini-btn,
-html[data-theme="dark"] .mo2-bar .mini-btn,
-html[data-theme="dark"] .mo1-bar a.mini-btn {
-  background: transparent;
-  border-color: #3E5A4B;
-  color: var(--gold-soft);
-}
-html[data-theme="dark"] .grade-chip.weak,
-html[data-theme="dark"] .weak-reason {
-  background: #382D1B;
-  border-color: #5A4A2E;
-  color: #EDD3A2;
-}
-html[data-theme="dark"] .matn-only.mo2 {
-  background: var(--field);
-  border-color: #4A4438;
-  box-shadow: inset 0 0 0 4px var(--panel), inset 0 0 0 5px #3E3A2E;
-}
-html[data-theme="dark"] .mo2-side {
-  background: linear-gradient(var(--panel), var(--field));
-  border-inline-end-color: #4A4438;
-}
-html[data-theme="dark"] .mo2-meta {
-  color: #B9A985;
-}
-html[data-theme="dark"] .cc-a .matn-only.mo2,
-html[data-theme="dark"] .cc-b .matn-only.mo2,
-html[data-theme="dark"] .cc-a .mo1-box,
-html[data-theme="dark"] .cc-b .mo1-box,
-html[data-theme="dark"] .cc-a .matn-block,
-html[data-theme="dark"] .cc-b .matn-block {
-  background: var(--field);
-}
-html[data-theme="dark"] .cc-a .mo2-side,
-html[data-theme="dark"] .cc-b .mo2-side {
-  background: linear-gradient(var(--panel), var(--field));
-}
-html[data-theme="dark"] .cc-a .mo2-n,
-html[data-theme="dark"] .cc-b .mo2-n {
-  background: var(--tint);
-  color: var(--gold-soft);
-}
-html[data-theme="dark"] .cc-a .mo2-bar,
-html[data-theme="dark"] .cc-b .mo2-bar,
-html[data-theme="dark"] .cc-a .mo1-bar,
-html[data-theme="dark"] .cc-b .mo1-bar {
-  background: var(--tint);
-}
-html[data-theme="dark"] .cc-a .matn-only .isnad-text,
-html[data-theme="dark"] .cc-b .matn-only .isnad-text,
-html[data-theme="dark"] .cc-a .mo2-t,
-html[data-theme="dark"] .cc-b .mo2-t,
-html[data-theme="dark"] .cc-a .mo1-t,
-html[data-theme="dark"] .cc-b .mo1-t,
-html[data-theme="dark"] .cc-a .matn-t,
-html[data-theme="dark"] .cc-b .matn-t {
-  color: #F0ECE2;
-}
-html[data-theme="dark"] .cc-a .mo1-bar .mini-btn,
-html[data-theme="dark"] .cc-b .mo1-bar .mini-btn,
-html[data-theme="dark"] .cc-b .mo1-bar a.mini-btn {
-  background: transparent;
-  color: var(--gold-soft);
-}
-html[data-theme="dark"] .style-pick .mini-btn {
-  border-color: var(--line);
-  color: var(--ink);
-}
-html[data-theme="dark"] .style-pick .mini-btn.on {
-  background: var(--blue);
-  border-color: #3C8064;
-  color: #F2F8F3;
-}
-
-/* ---------- النوافذ والطبقات ---------- */
-html[data-theme="dark"] .modal-back,
-html[data-theme="dark"] .overlay {
-  background: rgba(8, 12, 10, .72);
-}
-html[data-theme="dark"] .overlay .panel,
-html[data-theme="dark"] .modal-head {
-  background: var(--panel);
-  color: var(--ink);
-}
-html[data-theme="dark"] .modal-close {
-  background: var(--tint);
-  color: var(--ink);
-}
-html[data-theme="dark"] .tp-bar .tp-p {
-  color: var(--soft);
-}
-html[data-theme="dark"] #seo-nav a {
-  color: #9BD4B4;
-}
-html[data-theme="dark"] #seo-nav b,
-html[data-theme="dark"] #seo-nav strong {
-  color: var(--gold-soft);
-}
-html[data-theme="dark"] .sec-head button,
-html[data-theme="dark"] .sec-h button,
-html[data-theme="dark"] .sec-more,
-html[data-theme="dark"] #tpAll,
-html[data-theme="dark"] #topics button {
-  color: var(--gold-soft);
-  background: var(--panel);
-  border-color: var(--line);
-}
-html[data-theme="dark"] .dc-s a {
-  color: #9BD4B4;
-}
-</style>
 </head>
 <body>
 
@@ -5923,6 +5479,451 @@ html[data-theme="dark"] .empty-rich .er-acts .mini-btn {
 }
 
 </style>
+<style id="darkmode-v2">/* ===================== الوضع الليلي — لوحة ألوان 2027-01-01 =====================
+   الهدف: خلفية فحمية دافئة مش سودة صريحة، بطاقات أفتح من الخلفية بدرجة واضحة،
+   أخضر الموقع وذهبه ظاهرين، ونصوص بتباين عالي. الكتلة دي بتيجي بعد كل الأنماط
+   القديمة فبتكسب عليها، والوضع النهاري ما بيتغيّرش فيه أي حاجة. */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #191D1B;
+  --panel: #232824;
+  --panel-2: #2A302B;
+  --field: #1E2421;
+  --tint: #2C332E;
+  --line: #3B443D;
+  --ink: #EEEAE0;
+  --soft: #AFB8AF;
+  --blue: #2F6B52;
+  --blue2: #285C47;
+  --accent: #D9C08D;
+  --gold: #D9C08D;
+  --gold-soft: #E5CE9C;
+  --gold-ink: #E5CE9C;
+  --warn: #E3C08A;
+  --clampfade: linear-gradient(to top, var(--panel), rgba(35, 40, 36, 0));
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, .5);
+  --shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
+  --shadow-3: 0 14px 34px rgba(0, 0, 0, .55);
+  --ring: 0 0 0 3px rgba(217, 192, 141, .45);
+}
+
+/* ---------- الخلفية والنصوص ---------- */
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background: var(--paper);
+  color: var(--ink);
+}
+html[data-theme="dark"] ::selection {
+  background: #3E5A4A;
+  color: #F7F4EC;
+}
+html[data-theme="dark"] a {
+  color: #9BD4B4;
+}
+html[data-theme="dark"] .soft,
+html[data-theme="dark"] .lead,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .h-meta,
+html[data-theme="dark"] .src-line,
+html[data-theme="dark"] .results-meta,
+html[data-theme="dark"] .search-hint,
+html[data-theme="dark"] .b-state,
+html[data-theme="dark"] .tp-c {
+  color: var(--soft);
+}
+
+/* ---------- الهيدر ---------- */
+html[data-theme="dark"] .topbar {
+  background: #1B3A2F;
+  border-bottom-color: rgba(217, 192, 141, .32);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .4);
+}
+html[data-theme="dark"] .app-title {
+  color: #F5F1E6;
+}
+html[data-theme="dark"] .icon-btn,
+html[data-theme="dark"] .back-btn {
+  background: rgba(255, 255, 255, .1);
+  color: #F2EDE1;
+  border-color: rgba(255, 255, 255, .18);
+}
+html[data-theme="dark"] .icon-btn:active {
+  background: rgba(255, 255, 255, .22);
+}
+
+/* ---------- الهيرو ---------- */
+html[data-theme="dark"] .home-hero,
+html[data-theme="dark"] .hero {
+  background-color: #1D3B30;
+  background-image:
+    radial-gradient(circle at 88% 112%, rgba(217, 192, 141, .18), transparent 62%),
+    linear-gradient(158deg, #235043 0%, #1B3B30 58%, #182E26 100%);
+  border: 1px solid rgba(217, 192, 141, .2);
+  box-shadow: var(--shadow-2);
+}
+html[data-theme="dark"] .home-hero h1,
+html[data-theme="dark"] .hero h1 {
+  color: #FBF8EF;
+}
+html[data-theme="dark"] .home-hero p,
+html[data-theme="dark"] .hero p {
+  color: #D7E2D9;
+}
+html[data-theme="dark"] .home-hero .kicker,
+html[data-theme="dark"] .hero .kicker {
+  color: #E8D2A4;
+}
+html[data-theme="dark"] .home-hero nav a,
+html[data-theme="dark"] .hero nav a {
+  color: #CFE3D6;
+}
+
+/* ---------- مربع البحث ---------- */
+html[data-theme="dark"] .search-box,
+html[data-theme="dark"] .search-box:focus-within {
+  background: var(--field);
+  border-color: rgba(217, 192, 141, .45);
+}
+html[data-theme="dark"] .search-box input,
+html[data-theme="dark"] .home-hero .sb-wrap input,
+html[data-theme="dark"] .sb-wrap input,
+html[data-theme="dark"] .search-input,
+html[data-theme="dark"] input[type="search"],
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: var(--field);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .search-box input {
+  background: transparent;
+}
+html[data-theme="dark"] .search-box input::placeholder,
+html[data-theme="dark"] .sb-wrap input::placeholder,
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #94A199;
+}
+html[data-theme="dark"] .search-go,
+html[data-theme="dark"] .f-sel select,
+html[data-theme="dark"] .f-num input,
+html[data-theme="dark"] .f-group select {
+  background: var(--field);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .search-go {
+  background: transparent;
+  color: var(--gold-soft);
+}
+html[data-theme="dark"] .home-hero .sb-wrap .btn,
+html[data-theme="dark"] .home-hero .sb-wrap button {
+  background: var(--gold);
+  color: #21190A;
+}
+html[data-theme="dark"] .f-lab {
+  color: var(--gold-soft);
+}
+html[data-theme="dark"] option {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+/* ---------- البطاقات والألواح ---------- */
+html[data-theme="dark"] .h-card,
+html[data-theme="dark"] .book-card,
+html[data-theme="dark"] .stats-card,
+html[data-theme="dark"] .hs,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .sugg,
+html[data-theme="dark"] .ios-hint,
+html[data-theme="dark"] .fav-item,
+html[data-theme="dark"] .tools-menu,
+html[data-theme="dark"] .bm-item,
+html[data-theme="dark"] .nb-sheet,
+html[data-theme="dark"] .tabbar,
+html[data-theme="dark"] .tp-c,
+html[data-theme="dark"] .tp-bar,
+html[data-theme="dark"] #seo-nav,
+html[data-theme="dark"] .empty-rich,
+html[data-theme="dark"] .notif-btn {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html[data-theme="dark"] .home-hero .sugg,
+html[data-theme="dark"] .home-hero .sugg .sugg-item:hover {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+html[data-theme="dark"] .tabbar {
+  border-top: 1px solid var(--line);
+}
+html[data-theme="dark"] .tabbar a,
+html[data-theme="dark"] .tabbar .tab {
+  color: var(--soft);
+}
+html[data-theme="dark"] .tabbar a.on,
+html[data-theme="dark"] .tabbar .tab.on {
+  color: var(--gold-soft);
+}
+html[data-theme="dark"] .notif-btn {
+  color: var(--ink);
+}
+html[data-theme="dark"] .notif-btn:hover {
+  background: var(--panel-2);
+}
+html[data-theme="dark"] .notif-btn[data-state="blocked"],
+html[data-theme="dark"] .notif-btn[data-state="paused"],
+html[data-theme="dark"] .notif-btn[data-state="error"],
+html[data-theme="dark"] .nb-status[data-state="blocked"],
+html[data-theme="dark"] .nb-status[data-state="paused"],
+html[data-theme="dark"] .nb-status[data-state="error"],
+html[data-theme="dark"] .nb-bar-in[data-state="blocked"],
+html[data-theme="dark"] .nb-bar-in[data-state="paused"],
+html[data-theme="dark"] .nb-bar-in[data-state="error"],
+html[data-theme="dark"] .badge-warn,
+html[data-theme="dark"] .q-msg {
+  background: #382D1B;
+  color: #EDD3A2;
+  border-color: #5A4A2E;
+}
+html[data-theme="dark"] .nb-status,
+html[data-theme="dark"] .nb-bar-in,
+html[data-theme="dark"] .nb-msg.ok {
+  background: #1F3A2C;
+  color: #B7E0C6;
+  border-color: #31513F;
+}
+html[data-theme="dark"] .nb-msg.err {
+  background: #3A2320;
+  color: #F2C6BD;
+  border-color: #5C3A34;
+}
+html[data-theme="dark"] .nb-status[data-state="on"] {
+  background: #1F3A2C;
+  color: #B7E0C6;
+}
+html[data-theme="dark"] .nb-x,
+html[data-theme="dark"] .nb-grip {
+  background: var(--tint);
+  color: var(--soft);
+}
+html[data-theme="dark"] .nb-secondary,
+html[data-theme="dark"] .nb-primary.nb-danger,
+html[data-theme="dark"] .danger-btn {
+  background: var(--panel-2);
+  color: #F2C6BD;
+  border-color: #5C3A34;
+}
+html[data-theme="dark"] #netBar {
+  background: #382D1B;
+  color: #EDD3A2;
+}
+
+/* ---------- الأزرار والشرائح ---------- */
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .seg .chip,
+html[data-theme="dark"] .topics-seg .chip,
+html[data-theme="dark"] .seg-b,
+html[data-theme="dark"] .mini-btn,
+html[data-theme="dark"] .act,
+html[data-theme="dark"] .tab,
+html[data-theme="dark"] .sec-more,
+html[data-theme="dark"] .isnad-btn,
+html[data-theme="dark"] .more-btn,
+html[data-theme="dark"] .h-actions-main .act,
+html[data-theme="dark"] .h-actions-main .fav-star {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html[data-theme="dark"] .chip.on,
+html[data-theme="dark"] .seg .chip.on,
+html[data-theme="dark"] .topics-seg .chip.on,
+html[data-theme="dark"] .seg-b.on,
+html[data-theme="dark"] .mini-btn.on,
+html[data-theme="dark"] .act.primary,
+html[data-theme="dark"] .tab.on {
+  background: var(--blue);
+  border-color: #3C8064;
+  color: #F2F8F3;
+}
+html[data-theme="dark"] .act:not(.primary):hover,
+html[data-theme="dark"] .mini-btn:hover,
+html[data-theme="dark"] .more-btn:hover {
+  background: var(--panel-2);
+}
+html[data-theme="dark"] .toast {
+  background: #2F6B52 !important;
+  color: #F4FAF5 !important;
+}
+html[data-theme="dark"] .goal-bar {
+  background: var(--tint);
+}
+html[data-theme="dark"] .goal-bar i {
+  background: var(--gold);
+}
+
+/* ---------- الحديث والمتن والسند ---------- */
+html[data-theme="dark"] .h-text,
+html[data-theme="dark"] .h-excerpt,
+html[data-theme="dark"] .matn-t,
+html[data-theme="dark"] .mo1-t,
+html[data-theme="dark"] .mo2-t,
+html[data-theme="dark"] .matn-block,
+html[data-theme="dark"] .fb-box .fb-text p,
+html[data-theme="dark"] .sharh-box,
+html[data-theme="dark"] #list > .h-card:only-child .h-text {
+  background-color: transparent;
+  color: #F0ECE2;
+}
+html[data-theme="dark"] .matn-block,
+html[data-theme="dark"] #list > .h-card:only-child .h-text {
+  background: var(--field);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .isnad-text,
+html[data-theme="dark"] .h-card .src-links,
+html[data-theme="dark"] .matn-only .isnad-text,
+html[data-theme="dark"] .mo1-box,
+html[data-theme="dark"] .mo1-bar,
+html[data-theme="dark"] .mo2-bar,
+html[data-theme="dark"] .sharh-box {
+  background: var(--field);
+  border-color: var(--line);
+  color: #DFE6DF;
+}
+html[data-theme="dark"] .h-num,
+html[data-theme="dark"] .grade-chip,
+html[data-theme="dark"] .mo2-n {
+  background: var(--tint);
+  color: #A9D3BA;
+  border-color: #3E5A4B;
+}
+html[data-theme="dark"] .h-bab,
+html[data-theme="dark"] .matn-h,
+html[data-theme="dark"] .sharh-box h4,
+html[data-theme="dark"] .mo2-bar .mini-btn,
+html[data-theme="dark"] .mo1-bar .mini-btn {
+  color: var(--gold-soft);
+}
+html[data-theme="dark"] .mo1-bar .mini-btn,
+html[data-theme="dark"] .mo2-bar .mini-btn,
+html[data-theme="dark"] .mo1-bar a.mini-btn {
+  background: transparent;
+  border-color: #3E5A4B;
+  color: var(--gold-soft);
+}
+html[data-theme="dark"] .grade-chip.weak,
+html[data-theme="dark"] .weak-reason {
+  background: #382D1B;
+  border-color: #5A4A2E;
+  color: #EDD3A2;
+}
+html[data-theme="dark"] .matn-only.mo2 {
+  background: var(--field);
+  border-color: #4A4438;
+  box-shadow: inset 0 0 0 4px var(--panel), inset 0 0 0 5px #3E3A2E;
+}
+html[data-theme="dark"] .mo2-side {
+  background: linear-gradient(var(--panel), var(--field));
+  border-inline-end-color: #4A4438;
+}
+html[data-theme="dark"] .mo2-meta {
+  color: #B9A985;
+}
+html[data-theme="dark"] .cc-a .matn-only.mo2,
+html[data-theme="dark"] .cc-b .matn-only.mo2,
+html[data-theme="dark"] .cc-a .mo1-box,
+html[data-theme="dark"] .cc-b .mo1-box,
+html[data-theme="dark"] .cc-a .matn-block,
+html[data-theme="dark"] .cc-b .matn-block {
+  background: var(--field);
+}
+html[data-theme="dark"] .cc-a .mo2-side,
+html[data-theme="dark"] .cc-b .mo2-side {
+  background: linear-gradient(var(--panel), var(--field));
+}
+html[data-theme="dark"] .cc-a .mo2-n,
+html[data-theme="dark"] .cc-b .mo2-n {
+  background: var(--tint);
+  color: var(--gold-soft);
+}
+html[data-theme="dark"] .cc-a .mo2-bar,
+html[data-theme="dark"] .cc-b .mo2-bar,
+html[data-theme="dark"] .cc-a .mo1-bar,
+html[data-theme="dark"] .cc-b .mo1-bar {
+  background: var(--tint);
+}
+html[data-theme="dark"] .cc-a .matn-only .isnad-text,
+html[data-theme="dark"] .cc-b .matn-only .isnad-text,
+html[data-theme="dark"] .cc-a .mo2-t,
+html[data-theme="dark"] .cc-b .mo2-t,
+html[data-theme="dark"] .cc-a .mo1-t,
+html[data-theme="dark"] .cc-b .mo1-t,
+html[data-theme="dark"] .cc-a .matn-t,
+html[data-theme="dark"] .cc-b .matn-t {
+  color: #F0ECE2;
+}
+html[data-theme="dark"] .cc-a .mo1-bar .mini-btn,
+html[data-theme="dark"] .cc-b .mo1-bar .mini-btn,
+html[data-theme="dark"] .cc-b .mo1-bar a.mini-btn {
+  background: transparent;
+  color: var(--gold-soft);
+}
+html[data-theme="dark"] .style-pick .mini-btn {
+  border-color: var(--line);
+  color: var(--ink);
+}
+html[data-theme="dark"] .style-pick .mini-btn.on {
+  background: var(--blue);
+  border-color: #3C8064;
+  color: #F2F8F3;
+}
+
+/* ---------- النوافذ والطبقات ---------- */
+html[data-theme="dark"] .modal-back,
+html[data-theme="dark"] .overlay {
+  background: rgba(8, 12, 10, .72);
+}
+html[data-theme="dark"] .overlay .panel,
+html[data-theme="dark"] .modal-head {
+  background: var(--panel);
+  color: var(--ink);
+}
+html[data-theme="dark"] .modal-close {
+  background: var(--tint);
+  color: var(--ink);
+}
+html[data-theme="dark"] .tp-bar .tp-p {
+  color: var(--soft);
+}
+html[data-theme="dark"] #seo-nav a {
+  color: #9BD4B4;
+}
+html[data-theme="dark"] #seo-nav b,
+html[data-theme="dark"] #seo-nav strong {
+  color: var(--gold-soft);
+}
+html[data-theme="dark"] .sec-head button,
+html[data-theme="dark"] .sec-h button,
+html[data-theme="dark"] .sec-more,
+html[data-theme="dark"] #tpAll,
+html[data-theme="dark"] #topics button {
+  color: var(--gold-soft);
+  background: var(--panel);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .dc-s a {
+  color: #9BD4B4;
+}
+</style>
+
 <script>
 /*design2*/ (function(){
   var btn=document.getElementById("themeBtn");if(!btn)return;
