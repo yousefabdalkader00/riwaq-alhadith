@@ -9,7 +9,7 @@ try {
 
 /* ارفع رقم النسخة مع أي نشر يغيّر ملفات الواجهة، عشان الكاش القديم يتمسح كله.
    (كان riwaq-v4 ثابتاً لا يتغير، وsw.js الميت كان شايل riwaq-v5 — اتحذف.) */
-const CACHE = 'riwaq-v10';
+const CACHE = 'riwaq-v11';
 const SHELL = ['./', './index.html'];
 /* سقف عدد مدخلات الكاش: الأقدم يُطرد أولاً، وملفات الهيكل لا تُطرد أبداً. */
 const MAX_ENTRIES = 300;
@@ -111,7 +111,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (u.origin === self.location.origin && u.pathname.endsWith('/manifest.webmanifest')) {
+  if (u.origin === self.location.origin && (u.pathname.endsWith('/manifest.webmanifest') || /\/(?:icon|favicon|logo|apple-touch-icon)[^/]*\.(?:png|svg|ico)$/.test(u.pathname))) {
     // المانيفست: الشبكة أولاً دائماً، حتى لا يحبس الكاش لون شريط قديماً
     // (theme_color الزمردي القديم كان سبب الشريط الأخضر السفلي).
     e.respondWith(

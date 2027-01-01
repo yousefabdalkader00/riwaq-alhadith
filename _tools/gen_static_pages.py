@@ -23,7 +23,7 @@ TOPBAR = (
     '<header class="topbar">\n'
     '  <div class="topbar-inner">\n'
     '    <a class="app-title" href="index.html">'
-    '<img class="brand-mark" src="logo.svg" alt="" width="38" height="38" decoding="async">'
+    '<img class="brand-mark" src="logo.svg?v=89" alt="" width="38" height="38" decoding="async">'
     '\u0631\u0648\u0627\u0642 \u0627\u0644\u062d\u062f\u064a\u062b</a>\n'
     '    <div class="topbar-tools">\n'
     '      <button id="themeBtn" class="icon-btn" type="button" aria-label="\u062a\u0628\u062f\u064a\u0644 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a" title="\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a / \u0627\u0644\u0646\u0647\u0627\u0631\u064a">'

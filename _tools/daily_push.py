@@ -298,9 +298,9 @@ def send(body, link, test_id):
         "headings": {"en": sitecfg.NAME, "ar": sitecfg.NAME},
         "contents": {"en": body, "ar": body},
         "url": link,
-        "chrome_web_icon": SITE + "favicon-192.png",
-        "chrome_web_badge": SITE + "favicon-96.png",
-        "large_icon": SITE + "favicon-192.png",
+        "chrome_web_icon": SITE + "favicon-192.png?v=89",
+        "chrome_web_badge": SITE + "favicon-96.png?v=89",
+        "large_icon": SITE + "favicon-192.png?v=89",
         "ttl": 43200,
     }
     if IMAGE_URL:
