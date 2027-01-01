@@ -575,7 +575,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '<html lang="ar" dir="rtl" data-theme="light">\n'
         '<head>\n'
         '<meta charset="utf-8">\n'
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\'; font-src \'self\' data:; script-src \'self\'; connect-src \'self\'">\n'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\'; font-src \'self\' data:; script-src \'self\'; connect-src \'self\' https://hdith.com">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<title>%s</title>\n'
         '<meta name="description" content="%s">\n'
@@ -661,7 +661,7 @@ def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE
     return (
         '<!doctype html>\n<html lang="ar" dir="rtl" data-theme="light">\n<head>\n'
         '<meta charset="utf-8">\n'
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\'; font-src \'self\' data:; script-src \'self\'; connect-src \'self\'">\n'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; base-uri \'self\'; object-src \'none\'; img-src \'self\' data:; style-src \'self\' \'unsafe-inline\'; font-src \'self\' data:; script-src \'self\'; connect-src \'self\' https://hdith.com">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<title>%s</title>\n<meta name="description" content="%s">\n'
         '<link rel="canonical" href="%s">\n'

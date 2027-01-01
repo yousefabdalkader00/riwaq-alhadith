@@ -363,5 +363,47 @@
     (document.head || document.documentElement).appendChild(sc);
   })();
 
+  /* شرح أحمد والدارمي الحي من hdith.com عند الضغط فقط، مع نسبة ورابط.
+     صفحات h القديمة CSPها connect-src 'self' فيُحجب الجلب حتى إعادة
+     توليدها؛ عندها يظهر بديل صريح يفتح الحديث في التطبيق بشرحه. */
+  (function () {
+    var m = /\/h\/(ahmed|darimi)\/([0-9]+)\.html$/.exec(location.pathname);
+    if (!m) return;
+    var bookId = m[1], num = m[2];
+    var sec = document.createElement("section");
+    sec.className = "sharh-sec hdith-sec";
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn gold sharh-btn";
+    btn.setAttribute("aria-expanded", "false");
+    btn.textContent = (bookId === "ahmed" ? "شرح الفتح الرباني" : "شرح فتح المنان") + " ⌄";
+    var box = document.createElement("div");
+    box.className = "sharh-box hd-box hidden";
+    sec.appendChild(btn); sec.appendChild(box);
+    var near = document.querySelector(".near");
+    if (near && near.parentNode) near.parentNode.insertBefore(sec, near);
+    else if (acts && acts.parentNode) acts.parentNode.insertBefore(sec, acts.nextSibling);
+    else document.body.appendChild(sec);
+    var loaded = null;
+    btn.addEventListener("click", function () {
+      function run() {
+        window.RiwaqHdithSharh.toggle(btn, bookId, num, matnText(), box,
+          "../../?h=" + bookId + ":" + num + "&sharh=1");
+      }
+      if (window.RiwaqHdithSharh) { run(); return; }
+      if (!loaded) {
+        loaded = new Promise(function (res, rej) {
+          var sc = document.createElement("script");
+          sc.src = "../../hdith-sharh.js?v=84";
+          sc.onload = res; sc.onerror = rej;
+          document.head.appendChild(sc);
+        });
+      }
+      loaded.then(run, function () {
+        box.classList.remove("hidden");
+        box.textContent = "تعذّر تحميل وحدة الشرح الآن؛ تحقق من الاتصال ثم أعد المحاولة.";
+      });
+    });
+  })();
+
   apply();
 })();

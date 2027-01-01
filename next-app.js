@@ -1636,6 +1636,8 @@ function hadithCard(book,h,q,qudsiNum,rc){
   if(emptyRec)textHTML=`<div class="src-line" style="padding:6px 0">هذا الرقم سجل فارغ في مصدر البيانات (لا نص مسجلًا له) — يُعرض كما هو دون تكميل من عندنا.</div>`;
   const sharh=!emptyRec&&hasSharh(book,h);
   const fbc=!emptyRec?fbOf(book,h):null,fbOK=!!fbc;
+  const hdOK=!emptyRec&&(book.id==="ahmed"||book.id==="darimi");
+  const hdBtn=book.id==="ahmed"?"شرح الفتح الرباني ⌄":"شرح فتح المنان ⌄";
   const fav=isFav(book.id,h.n);
   el.innerHTML=`
     <div class="h-top">
@@ -1648,9 +1650,10 @@ function hadithCard(book,h,q,qudsiNum,rc){
     <button class="mini-btn hidden" data-more style="margin-top:6px">عرض النص كاملًا</button>
     ${qudsiHTML}${gradesHTML}${weakHTML}
     <div class="src-links">${esc(book.name)} · حديث رقم ${arNum(h.n)} · <a href="${srcUrl}" target="_blank" rel="noopener">رابط المصدر ↗</a></div>
-    ${emptyRec?"":`${(sharh||fbOK)?`<div class="sharh-actions">
+    ${emptyRec?"":`${(sharh||fbOK||hdOK)?`<div class="sharh-actions">
       ${fbOK?`<button type="button" class="sharh-btn" data-fb aria-expanded="false">${fbc.btn} ⌄</button>`:""}
       ${sharh?`<button type="button" class="sharh-btn" data-sharh aria-expanded="false">الشرح المختصر ⌄</button>`:""}
+      ${hdOK?`<button type="button" class="sharh-btn" data-hdith aria-expanded="false">${hdBtn}</button>`:""}
     </div>`:(state.direct!==null?`<div class="no-sharh-note">${["bukhari","muslim","abudawud","tirmidhi","nasai","ibnmajah","malik"].includes(book.id)?"لا شرح متاح لهذا الحديث في مصدر الشرح الحالي؛ التغطية جزئية وتشمل أحاديث أخرى من هذا الكتاب.":"لا شرح متاح لهذا الكتاب في مصادر الموقع الحالية."}</div>`:"")}
     <div class="h-actions h-actions-main h-actions-compact">
       <button type="button" class="mini-btn" data-copy aria-label="نسخ نص الحديث ورابطه">نسخ</button>
@@ -1661,7 +1664,8 @@ function hadithCard(book,h,q,qudsiNum,rc){
       <button type="button" class="mini-btn nav-btn" data-next aria-label="الحديث التالي">التالي ›</button>
     </div>
     ${sharh?`<div class="sharh-box hidden"></div>`:""}
-    ${fbOK?`<div class="sharh-box fb-box hidden"></div>`:""}`}`;
+    ${fbOK?`<div class="sharh-box fb-box hidden"></div>`:""}
+    ${hdOK?`<div class="sharh-box hd-box hidden"></div>`:""}`}`;
   const cmb=el.querySelector("[data-copy-matn]");
   if(cmb)cmb.onclick=async()=>{toast(await copyText(mt)?"تم نسخ المتن":"تعذّر النسخ",3000);};
   const tdb=el.querySelector("[data-tpdone]");
@@ -1689,6 +1693,10 @@ function hadithCard(book,h,q,qudsiNum,rc){
   if(sb)sb.onclick=ev=>toggleSharh(ev.currentTarget,book,h,el.querySelector(".sharh-box:not(.fb-box)"));
   const fbb=el.querySelector("[data-fb]");
   if(fbb)fbb.onclick=ev=>toggleFB(ev.currentTarget,book,h,el.querySelector(".fb-box"));
+  const hdb=el.querySelector("[data-hdith]");
+  if(hdb){hdb.onclick=ev=>toggleHdith(ev.currentTarget,book,h,el.querySelector(".hd-box"));
+    if(!window.__hdAuto&&state.direct===String(h.n)&&new URLSearchParams(location.search).get("sharh")==="1"){
+      window.__hdAuto=1;setTimeout(()=>hdb.click(),350);}}
   const pv=el.querySelector("[data-prev]"),nx=el.querySelector("[data-next]");
   const step=async(d)=>{
     const arr=state.books[book.id]||[];const i=arr.findIndex(x=>String(x.n)===String(h.n));
@@ -1808,6 +1816,28 @@ function fbClean(raw){
   }
   if(cur.trim())paras.push(cur);
   return paras.map(p=>p.replace(/\bms\d+\b/g," ").replace(/PageV\d+P\d+/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+}
+/* شرح أحمد والدارمي الحي من hdith.com: وحدة منفصلة تُحمَّل عند أول ضغطة */
+let hdithP=null;
+function loadHdith(){
+  if(window.RiwaqHdithSharh)return Promise.resolve();
+  if(hdithP)return hdithP;
+  hdithP=new Promise((res,rej)=>{
+    const sc=document.createElement("script");
+    sc.src="hdith-sharh.js?v=84";
+    sc.onload=()=>res();
+    sc.onerror=()=>{try{sc.remove();}catch(e){}hdithP=null;rej(new Error("hdith-sharh"));};
+    document.head.appendChild(sc);
+  });
+  return hdithP;
+}
+async function toggleHdith(btn,book,h,box){
+  try{await loadHdith();}catch(e){
+    box.classList.remove("hidden");
+    box.innerHTML=`<div>تعذّر تحميل وحدة الشرح الآن؛ تحقق من الاتصال ثم أعد المحاولة.</div>`;
+    return;
+  }
+  window.RiwaqHdithSharh.toggle(btn,book.id,h.n,matnOf(h)||h.t,box);
 }
 async function toggleFB(btn,book,h,box){
   const c=FB_CFG[book.id];
