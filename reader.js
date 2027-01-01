@@ -64,6 +64,9 @@
     if (cfg.font === "naskh") ensureNaskh();
     d.style.setProperty("--mfont", cfg.font === "ui" ? 'var(--ui)' : (cfg.font === "naskh" ? '"Noto Naskh Arabic","Amiri",serif' : 'var(--matn)'));
     d.setAttribute("data-theme", cfg.theme);
+    var _tm = document.querySelector('meta[name="theme-color"]');
+    if (!_tm) { _tm = document.createElement("meta"); _tm.setAttribute("name", "theme-color"); document.head.appendChild(_tm); }
+    _tm.setAttribute("content", cfg.theme === "dark" ? "#0B1220" : "#F8F5EE");
     var bs = document.querySelectorAll("[data-press]");
     for (var i = 0; i < bs.length; i++) {
       var g = bs[i].getAttribute("data-press"), v = bs[i].getAttribute("data-val");

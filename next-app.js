@@ -272,7 +272,7 @@ async function fetchWithProgress(url,onP){
 
 /* ==================== نماذج البيانات ==================== */
 /* النموذج الموحد: {n:رقم, t:نص, norm:مُطبَّع, g:[[عالم,حكم_عربي,ضعيف?]], weak:هل ضعّفه أحد} */
-const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",fNumFrom:"",fNumTo:"",fChapter:"",tpMode:"all",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"a",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null,searchMode:"all"};
+const state={browse:false,loadP:{},loading:{},cached:{},direct:null,fBooks:new Set(),fGrade:"",sort:"",fNumFrom:"",fNumTo:"",fChapter:"",tpMode:"all",books:{},failedBooks:{},qudsi:null,qudsiMatch:{},sharhCache:{},currentBook:null,tab:"all",matnOnly:false,matnStyle:2,colorStyle:"a",query:"",scope:"book",page:0,list:[],chapter:null,resumeFrom:null,topic:null,searchMode:"all",view:"home"};
 try{const _sm=localStorage.getItem("riwaq_smode");if(_sm&&["all","phrase","any","isnad"].indexOf(_sm)>=0)state.searchMode=_sm;}catch(e){}
 
 /* تضعيف بالأحكام العربية (طبعة الرسالة / تحقيق حسين أسد) */
@@ -554,7 +554,7 @@ function showOverlayError(msg,retry){
 function hideOverlay(){overlay.classList.add("hidden");}
 
 const backBtn=document.getElementById("backBtn");
-backBtn.onclick=()=>{ if((state.currentBook||state.chapter)&&navDepth>0){ try{history.back();}catch(e){} return; } state.currentBook=null;state.query="";state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;hideToast();history.replaceState({sh:1},"",location.pathname);renderHome(); };
+backBtn.onclick=()=>{ if(state.view==="topic"&&!state.currentBook){state.topic=null;state.query="";hideToast();history.replaceState({sh:1},"",location.pathname);renderTopicsTab();window.scrollTo({top:0,behavior:"smooth"});return;} if((state.currentBook||state.chapter)&&navDepth>0){ try{history.back();}catch(e){} return; } state.currentBook=null;state.query="";state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;hideToast();history.replaceState({sh:1},"",location.pathname);renderHome(); };
 
 function bookStateInfo(b){
   const n=state.books[b.id];
@@ -622,34 +622,40 @@ function loadCounts(){
   return countsPromise;
 }
 function refreshHomeStats(){try{var e=document.getElementById("hsRows");if(e)e.textContent=arNum(displayTotal());}catch(e){}}
-function renderHome(){
-  backBtn.classList.add("hidden");
-  state.currentBook=null;state.scope="all";state.direct=null;state.directIdx=null;state.chapter=null;state.resumeFrom=null;state.topic=null;
-  app.innerHTML=`
-    <section class="home-hero">
-      <div class="kicker">الكتب التسعة · بحث فيها جميعًا</div>
-      <h1>رواق الحديث</h1>
-      <p>ابحث بالكلمة أو الجملة في الكتب التسعة كلها من مصادر موثقة معلنة، مع إفصاح واضح عن حدود تغطية كل مصدر، وبحث يتجاهل التشكيل وصور الحروف.</p>
-      <div class="hero-search">${searchBoxHTML("ابحث في الكتب التسعة…")}</div>
-    </section>
-    <div class="home-stats">
-      <div class="hs"><b>${arNum(BOOKS.length)}</b><span>كتب</span></div>
-      <div class="hs"><b>${arNum(TOPICS.length)}</b><span>موضوعًا</span></div>
-      <div class="hs"><b id="hsRows">${arNum(displayTotal())}</b><span>حديثًا في المصادر</span></div>
-    </div>
-    <div id="dailyCard"></div>
-    <div id="exploreSec"></div>
-    <div class="sec-head"><h2>تصفّح الموضوعات</h2><button type="button" class="sec-more" id="allTopicsBtn">كل المواضيع</button></div>
-    <div class="topics" id="topics"></div>
-    <div class="filters" id="filters"></div>
-    <div class="results-meta" id="rmeta"></div>
-    <div id="list"></div>
-    <div id="moreWrap"></div>
-    <div class="sec-head"><h2>الكتب التسعة</h2><span class="sec-more" style="color:var(--soft)">اضغط كتابًا لتصفحه</span></div>
-    <div class="books-grid" id="grid"></div>
-    <div class="search-hint">البحث يشمل الكتب التسعة. الكتب التي لم تُحمَّل بعد ستُجلب من الإنترنت عند أول بحث، ومنها مسند أحمد والدارمي (يُحمَّلان من ملفات الموقع). الشرح متاح لعدد محدود من الأحاديث، والتفاصيل في «المصادر».</div>`;
-  const grid=document.getElementById("grid");
-  for(const b of BOOKS){
+/* ===== هيكلة التبويبات المعتمدة: كل قسم في تبويبه وحده ===== */
+function setView(v){
+  state.view=v;
+  try{document.body.dataset.view=v;}catch(e){}
+  try{if(window.__markTab)window.__markTab(v==="topic"?"topics":v);}catch(e){}
+}
+function resetTabState(){
+  state.currentBook=null;state.scope="all";state.direct=null;state.directIdx=null;
+  state.chapter=null;state.resumeFrom=null;state.topic=null;state.browse=false;
+  state.tab="all";state.tpMode="all";
+}
+function pageHead(title,sub){
+  return `<div class="page-head"><h2>${title}</h2>${sub?`<p>${sub}</p>`:""}<div class="gold-divider" aria-hidden="true"><span>✦</span></div></div>`;
+}
+function quickGridHTML(){
+  const items=[
+    ["books","الكتب","الكتب التسعة",'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/>'],
+    ["topics","الموضوعات",arNum(TOPICS.length)+" موضوعًا",'<path d="M12 3l2.2 4.9L19.5 9l-3.8 3.6 1 5.2L12 15.2 7.3 17.8l1-5.2L4.5 9l5.3-1.1z"/>'],
+    ["search","البحث","في الكتب التسعة",'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'],
+    ["fav","المفضلة","محفوظاتك",'<path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z"/>']
+  ];
+  return `<nav class="quick-grid" aria-label="أقسام الموقع">`+items.map(function(it){
+    return `<button type="button" class="quick-card" data-go="${it[0]}"><span class="quick-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${it[3]}</svg></span><span class="quick-txt"><b>${it[1]}</b><small>${it[2]}</small></span></button>`;
+  }).join("")+`</nav>`;
+}
+function bindQuick(root){
+  (root||document).querySelectorAll("[data-go]").forEach(function(b){
+    b.onclick=function(){goTab(b.dataset.go);};
+  });
+}
+function buildBookGrid(grid,books){
+  if(!grid)return;
+  grid.innerHTML="";
+  for(const b of books){
     const el=document.createElement("div");
     el.className="book-card";el.dataset.id=b.id;
     el.innerHTML=`<button type="button" class="b-open"><div class="b-name">${b.name}</div>
@@ -661,11 +667,120 @@ function renderHome(){
     grid.appendChild(el);
   }
   updateCards();checkCached();loadCounts();
-  bindSearch(document.getElementById("q"),"all");
-  renderStats();renderFavSection();renderLibSection();renderDaily();renderExplore();renderTopics();
-  loadTopicCounts();
-  if(state.query||state.topic)refreshList();
 }
+function renderHome(){
+  if(state.topic){renderTopicView(state.topic);return;}
+  if(state.query){renderSearchTab();refreshList();return;}
+  backBtn.classList.add("hidden");
+  resetTabState();setView("home");
+  app.innerHTML=`
+    <section class="home-hero masthead">
+      <div class="kicker">موسوعة الحديث الشريف</div>
+      <h1>رواق الحديث</h1>
+      <p>ابحث بالكلمة أو الجملة في الكتب التسعة، مع نسبة كل حديث إلى مصدره.</p>
+      <div class="hero-search">${searchBoxHTML("ابحث في الحديث…")}</div>
+      <div class="suggest-chips" aria-label="اقتراحات بحث سريعة">
+        <button type="button" class="chip" data-q="إنما الأعمال بالنيات">إنما الأعمال بالنيات</button>
+        <button type="button" class="chip" data-q="الطهور شطر الإيمان">الطهور شطر الإيمان</button>
+        <button type="button" class="chip" data-q="الصلاة">الصلاة</button>
+      </div>
+      <div class="home-stats-line"><b>${arNum(BOOKS.length)}</b> كتب · <b>${arNum(TOPICS.length)}</b> موضوعًا · <b id="hsRows">${arNum(displayTotal())}</b> حديثًا</div>
+    </section>
+    ${quickGridHTML()}
+    <div id="dailyCard"></div>
+    <div class="sec-head"><h2>المكتبة</h2><button type="button" class="sec-more" data-go="books">كل الكتب</button></div>
+    <div class="books-grid books-preview" id="grid"></div>
+    <div id="exploreSec"></div>`;
+  buildBookGrid(document.getElementById("grid"),BOOKS.slice(0,2));
+  bindSearch(document.getElementById("q"),"all");
+  bindQuick(app);
+  app.querySelectorAll("[data-q]").forEach(function(b){
+    b.onclick=function(){if(window.__goSearch)window.__goSearch(b.dataset.q);};
+  });
+  renderDaily();renderExplore();
+}
+function renderBooksTab(){
+  backBtn.classList.add("hidden");
+  resetTabState();state.query="";setView("books");
+  app.innerHTML=pageHead("المكتبة",arNum(BOOKS.length)+" كتب · "+arNum(displayTotal())+" حديثًا — اضغط كتابًا لتصفحه")+`
+    <div class="books-grid" id="grid"></div>
+    <div class="search-hint">البحث يشمل الكتب التسعة. الكتب التي لم تُحمَّل بعد ستُجلب من الإنترنت عند أول بحث، ومنها مسند أحمد والدارمي (يُحمَّلان من ملفات الموقع). الشرح متاح لعدد محدود من الأحاديث، والتفاصيل في «المصادر».</div>
+    <div class="lib-row"><a class="mini-btn" href="books.html">فهرس الكتب والموضوعات</a></div>`;
+  buildBookGrid(document.getElementById("grid"),BOOKS);
+}
+function renderTopicsTab(){
+  backBtn.classList.add("hidden");
+  resetTabState();state.query="";setView("topics");
+  app.innerHTML=pageHead("الموضوعات",arNum(TOPICS.length)+" موضوعًا — اختر موضوعًا للبحث عنه في الكتب التسعة")+`
+    <div class="topics" id="topics"></div>`;
+  renderTopics(true);
+  loadTopicCounts();
+}
+function renderTopicView(t){
+  backBtn.classList.remove("hidden");
+  state.currentBook=null;state.scope="all";setView("topic");
+  app.innerHTML=pageHead("أحاديث "+esc(t[0]),"بحث في الكتب التسعة")+`
+    <div class="hero-search">${searchBoxHTML("ابحث في الحديث…")}</div>
+    <div class="filters" id="filters"></div>
+    <div class="results-meta" id="rmeta" aria-live="polite"></div>
+    <div id="list"></div>
+    <div id="moreWrap"></div>`;
+  bindSearch(document.getElementById("q"),"all");
+}
+function renderSearchTab(){
+  backBtn.classList.add("hidden");
+  state.currentBook=null;state.scope="all";state.direct=null;state.directIdx=null;
+  state.chapter=null;state.resumeFrom=null;state.topic=null;state.browse=false;
+  setView("search");
+  let recent=[];
+  try{recent=store.get("riwaq_recent",[]).slice(0,6);}catch(e){}
+  app.innerHTML=pageHead("البحث","ابحث بالكلمة أو الجملة في الكتب التسعة")+`
+    <div class="hero-search">${searchBoxHTML("ابحث في الحديث…")}</div>
+    ${recent.length?`<div class="suggest-chips" aria-label="آخر عمليات البحث"><span class="recent-lab">آخر بحث:</span>`+recent.map(function(r){return `<button type="button" class="chip" data-q="${esc(r)}">${esc(r)}</button>`;}).join("")+`</div>`:""}
+    <div class="filters" id="filters"></div>
+    <div class="results-meta" id="rmeta" aria-live="polite"></div>
+    <div id="list"></div>
+    <div id="moreWrap"></div>`;
+  bindSearch(document.getElementById("q"),"all");
+  app.querySelectorAll("[data-q]").forEach(function(b){
+    b.onclick=function(){if(window.__goSearch)window.__goSearch(b.dataset.q);};
+  });
+}
+function renderFavTab(){
+  backBtn.classList.add("hidden");
+  resetTabState();state.query="";setView("fav");
+  app.innerHTML=pageHead("المحفوظات","المفضلة والعلامات وقوائم القراءة — تُحفظ في متصفح جهازك فقط")+`
+    <div id="statsCard"></div>
+    <div id="favSec"></div>
+    <div id="libSec"></div>`;
+  renderStats();renderFavSection();renderLibSection();
+}
+function renderSourcesTab(){
+  backBtn.classList.add("hidden");
+  resetTabState();state.query="";setView("sources");
+  app.innerHTML=pageHead("المصادر","مصادر النصوص والأحكام والشروح وحدود التغطية")+`
+    <section class="sources-card" id="sourcesCard">${sourcesHTML()}</section>
+    <div class="sec-head"><h2>روابط الموقع</h2></div>
+    <div class="lib-row">
+      <a class="mini-btn" href="archive.html">أرشيف حديث اليوم</a>
+      <a class="mini-btn" href="sitemap.html">خريطة الموقع</a>
+      <a class="mini-btn" href="books.html">فهرس الكتب</a>
+      <a class="mini-btn" href="privacy.html">سياسة الخصوصية</a>
+    </div>`;
+  bindSources(document.getElementById("sourcesCard"));
+}
+function goTab(v){
+  hideToast();
+  try{history.replaceState({sh:1},"",location.pathname);}catch(e){}
+  if(v==="books")renderBooksTab();
+  else if(v==="topics")renderTopicsTab();
+  else if(v==="search")renderSearchTab();
+  else if(v==="fav")renderFavTab();
+  else if(v==="sources")renderSourcesTab();
+  else{state.query="";state.topic=null;renderHome();}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+window.RiwaqTabs={go:goTab};
 
 var navInit=false, navPop=false, navDepth=0;
 window.addEventListener("popstate",function(){
@@ -688,7 +803,7 @@ window.addEventListener("popstate",function(){
     openBook(_mb); return; }
   if(topicV!=null && TOPICS[topicV]){ setTimeout(function(){navPop=false;},2500); state.currentBook=null; state.chapter=null; state.browse=false; state.direct=null; state.directIdx=null; state.query=""; runTopic(TOPICS[topicV],true); return; }
   try{
-    if(state.topic){ state.topic=null; state.query=""; refreshList(); return; }
+    if(state.topic){ state.topic=null; state.query=""; renderTopicsTab(); return; }
     if(state.chapter){ state.chapter=null; state.browse=false; refreshList(); return; }
     if(state.currentBook){ state.currentBook=null; state.query=""; state.direct=null;state.directIdx=null; state.browse=false; state.chapter=null; hideToast(); renderHome(); return; }
   }finally{ setTimeout(function(){navPop=false;},0); }
@@ -730,6 +845,7 @@ async function openBookInner(id,directN,directI){
 
 function renderBookView(){
   const book=state.currentBook;
+  setView("books");
   backBtn.classList.remove("hidden");
   const list=state.books[book.id];
   app.innerHTML=`
@@ -768,6 +884,7 @@ function bindSearch(input,defaultScope){
     if(msg)msg.classList.add("hidden");
     hideSuggest();
     state.query=val;state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;state.resumeFrom=null;state.topic=null;
+    if(!state.currentBook&&state.view!=="search")renderSearchTab();
     if(state.currentBook)history.replaceState(null,"",location.pathname);
     rememberSearch(val);
     input.blur();runSearch(true);
@@ -1226,7 +1343,7 @@ function refreshList(){
     else if(state.chapter)banner=`<button type="button" class="mini-btn" id="chAll">عرض الكتاب كاملًا</button>`;
     else if(state.resumeFrom)banner=`<button type="button" class="mini-btn" id="rsAll">من بداية الكتاب</button>`;
     meta.innerHTML=`<div>${base}</div>${extra}${banner}<div class="cnt" id="cnt"></div>`;
-    const tpC=document.getElementById("tpClear");if(tpC)tpC.onclick=()=>{state.topic=null;state.tpMode="all";refreshList();};
+    const tpC=document.getElementById("tpClear");if(tpC)tpC.onclick=()=>{state.topic=null;state.tpMode="all";renderTopicsTab();};
     const tpS=document.getElementById("tpStart");if(tpS)tpS.onclick=()=>{state.tpMode=state.tpMode==="start"?"all":"start";refreshList();};
     const tpR=document.getElementById("tpReview");if(tpR)tpR.onclick=()=>{state.tpMode=state.tpMode==="review"?"all":"review";refreshList();};
     const tpM=document.getElementById("tpModeAll");if(tpM)tpM.onclick=()=>{state.tpMode="all";refreshList();};
@@ -1241,7 +1358,7 @@ function refreshList(){
     const cs=document.getElementById("clearSearch");
     if(cs)cs.onclick=clearSearch;
     const bb=document.getElementById("browseBooks");
-    if(bb)bb.onclick=()=>{state.query="";state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;state.topic=null;renderHome();};
+    if(bb)bb.onclick=()=>{state.query="";state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;state.topic=null;renderBooksTab();};
     return;
   }
   renderPage();
@@ -1287,7 +1404,8 @@ function clearSearch(){
   if(qi)qi.value="";
   hideToast();
   try{history.replaceState({sh:1},"",location.pathname);}catch(e){}
-  renderHome();
+  if(state.view==="search"||state.view==="topic")renderSearchTab();
+  else renderHome();
 }
 
 function renderPage(){
@@ -1372,6 +1490,16 @@ function toast(msg,ms){
   t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),ms||2600);
 }
 function hideToast(){clearTimeout(toastT);const t=document.getElementById("toast");if(t){t.classList.remove("show");t.textContent="";}}
+function toastUndo(msg,onUndo){
+  let t=document.getElementById("toast");
+  if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.appendChild(t);}
+  t.innerHTML="";
+  const sp=document.createElement("span");sp.textContent=msg;t.appendChild(sp);
+  const b=document.createElement("button");b.type="button";b.className="toast-undo";b.textContent="تراجع";
+  b.onclick=function(){hideToast();if(onUndo)onUndo();};
+  t.appendChild(b);
+  t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),6000);
+}
 async function copyText(txt){
   try{await navigator.clipboard.writeText(txt);return true;}catch(e){}
   try{
@@ -1754,9 +1882,8 @@ function renderSharhFull(box,s,h){
 /* ==================== نافذة المصادر ==================== */
 const modalBack=document.getElementById("modalBack"),modalBody=document.getElementById("modalBody");
 (function(){const b=document.getElementById("myToolsBtn");if(b)b.onclick=openMyTools;})();
-document.getElementById("srcBtn").onclick=()=>{
-  modalBody.innerHTML=`
-    <div class="modal-head"><h3 id="modalTitle">المصادر وحدود التغطية</h3><button type="button" class="modal-close" id="closeModal" aria-label="إغلاق نافذة المصادر">إغلاق ✕</button></div>
+function sourcesHTML(){
+  return `
     <p>كل البيانات من مصادر منشورة موثوقة، ولا تضيف الموسوعة أي حديث أو حكم من عندها:</p>
     <h4>نصوص الأحاديث</h4>
     ${BOOKS.map(b=>`<div class="src-row"><span class="s-name">${b.name}</span><span class="s-val">${b.src==="fawaz"?"نسخة إلكترونية مطابقة لبيانات دار السلام":b.src==="embed-ahmad"?"الشاملة ٢٥٧٩٤ — ط الرسالة":b.src==="embed-darimi"?"الشاملة ٢١٧٩٥ — ت حسين أسد":"نسخة إلكترونية من بيانات دار السلام"}</span></div>`).join("")}
@@ -1799,44 +1926,52 @@ document.getElementById("srcBtn").onclick=()=>{
     <h4>الترخيص ونسبة المصادر</h4>
     <p>كل النصوص والأحكام والشروح في الموقع مصدرها المكتبات والدور المذكورة أعلاه. بيانات المعالجة الآلية مرخّصة برخصة المشاع الإبداعي: نَسب المُصنَّف ٤.٠، وشروح مبادرة النصوص الإسلامية المفتوحة مرخّصة برخصة المشاع الإبداعي: نَسب المُصنَّف — غير تجاري — الترخيص بالمثل ٤.٠، ونصوص الكتب السبعة الأولى في الملك العام. ولا ينسب الموقع إلى نفسه شيئًا من هذا المحتوى.</p>
     <div class="danger-box"><div id="clearAsk"><button type="button" class="danger-btn" id="clearCache">مسح الكتب المحفوظة على جهازي…</button></div></div>`;
+}
+function bindSources(root){
+  if(!root)return;
   (function(){
-    const kids=[...modalBody.children];const out=[];let cur=null;
+    const kids=[...root.children];const out=[];let cur=null;
     for(const k of kids){
       if(k.tagName==="H4"){cur=document.createElement("details");cur.className="src-sec";const sm=document.createElement("summary");sm.textContent=k.textContent;cur.appendChild(sm);out.push(cur);}
       else if(cur&&k.tagName!=="BUTTON"){cur.appendChild(k);}
       else out.push(k);
     }
-    modalBody.replaceChildren(...out);
-    const first=modalBody.querySelector("details");if(first)first.open=true;const licSec=[...modalBody.querySelectorAll("details")].find(d=>/الترخيص/.test((d.querySelector("summary")||{}).textContent||""));if(licSec)licSec.open=true;
+    root.replaceChildren(...out);
+    const first=root.querySelector("details");if(first)first.open=true;const licSec=[...root.querySelectorAll("details")].find(d=>/الترخيص/.test((d.querySelector("summary")||{}).textContent||""));if(licSec)licSec.open=true;
   })();
+  const askBox=root.querySelector("#clearAsk");
+  const showBtn=()=>{askBox.innerHTML=`<button type="button" class="danger-btn" id="clearCache">مسح الكتب المحفوظة على جهازي…</button>`;askBox.querySelector("#clearCache").onclick=showAsk;};
+  const showAsk=()=>{
+    askBox.innerHTML=`<p><b>تأكيد:</b> سيُمسح ما حُفظ من الكتب على جهازك، ولن يُمسح أي شيء آخر. هل تريد المتابعة؟</p><button type="button" class="mini-btn" id="clearNo">تراجع</button> <button type="button" class="danger-btn" id="clearYes">نعم، امسح</button>`;
+    askBox.querySelector("#clearNo").onclick=showBtn;
+    askBox.querySelector("#clearYes").onclick=async()=>{await idbClear();state.cached={};updateCards();askBox.innerHTML=`<p role="status">تم مسح الكتب المحفوظة.</p>`;};
+    askBox.querySelector("#clearNo").focus();
+  };
+  askBox.querySelector("#clearCache").onclick=showAsk;
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      navigator.storage.estimate().then(e=>{
+        const el=root.querySelector("#storeEst");if(!el)return;
+        const used=((e.usage||0)/1048576),quota=((e.quota||0)/1048576);
+        el.textContent="المساحة المستخدمة على جهازك: "+arNum(used.toFixed(1))+" م.ب"+(quota?(" من أصل "+arNum(Math.round(quota))+" م.ب متاحة"):"");
+      }).catch(()=>{});
+    }else{
+      const el=root.querySelector("#storeEst");
+      if(el)el.textContent="متصفحك لا يوضّح المساحة المستخدمة.";
+    }
+  }catch(e){}
+}
+function openSources(){
+  modalBody.innerHTML=`<div class="modal-head"><h3 id="modalTitle">المصادر وحدود التغطية</h3><button type="button" class="modal-close" id="closeModal" aria-label="إغلاق نافذة المصادر">إغلاق ✕</button></div>`+sourcesHTML();
+  bindSources(modalBody);
   modalBack.classList.remove("hidden");
   modalBody.setAttribute("role","dialog");modalBody.setAttribute("aria-modal","true");modalBody.setAttribute("aria-labelledby","modalTitle");
   modalBody.scrollTop=0;
   lastFocus=document.activeElement;
   document.getElementById("closeModal").focus();
   document.getElementById("closeModal").onclick=closeModal;
-  const askBox=document.getElementById("clearAsk");
-  const showBtn=()=>{askBox.innerHTML=`<button type="button" class="danger-btn" id="clearCache">مسح الكتب المحفوظة على جهازي…</button>`;document.getElementById("clearCache").onclick=showAsk;};
-  const showAsk=()=>{
-    askBox.innerHTML=`<p><b>تأكيد:</b> سيُمسح ما حُفظ من الكتب على جهازك، ولن يُمسح أي شيء آخر. هل تريد المتابعة؟</p><button type="button" class="mini-btn" id="clearNo">تراجع</button> <button type="button" class="danger-btn" id="clearYes">نعم، امسح</button>`;
-    document.getElementById("clearNo").onclick=showBtn;
-    document.getElementById("clearYes").onclick=async()=>{await idbClear();state.cached={};updateCards();askBox.innerHTML=`<p role="status">تم مسح الكتب المحفوظة.</p>`;};
-    document.getElementById("clearNo").focus();
-  };
-  document.getElementById("clearCache").onclick=showAsk;
-  try{
-    if(navigator.storage&&navigator.storage.estimate){
-      navigator.storage.estimate().then(e=>{
-        const el=document.getElementById("storeEst");if(!el)return;
-        const used=((e.usage||0)/1048576),quota=((e.quota||0)/1048576);
-        el.textContent="المساحة المستخدمة على جهازك: "+arNum(used.toFixed(1))+" م.ب"+(quota?(" من أصل "+arNum(Math.round(quota))+" م.ب متاحة"):"");
-      }).catch(()=>{});
-    }else{
-      const el=document.getElementById("storeEst");
-      if(el)el.textContent="متصفحك لا يوضّح المساحة المستخدمة.";
-    }
-  }catch(e){}
-};
+}
+document.getElementById("srcBtn").onclick=openSources;
 /* ---- ملاحظاتي على الحديث (تُحفظ على الجهاز فقط) ---- */
 const NOTES_KEY="riwaq_notes";
 let notes=null;
@@ -2057,7 +2192,7 @@ function renderFavSection(){
       return `<div class="fav-item"><button type="button" class="fav-open" data-fi="${i}"><span class="fav-book">${b?esc(b.name):esc(f.b)} · حديث ${arNum(f.n)}</span><span class="fav-snip">${esc(f.s||"")}</span></button><button type="button" class="fav-del" data-del="${i}" aria-label="إزالة من المفضلة">×</button></div>`;
     }).join("")+`</section>`;
   el.querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>{const f=favs[+b.dataset.fi];if(f)openBook(f.b,f.n);});
-  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del;favs.splice(i,1);store.set(FAV_KEY,favs);renderFavSection();toast("أُزيل من المفضلة");});
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del;const removed=favs.splice(i,1)[0];store.set(FAV_KEY,favs);renderFavSection();toastUndo("أُزيل من المفضلة",()=>{favs.splice(Math.min(i,favs.length),0,removed);store.set(FAV_KEY,favs);renderFavSection();});});
   const mdb=document.getElementById("myDataBtn");if(mdb)mdb.onclick=openMyData;
 }
 
@@ -2132,7 +2267,7 @@ function staticHadithHref(l){
 function renderExplore(){
   const el=document.getElementById("exploreSec");if(!el)return;
   el.innerHTML=`<div class="sec-head"><h2>اكتشف</h2></div>
-    <div class="lib-row">
+    <div class="explore-row">
       <button type="button" class="mini-btn" id="exRandom">حديث عشوائي</button>
       <a class="mini-btn" href="archive.html">أرشيف حديث اليوم</a>
       <a class="mini-btn" href="sitemap.html">خريطة الموقع</a>
@@ -2582,7 +2717,7 @@ function loadTopicCounts(){
       if(!d||!d.counts)return null;
       TOPIC_COUNTS_LIVE=d.counts;
       const el=document.getElementById("topics");
-      if(el&&!state.query)renderTopics();
+      if(el&&!state.query)renderTopics(state.view==="topics");
       return d;
     })
     .catch(()=>null);
@@ -2615,20 +2750,20 @@ function tpCardsHTML(list,attr,design){
     return `<button type="button" class="tp-card" ${attr}="${i}"><span class="tp-ico">${tpIco(t[0])}</span><span class="tp-txt"><span class="tp-n">${esc(t[0])}</span><span class="tp-c">${arCount(c)} حديثًا</span></span></button>`;
   }).join("")+'</div>';
 }
-function renderTopics(){
+function renderTopics(showAll){
   const el=document.getElementById("topics");if(!el)return;
   const d=tpDesign();
   if(d==="a"||d==="b"){
-    const top=tpSorted().slice(0,8);
-    el.innerHTML=`<span class="f-lab">تصفح بالموضوعات</span>`+tpCardsHTML(top,"data-tp",d)+
-      `<button type="button" class="chip" id="tpAll" style="margin-top:10px">كل المواضيع (${arNum(TOPICS.length)})</button>`;
+    const top=showAll?tpSorted():tpSorted().slice(0,8);
+    el.innerHTML=tpCardsHTML(top,"data-tp",d)+
+      (showAll?"":`<button type="button" class="chip" id="tpAll" style="margin-top:10px">كل المواضيع (${arNum(TOPICS.length)})</button>`);
     el.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>runTopic(TOPICS[+b.dataset.tp]));
     const all=document.getElementById("tpAll");if(all)all.onclick=openAllTopics;
     return;
   }
-  el.innerHTML=`<span class="f-lab">تصفح بالموضوعات</span><div class="topics-seg">`+
-    TOPICS.slice(0,8).map((t,i)=>`<button type="button" class="chip" data-tp="${i}">${esc(t[0])}</button>`).join("")+
-    `<button type="button" class="chip" id="tpAll">كل المواضيع (${arNum(TOPICS.length)})</button></div>`;
+  el.innerHTML=`<div class="topics-seg">`+
+    (showAll?TOPICS:TOPICS.slice(0,8)).map((t,i)=>`<button type="button" class="chip" data-tp="${showAll?TOPICS.indexOf(t):i}">${esc(t[0])}</button>`).join("")+
+    (showAll?"":`<button type="button" class="chip" id="tpAll">كل المواضيع (${arNum(TOPICS.length)})</button>`)+`</div>`;
   el.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>runTopic(TOPICS[+b.dataset.tp]));
   const all=document.getElementById("tpAll");if(all)all.onclick=openAllTopics;
 }
@@ -2650,13 +2785,13 @@ function openAllTopics(){
 }
 async function runTopic(t,nopush){
   state.topic=t;state.query="";state.direct=null;state.directIdx=null;state.browse=false;state.chapter=null;state.resumeFrom=null;state.scope="all";state.tab="all";
+  if(!state.currentBook)renderTopicView(t);
   try{ if(!nopush&&!navPop){ var _ti=TOPICS.indexOf(t); if(_ti>=0){ history.pushState({sh:1,tp:_ti},"","?t="+(_ti+1)); navDepth++; } } }catch(e){}
   const inp=document.getElementById("q");if(inp)inp.value="";
   await ensureAllBooks();
   if(!state.topic)return;
   refreshList();
-  const m=document.getElementById("filters")||document.getElementById("rmeta");
-  if(m)setTimeout(()=>m.scrollIntoView({behavior:"smooth",block:"start"}),250);
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 /* ---- ٦) إحصائيات القراءة ---- */
@@ -2770,7 +2905,7 @@ else if(DEEP)openBook(DEEP[0],DEEP[1],DEEP[2]);
 else{
   let QP=null;try{QP=new URLSearchParams(location.search).get("q");}catch(e){}
   if(QP)state.query=QP;
-  renderHome();
+  if(QP&&QP.trim())renderSearchTab();else renderHome();
   if(BAD_DEEP)toast("لا توجد نتائج — الرابط غير صحيح، أو هذا الرقم بلا نص في ملف المصدر",7000);
   const TT=/[?&]t=([0-9]+)/.exec(location.search);
   if(TT&&TOPICS[+TT[1]-1]){setTimeout(function(){runTopic(TOPICS[+TT[1]-1],true);},60);}

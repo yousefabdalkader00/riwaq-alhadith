@@ -1304,3 +1304,121 @@ html[data-theme="dark"] .sharh-box{background:var(--field);color:var(--ink);bord
 html[data-theme="dark"] .isnad-text{background:var(--field)}
 html[data-theme="dark"] .topbar{background:#0E1830;border-bottom-color:color-mix(in srgb,var(--gold) 40%,transparent)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== هيكلة التبويبات المعتمدة 2027-01-01: نفس شكل المعاينة وكل حاجة ===== */
+/* الشريط العلوي: اسم كامل بلا قص، أيقونات صغيرة بلا علب ضخمة */
+.topbar{background:color-mix(in srgb,var(--paper) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{flex-wrap:nowrap!important;gap:6px!important;padding:8px 14px!important;align-items:center!important}
+.app-title{flex:0 1 auto!important;min-width:max-content!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;font-size:17px!important;gap:8px!important;display:flex;align-items:center}
+.brand-mark{width:32px!important;height:32px!important;border-radius:9px!important}
+.topbar-tools{margin-inline-start:auto!important;flex-wrap:nowrap!important;gap:4px!important}
+.topbar-tools .icon-btn,.topbar-tools .notif-btn,#themeBtn,.more-btn{
+  width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;
+  padding:0!important;border-radius:12px!important;display:inline-grid!important;place-items:center!important;
+  background:transparent!important;border:1px solid transparent!important;color:var(--ink)!important;font-size:12.5px!important}
+.topbar-tools .icon-btn:hover,.topbar-tools .notif-btn:hover{background:var(--field)!important;border-color:var(--line)!important}
+#myToolsBtn{width:auto!important;min-width:0!important;padding:0 10px!important;font-weight:700!important}
+.notif-btn .nb-label{display:none!important}
+.notif-btn .nb-dot{position:absolute;top:7px;inset-inline-end:7px}
+.notif-btn{position:relative}
+#themeBtn svg{width:19px;height:19px}
+@media(max-width:380px){
+  .app-title{font-size:15px!important;gap:6px!important}
+  .brand-mark{width:28px!important;height:28px!important}
+  .topbar-tools .icon-btn,.topbar-tools .notif-btn,#themeBtn,.more-btn{width:36px!important;min-width:36px!important;height:38px!important;min-height:38px!important}
+  #myToolsBtn{padding:0 7px!important;font-size:12px!important}
+  .topbar-inner{padding:7px 10px!important}
+}
+/* الرئيسية الخفيفة: masthead هادئ زي المعاينة، لا هيرو ضخم أزرق */
+.home-hero.masthead{
+  background:var(--panel)!important;border:1px solid var(--line);border-radius:20px;
+  padding:22px 18px 18px;text-align:center;box-shadow:var(--shadow-1);
+  background-image:radial-gradient(circle at 50% -30%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 62%)!important;
+}
+.home-hero.masthead .kicker{color:var(--gold-ink);font-size:12.5px;font-weight:700;margin-bottom:2px}
+.home-hero.masthead h1{font-family:var(--naskh);font-size:34px;line-height:1.55;color:var(--ink);margin:0}
+.home-hero.masthead p{color:var(--soft);font-size:13.5px;line-height:1.9;max-width:42ch;margin:2px auto 0}
+.home-hero.masthead .hero-search{margin-top:14px;text-align:start}
+.home-hero.masthead .sb-wrap input{background:var(--field);border:1px solid var(--line);box-shadow:none}
+.home-hero.masthead .search-go{background:var(--forest);color:#F3E9CF;border:0;font-weight:800}
+html[data-theme="dark"] .home-hero.masthead .search-go{background:var(--gold);color:#241B08}
+.suggest-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:11px}
+.suggest-chips .chip{min-height:36px;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-family:var(--ui);font-size:12.5px;font-weight:600;cursor:pointer}
+.suggest-chips .recent-lab{font-size:12.5px;color:var(--soft);align-self:center}
+.home-stats-line{margin-top:13px;font-size:12.5px;color:var(--soft)}
+.home-stats-line b{color:var(--gold-ink);font-size:14px}
+html[data-theme="dark"] .home-stats-line b{color:var(--gold-soft)}
+/* أقسام سريعة 2×2 */
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.quick-card{display:flex;align-items:center;gap:11px;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow-1);cursor:pointer;font-family:var(--ui);color:var(--ink);min-height:64px}
+.quick-card:active{transform:scale(.985);border-color:var(--gold)}
+.quick-ico{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--forest)}
+html[data-theme="dark"] .quick-ico{color:var(--gold-soft)}
+.quick-ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quick-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.quick-txt b{font-size:15px;line-height:1.5}
+.quick-txt small{font-size:12px;color:var(--soft)}
+@media(min-width:700px){.quick-grid{grid-template-columns:repeat(4,1fr)}}
+/* حديث اليوم: بطاقة أكبر وأوضح */
+.daily-card{padding:18px 20px;margin:14px 0}
+.dc-k{font-size:13px}
+.dc-t{font-size:19px!important;line-height:2.15!important}
+.dc-s{font-size:13px}
+/* عناوين صفحات التبويبات */
+.page-head{padding:18px 2px 4px;text-align:start}
+.page-head h2{font-family:var(--naskh);font-size:27px;line-height:1.6;color:var(--ink);margin:0}
+.page-head p{color:var(--soft);font-size:13.5px;line-height:1.9;margin:2px 0 0}
+.gold-divider{display:flex;align-items:center;gap:10px;margin:10px 0 14px;color:var(--gold);font-size:11px}
+.gold-divider::before,.gold-divider::after{content:"";flex:1;height:1px;background:linear-gradient(to left,transparent,color-mix(in srgb,var(--gold) 60%,transparent),transparent)}
+/* اكتشف: صف صغير لا قسم طويل */
+.explore-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.explore-row .mini-btn{min-height:44px;border-radius:13px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:var(--ui);padding:8px 10px;text-align:center}
+@media(min-width:700px){.explore-row{grid-template-columns:repeat(4,1fr)}}
+/* بطاقة المصادر وتراجع الحذف */
+.sources-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-1);padding:6px 18px 16px;line-height:1.95}
+.toast{display:flex;align-items:center;gap:14px}
+.toast-undo{background:none;border:0;color:var(--gold-soft);font-family:var(--ui);font-weight:800;font-size:14px;cursor:pointer;padding:6px 2px;min-height:36px}
+/* التنقل السفلي: عائم زجاجي فعلاً، مؤشر ذهبي، ستة تبويبات */
+.tabbar{
+  position:fixed!important;z-index:50;
+  inset:auto 12px calc(10px + env(safe-area-inset-bottom,0px)) 12px!important;
+  border:1px solid var(--line)!important;border-radius:22px!important;
+  padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px)*0)!important;
+  background:color-mix(in srgb,var(--panel) 90%,transparent)!important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:var(--shadow-2)!important;display:flex;justify-content:center;
+}
+.tabbar-in{display:flex;width:100%;max-width:640px}
+.tab{flex:1 1 0;min-height:56px!important;padding:7px 1px 7px!important;font-size:11px!important;gap:2px!important;border-radius:16px}
+.tab svg{width:22px!important;height:22px!important}
+.tab.on{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.wrap{padding-bottom:112px!important}
+#seo-nav{padding-bottom:118px!important}
+#netBar{bottom:96px!important}
+@media(min-width:900px){
+  .tabbar{inset:50% auto auto 16px!important;transform:translateY(-50%);width:96px;border-radius:24px!important;padding:8px 6px!important}
+  .tabbar-in{flex-direction:column;max-width:none;gap:4px}
+  .tab{min-height:64px!important}
+  .wrap{padding-bottom:40px!important;margin-inline-start:118px}
+  .topbar-inner{padding-inline-start:132px!important}
+  #seo-nav{padding-bottom:30px!important;padding-inline-start:132px!important}
+  #netBar{bottom:18px!important}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.app-title{color:var(--ink)!important}
+.topbar .back-btn{background:transparent!important;border:1px solid transparent!important;color:var(--ink)!important;width:38px;height:38px}
+.daily-card{text-align:center}
+.dc-t{text-align:center!important}
+.dc-acts{justify-content:center}
+.book-card .b-open{min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.book-card .b-name{font-family:var(--naskh);font-size:20px;line-height:1.6}
+.book-card .b-state{font-size:12.5px;color:var(--soft)}
+@media(min-width:900px){
+  .wrap{margin-inline-start:auto!important;margin-left:118px!important}
+  .topbar-inner{padding-inline-start:14px!important;padding-left:132px!important}
+  #seo-nav{padding-inline-start:16px!important;padding-left:132px!important}
+}
+@media(min-width:601px){
+  .tools-menu .icon-btn{width:auto!important;min-width:0!important;padding:0 10px!important;white-space:nowrap}
+  .more-btn{display:none!important}
+}
