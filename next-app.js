@@ -679,25 +679,17 @@ function renderHome(){
       <h1>رواق الحديث</h1>
       <p>ابحث بالكلمة أو الجملة في الكتب التسعة، مع نسبة كل حديث إلى مصدره.</p>
       <div class="hero-search">${searchBoxHTML("ابحث في الحديث…")}</div>
-      <div class="suggest-chips" aria-label="اقتراحات بحث سريعة">
-        <button type="button" class="chip" data-q="إنما الأعمال بالنيات">إنما الأعمال بالنيات</button>
-        <button type="button" class="chip" data-q="الطهور شطر الإيمان">الطهور شطر الإيمان</button>
-        <button type="button" class="chip" data-q="الصلاة">الصلاة</button>
-      </div>
       <div class="home-stats-line"><b>${arNum(BOOKS.length)}</b> كتب · <b>${arNum(TOPICS.length)}</b> موضوعًا · <b id="hsRows">${arNum(displayTotal())}</b> حديثًا</div>
     </section>
-    ${quickGridHTML()}
     <div id="dailyCard"></div>
+    ${quickGridHTML()}
     <div class="sec-head"><h2>المكتبة</h2><button type="button" class="sec-more" data-go="books">كل الكتب</button></div>
     <div class="books-grid books-preview" id="grid"></div>
-    <div id="exploreSec"></div>`;
+`;
   buildBookGrid(document.getElementById("grid"),BOOKS.slice(0,2));
   bindSearch(document.getElementById("q"),"all");
   bindQuick(app);
-  app.querySelectorAll("[data-q]").forEach(function(b){
-    b.onclick=function(){if(window.__goSearch)window.__goSearch(b.dataset.q);};
-  });
-  renderDaily();renderExplore();
+  renderDaily();
 }
 function renderBooksTab(){
   backBtn.classList.add("hidden");
@@ -762,12 +754,14 @@ function renderSourcesTab(){
     <section class="sources-card" id="sourcesCard">${sourcesHTML()}</section>
     <div class="sec-head"><h2>روابط الموقع</h2></div>
     <div class="lib-row">
+      <button type="button" class="mini-btn" id="exRandom">حديث عشوائي</button>
       <a class="mini-btn" href="archive.html">أرشيف حديث اليوم</a>
       <a class="mini-btn" href="sitemap.html">خريطة الموقع</a>
       <a class="mini-btn" href="books.html">فهرس الكتب</a>
       <a class="mini-btn" href="privacy.html">سياسة الخصوصية</a>
     </div>`;
   bindSources(document.getElementById("sourcesCard"));
+  bindRandom(document.getElementById("exRandom"));
 }
 function goTab(v){
   hideToast();
@@ -2264,16 +2258,7 @@ function staticHadithHref(l){
   if(!m)return "#";
   return "h/"+(m[1]==="ahmad"?"ahmed":m[1])+"/"+m[2]+".html";
 }
-function renderExplore(){
-  const el=document.getElementById("exploreSec");if(!el)return;
-  el.innerHTML=`<div class="sec-head"><h2>اكتشف</h2></div>
-    <div class="explore-row">
-      <button type="button" class="mini-btn" id="exRandom">حديث عشوائي</button>
-      <a class="mini-btn" href="archive.html">أرشيف حديث اليوم</a>
-      <a class="mini-btn" href="sitemap.html">خريطة الموقع</a>
-      <a class="mini-btn" href="books.html">فهرس الكتب</a>
-    </div>`;
-  const r=document.getElementById("exRandom");
+function bindRandom(r){
   if(r)r.onclick=async function(){
     const loaded=BOOKS.filter(b=>state.books[b.id]);
     let b=loaded.length?loaded[Math.floor(Math.random()*loaded.length)]:null;
