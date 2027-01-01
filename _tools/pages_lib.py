@@ -82,6 +82,13 @@ def grade_ar(g):
     if not g or g == "-":
         return ""
     out = g
+    # فصل التخريج عن الدرجة: «Sahih Bukhari (142)» إحالة لا درجة
+    out = re.sub(r"Sahih\s*-?\s*Bukhari\s+And\s+Muslim", "أخرجه البخاري ومسلم", out, flags=re.I)
+    out = re.sub(r"Isnaad\s+Sahih\s+Bukhari\s+And\s+Muslim", "إسناده صحيح، أخرجه البخاري ومسلم", out, flags=re.I)
+    out = re.sub(r"Sahih\s+Bukhari\s*\((\d+)\)", r"في صحيح البخاري (\1)", out, flags=re.I)
+    out = re.sub(r"Sahih\s+Muslim\s*\((\d+)\)", r"في صحيح مسلم (\1)", out, flags=re.I)
+    out = re.sub(r"^Sahih\s+Bukhari$", "أخرجه البخاري", out, flags=re.I)
+    out = re.sub(r"^Sahih\s+Muslim$", "أخرجه مسلم", out, flags=re.I)
     for pat, ar in GRADE_TOKENS:
         out = re.sub(pat, ar, out)
     return out
@@ -220,10 +227,10 @@ def load_book(bid, cache_dir=None, root=ROOT):
     if kind == "ahmad":
         raw = b"".join(open(os.path.join(root, "d-ahmad%d.gz" % i), "rb").read() for i in (1, 2, 3))
         j = json.loads(zlib.decompress(raw, 31))
-        return [{"n": h[0], "t": h[2] or "", "g": [[h[3], None]] if h[3] else []} for h in j["h"]]
+        return [{"n": h[0], "t": h[2] or "", "g": [[h[3], "محققو طبعة الرسالة بإشراف شعيب الأرنؤوط"]] if h[3] else []} for h in j["h"]]
     raw = gzip.decompress(open(os.path.join(root, "d-darimi.gz"), "rb").read())
     j = json.loads(raw)
-    return [{"n": h[0], "t": h[1] or "", "g": [[h[2], None]] if h[2] else []} for h in j]
+    return [{"n": h[0], "t": h[1] or "", "g": [[h[2], "حسين سلامة أسد"]] if h[2] else []} for h in j]
 
 
 def load_chapters(root=ROOT):

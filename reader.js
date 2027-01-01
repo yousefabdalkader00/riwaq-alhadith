@@ -363,5 +363,30 @@
     (document.head || document.documentElement).appendChild(sc);
   })();
 
+  /* نسبة الحكم لقائله في صفحات h: أحمد والدارمي حكمهما من المحقق،
+     والصحيحان بلا حكم فردي في المصدر فيُشرح غيابه ولا يُخترع حكم. */
+  (function () {
+    var m = /\/h\/(ahmed|darimi|bukhari|muslim)\//.exec(location.pathname);
+    if (!m) return;
+    var bid = m[1];
+    if (bid === "ahmed" || bid === "darimi") {
+      var who = bid === "ahmed" ? "محققو طبعة الرسالة بإشراف شعيب الأرنؤوط" : "حسين سلامة أسد";
+      document.querySelectorAll(".grade .chip").forEach(function (chip) {
+        if (chip.textContent.indexOf("—") === -1 && chip.textContent.indexOf(who) === -1) {
+          chip.appendChild(document.createTextNode(" — " + who));
+        }
+      });
+    } else if (!document.querySelector(".grade") && !document.querySelector(".note-grade")) {
+      var matn = document.querySelector(".matn");
+      if (matn && matn.parentNode) {
+        var p = document.createElement("p");
+        p.className = "note-grade";
+        p.textContent = (bid === "bukhari" ? "صحيح البخاري" : "صحيح مسلم") +
+          " من الصحيحين المتفق على صحتهما، ولم يسجّل المصدر حكمًا فرديًا لهذا الحديث؛ فلا نضع حكمًا من عندنا.";
+        matn.parentNode.insertBefore(p, matn.nextSibling);
+      }
+    }
+  })();
+
   apply();
 })();
