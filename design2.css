@@ -1425,3 +1425,8 @@ html[data-theme="dark"] .quick-ico{color:var(--gold-soft)}
 /* خلفية الجذر تطابق الوضع: بلا شريط أخضر فوق/تحت في منطقة الأمان والتمرير الزائد */
 html{background:var(--paper);color-scheme:light}
 html[data-theme="dark"]{background:#0B1220;color-scheme:dark}
+
+.sharh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sharh-btn{flex:1 1 160px;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--gold,#c5a059);background:var(--field,#f8f5ee);color:var(--ink,#123c2e);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.sharh-btn[aria-expanded="true"]{background:var(--gold,#c5a059);color:#fff}
+.no-sharh-note{margin-top:12px;padding:10px 14px;border:1px dashed var(--line,#d8cfb8);border-radius:14px;font-size:13.5px;line-height:1.8;color:var(--soft,#6b7280)}

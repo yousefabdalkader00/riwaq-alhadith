@@ -347,5 +347,11 @@
     });
   })();
 
+  /* الشرح مكانه الطبيعي تحت الحديث مباشرة، قبل الأحاديث القريبة */
+  (function () {
+    var sec = document.querySelector(".sharh-sec"), near = document.querySelector(".near");
+    if (sec && near && near.parentNode) near.parentNode.insertBefore(sec, near);
+  })();
+
   apply();
 })();

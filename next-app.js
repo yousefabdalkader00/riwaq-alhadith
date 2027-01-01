@@ -1640,9 +1640,11 @@ function hadithCard(book,h,q,qudsiNum,rc){
     <button class="mini-btn hidden" data-more style="margin-top:6px">عرض النص كاملًا</button>
     ${qudsiHTML}${gradesHTML}${weakHTML}
     <div class="src-links">${esc(book.name)} · حديث رقم ${arNum(h.n)} · <a href="${srcUrl}" target="_blank" rel="noopener">رابط المصدر ↗</a></div>
-    ${emptyRec?"":`<div class="h-actions h-actions-main h-actions-compact">
-      ${sharh?`<button type="button" class="mini-btn" data-sharh aria-expanded="false">الشرح</button>`:""}
-      ${fbOK?`<button type="button" class="mini-btn" data-fb aria-expanded="false">${fbc.btn}</button>`:""}
+    ${emptyRec?"":`${(sharh||fbOK)?`<div class="sharh-actions">
+      ${fbOK?`<button type="button" class="sharh-btn" data-fb aria-expanded="false">${fbc.btn} ⌄</button>`:""}
+      ${sharh?`<button type="button" class="sharh-btn" data-sharh aria-expanded="false">الشرح المختصر ⌄</button>`:""}
+    </div>`:(state.direct!==null?`<div class="no-sharh-note">${["bukhari","muslim","abudawud","tirmidhi","nasai","ibnmajah","malik"].includes(book.id)?"لا شرح متاح لهذا الحديث في مصدر الشرح الحالي؛ التغطية جزئية وتشمل أحاديث أخرى من هذا الكتاب.":"لا شرح متاح لهذا الكتاب في مصادر الموقع الحالية."}</div>`:"")}
+    <div class="h-actions h-actions-main h-actions-compact">
       <button type="button" class="mini-btn" data-copy aria-label="نسخ نص الحديث ورابطه">نسخ</button>
       <button type="button" class="mini-btn fav-star${fav?" on":""}" data-fav aria-pressed="${fav}">${fav?"★ مفضلة":"☆ مفضلة"}</button>
       <button type="button" class="mini-btn" data-share aria-label="مشاركة الحديث">مشاركة</button>
