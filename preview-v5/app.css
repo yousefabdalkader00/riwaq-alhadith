@@ -551,7 +551,7 @@ mark{
 .prose p,.prose li{color:var(--muted);line-height:2}
 .prose ul{padding-inline-start:22px}
 .tbl{width:100%;min-width:430px;border-collapse:collapse;font-size:var(--t-13)}
-@media (max-width:520px){.tbl th,.tbl td{padding:7px 8px;font-size:12px;line-height:1.6}}
+@media (max-width:520px){.tbl{min-width:0}.tbl th,.tbl td{padding:6px 7px;font-size:11px;line-height:1.55}.tbl th:nth-child(4),.tbl td:nth-child(4){display:none}}
 .tbl th,.tbl td{border:1px solid var(--line-strong);padding:9px 10px;text-align:start;vertical-align:top}
 .tbl th{background:var(--gold-soft);color:var(--gold-ink);font-weight:600}
 .tbl td.y{color:var(--emerald);font-weight:600}
