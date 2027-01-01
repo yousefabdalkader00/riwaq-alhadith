@@ -82,13 +82,6 @@ def grade_ar(g):
     if not g or g == "-":
         return ""
     out = g
-    # فصل التخريج عن الدرجة: «Sahih Bukhari (142)» إحالة لا درجة
-    out = re.sub(r"Sahih\s*-?\s*Bukhari\s+And\s+Muslim", "أخرجه البخاري ومسلم", out, flags=re.I)
-    out = re.sub(r"Isnaad\s+Sahih\s+Bukhari\s+And\s+Muslim", "إسناده صحيح، أخرجه البخاري ومسلم", out, flags=re.I)
-    out = re.sub(r"Sahih\s+Bukhari\s*\((\d+)\)", r"في صحيح البخاري (\1)", out, flags=re.I)
-    out = re.sub(r"Sahih\s+Muslim\s*\((\d+)\)", r"في صحيح مسلم (\1)", out, flags=re.I)
-    out = re.sub(r"^Sahih\s+Bukhari$", "أخرجه البخاري", out, flags=re.I)
-    out = re.sub(r"^Sahih\s+Muslim$", "أخرجه مسلم", out, flags=re.I)
     for pat, ar in GRADE_TOKENS:
         out = re.sub(pat, ar, out)
     return out
@@ -227,10 +220,10 @@ def load_book(bid, cache_dir=None, root=ROOT):
     if kind == "ahmad":
         raw = b"".join(open(os.path.join(root, "d-ahmad%d.gz" % i), "rb").read() for i in (1, 2, 3))
         j = json.loads(zlib.decompress(raw, 31))
-        return [{"n": h[0], "t": h[2] or "", "g": [[h[3], "محققو طبعة الرسالة بإشراف شعيب الأرنؤوط"]] if h[3] else []} for h in j["h"]]
+        return [{"n": h[0], "t": h[2] or "", "g": [[h[3], None]] if h[3] else []} for h in j["h"]]
     raw = gzip.decompress(open(os.path.join(root, "d-darimi.gz"), "rb").read())
     j = json.loads(raw)
-    return [{"n": h[0], "t": h[1] or "", "g": [[h[2], "حسين سلامة أسد"]] if h[2] else []} for h in j]
+    return [{"n": h[0], "t": h[1] or "", "g": [[h[2], None]] if h[2] else []} for h in j]
 
 
 def load_chapters(root=ROOT):
@@ -597,7 +590,7 @@ def render_hadith(bid, row, idx, chapters, prev_key, next_key, meta="matn", site
         '<meta property="og:image" content="%s%s">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="theme-color" content="#F8F5EE">\n'
-        '<link rel="icon" href="../../favicon-192.png">\n'
+        '<link rel="icon" href="../../favicon.svg">\n'
         '<link rel="stylesheet" href="../../fonts.css">\n'
         '<link rel="stylesheet" href="../../reader.css">\n'
         '<script type="application/ld+json">%s</script>\n'
@@ -678,7 +671,7 @@ def render_chapter(bid, name_ch, start, end, rows, prev_key, next_key, site=SITE
         '<meta property="og:title" content="%s">\n'
         '<meta property="og:url" content="%s">\n'
         '<meta name="theme-color" content="#F8F5EE">\n'
-        '<link rel="icon" href="../../favicon-192.png">\n'
+        '<link rel="icon" href="../../favicon.svg">\n'
         '<link rel="stylesheet" href="../../fonts.css">\n'
         '<link rel="stylesheet" href="../../reader.css">\n'
         '<script type="application/ld+json">%s</script>\n'

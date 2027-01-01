@@ -175,13 +175,6 @@ function gradeGloss(g){
 function gradeAr(g){
   if(!g||g==="-")return"";
   let out=g;
-  /* فصل التخريج عن الدرجة: «Sahih Bukhari (142)» إحالة لموضعه في الصحيح لا درجة */
-  out=out.replace(/Sahih\s*-?\s*Bukhari\s+And\s+Muslim/gi,"أخرجه البخاري ومسلم")
-         .replace(/Isnaad\s+Sahih\s+Bukhari\s+And\s+Muslim/gi,"إسناده صحيح، أخرجه البخاري ومسلم")
-         .replace(/Sahih\s+Bukhari\s*\((\d+)\)/gi,"في صحيح البخاري ($1)")
-         .replace(/Sahih\s+Muslim\s*\((\d+)\)/gi,"في صحيح مسلم ($1)")
-         .replace(/^Sahih\s+Bukhari$/gi,"أخرجه البخاري")
-         .replace(/^Sahih\s+Muslim$/gi,"أخرجه مسلم");
   for(const [re,ar]of GRADE_TOKENS)out=out.replace(re,ar);
   return out;
 }
@@ -693,7 +686,7 @@ function renderHome(){
     <div class="sec-head"><h2>المكتبة</h2><button type="button" class="sec-more" data-go="books">كل الكتب</button></div>
     <div class="books-grid books-preview" id="grid"></div>
 `;
-  buildBookGrid(document.getElementById("grid"),BOOKS);
+  buildBookGrid(document.getElementById("grid"),BOOKS.slice(0,2));
   bindSearch(document.getElementById("q"),"all");
   bindQuick(app);
   renderDaily();
@@ -1831,7 +1824,7 @@ function loadHdith(){
   if(hdithP)return hdithP;
   hdithP=new Promise((res,rej)=>{
     const sc=document.createElement("script");
-    sc.src="hdith-sharh.js?v=86";
+    sc.src="hdith-sharh.js?v=87";
     sc.onload=()=>res();
     sc.onerror=()=>{try{sc.remove();}catch(e){}hdithP=null;rej(new Error("hdith-sharh"));};
     document.head.appendChild(sc);

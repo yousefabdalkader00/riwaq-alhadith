@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="رواق الحديث">
+<title>رواق الحديث — نجمة الرواق</title>
+<polygon points="429.9,429.9 82.1,429.9 82.1,82.1 429.9,82.1" fill="#D4AF6A"/>
+<polygon points="502.0,256.0 256.0,502.0 10.0,256.0 256.0,10.0" fill="#D4AF6A"/>
+<polygon points="412.3,412.3 99.7,412.3 99.7,99.7 412.3,99.7" fill="none" stroke="#123C2E" stroke-width="6"/>
+<polygon points="477.0,256.0 256.0,477.0 35.0,256.0 256.0,35.0" fill="none" stroke="#123C2E" stroke-width="6"/>
+<circle cx="256" cy="256" r="177" fill="#0B1220" stroke="#D4AF6A" stroke-width="7"/>
+<path d="M164 383 L170 194 L190 131 L221 118 L291 118 L322 131 L342 194 L348 383" fill="none" stroke="#D4AF6A" stroke-width="15" stroke-linejoin="round"/>
+<polygon points="283.7,207.5 272.2,212.2 267.5,223.7 256.0,218.9 244.5,223.7 239.8,212.2 228.3,207.5 233.1,196.0 228.3,184.5 239.8,179.8 244.5,168.3 256.0,173.1 267.5,168.3 272.2,179.8 283.7,184.5 278.9,196.0" fill="#D4AF6A"/>
+<path d="M256 304 L210 286 L153 276 L153 359 L210 369 L256 384 Z" fill="#D4AF6A"/>
+<path d="M256 304 L302 286 L359 276 L359 359 L302 369 L256 384 Z" fill="#D4AF6A"/>
+<g stroke="#0B1220" stroke-width="8" stroke-linecap="round">
+<path d="M176 306 L238 320"/><path d="M176 330 L238 344"/>
+<path d="M274 320 L336 306"/><path d="M274 344 L336 330"/>
+<path d="M256 304 L256 384"/>
+</g>
+</svg>

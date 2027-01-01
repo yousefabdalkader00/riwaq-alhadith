@@ -10,6 +10,7 @@
 <meta name="description" content="رواق الحديث: ابحث في الحديث النبوي في الكتب التسعة (صحيح البخاري، صحيح مسلم، سنن أبي داود، الترمذي، النسائي، ابن ماجه، موطأ مالك، مسند أحمد، سنن الدارمي) بالكلمة أو الجملة، مع نسبة كل حديث إلى مصدره.">
 <meta name="robots" content="index, follow, max-snippet:-1">
 <meta name="keywords" content="رواق الحديث, رواق الحديث, رواق الحديث الكتب التسعة, البحث في الحديث, الكتب التسعة, صحيح البخاري, صحيح مسلم, سنن أبي داود, سنن الترمذي, سنن النسائي, سنن ابن ماجه, مسند أحمد, سنن الدارمي">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon-192.png" sizes="192x192">
 <link rel="icon" type="image/png" href="icon-512.png" sizes="512x512">
@@ -3231,7 +3232,7 @@ footer {
 <header class="topbar">
   <div class="topbar-inner">
     <button id="backBtn" class="back-btn hidden" aria-label="رجوع إلى الصفحة الرئيسية" title="رجوع">→</button>
-    <div class="app-title"><img class="brand-mark" src="icon-192.png" alt="" width="38" height="38" decoding="async">رواق الحديث</div>
+    <div class="app-title"><img class="brand-mark" src="logo.svg" alt="" width="38" height="38" decoding="async">رواق الحديث</div>
     <div class="topbar-tools">
     <button id="themeBtn" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري"><span class="ico-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></span><span class="ico-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg></span></button>
     <button id="myToolsBtn" class="icon-btn" type="button" aria-label="أدواتي وبياناتي: المفضلة والعلامات وقوائم القراءة والهدف والسجل">أدواتي</button>
@@ -5403,10 +5404,6 @@ html[data-theme="dark"] .fb-box .fb-text p{color:#ece5d3}
 .h-actions-compact{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .h-actions-compact .mini-btn{flex:1 1 auto;justify-content:center;text-align:center;min-height:44px;padding:7px 10px;font-size:13px;border-radius:999px;white-space:nowrap}
 .h-actions-compact .nav-btn{flex:0 1 auto;opacity:.85}
-.sharh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.sharh-btn{flex:1 1 160px;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--gold,#c5a059);background:var(--field,#f8f5ee);color:var(--ink,#123c2e);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.sharh-btn[aria-expanded="true"]{background:var(--gold,#c5a059);color:#fff}
-.no-sharh-note{margin-top:12px;padding:10px 14px;border:1px dashed var(--line,#d8cfb8);border-radius:14px;font-size:13.5px;line-height:1.8;color:var(--soft,#6b7280)}
 .h-card .src-links{padding:6px 10px!important;font-size:12.5px;margin-top:10px}
 /* ===== حالة انتظار هادئة داخل النتائج (بند ٣) ===== */
 .load-note {
@@ -5700,6 +5697,31 @@ html[data-theme="dark"] .quick-ico{color:var(--gold-soft)}
 /* خلفية الجذر تطابق الوضع: بلا شريط أخضر فوق/تحت في منطقة الأمان والتمرير الزائد */
 html{background:var(--paper);color-scheme:light}
 html[data-theme="dark"]{background:#0B1220;color-scheme:dark}
+
+.sharh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sharh-btn{flex:1 1 160px;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--gold,#c5a059);background:var(--field,#f8f5ee);color:var(--ink,#123c2e);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.sharh-btn[aria-expanded="true"]{background:var(--gold,#c5a059);color:#fff}
+.no-sharh-note{margin-top:12px;padding:10px 14px;border:1px dashed var(--line,#d8cfb8);border-radius:14px;font-size:13.5px;line-height:1.8;color:var(--soft,#6b7280)}
+
+/* ===== أداء التليفون (٢٠٢٧-٠١-٠١): بلور أقل ورسم كسول للبطاقات =====
+   backdrop-filter على أشرطة ثابتة يعيد رسم ما تحتها مع كل تمرير،
+   وهو أثقل ما في التمرير على تليفون متوسط؛ الخلفية شبه المعتمة
+   تعطي الشكل الزجاجي نفسه تقريباً بلا كلفة. */
+.topbar,.tabbar,.sheet,.modal-card{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.tabbar{background:var(--panel)!important}
+.topbar{background:var(--paper)!important}
+/* بطاقات خارج الشاشة لا تُرسم ولا تُقاس حتى تقترب */
+.h-card,.tp-card,.quick-card,.sources-card{
+  content-visibility:auto;contain-intrinsic-size:auto 220px;
+}
+@media (hover:none){
+  *{transition-duration:.12s!important}
+}
+
+/* لوجو نجمة الرواق: نسخة ذهبية ليلية في الرأس */
+html[data-theme="dark"] .brand-mark{content:url("logo-dark.svg")}
 
 </style>
 <style id="darkmode-v2">/* ===================== الوضع الليلي — لوحة ألوان 2027-01-01 =====================

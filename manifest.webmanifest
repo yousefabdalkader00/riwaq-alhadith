@@ -13,6 +13,12 @@
   "theme_color": "#F8F5EE",
   "icons": [
     {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
@@ -35,32 +41,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "بحث في الحديث",
-      "short_name": "بحث",
-      "url": "/riwaq-alhadith/?tab=search",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "الكتب التسعة",
-      "short_name": "الكتب",
-      "url": "/riwaq-alhadith/?tab=books",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
     }
   ]
 }

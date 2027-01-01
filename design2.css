@@ -1447,3 +1447,6 @@ html[data-theme="dark"]{background:#0B1220;color-scheme:dark}
 @media (hover:none){
   *{transition-duration:.12s!important}
 }
+
+/* لوجو نجمة الرواق: نسخة ذهبية ليلية في الرأس */
+html[data-theme="dark"] .brand-mark{content:url("logo-dark.svg")}
