@@ -1435,8 +1435,8 @@ function renderPage(){
   if(!mw)return;
   const left=state.list.length-state.page*PAGE;
   if(left>0){
-    mw.innerHTML=`<button type="button" class="more-btn" id="moreBtn">تحميل المزيد (${arNum(left)} متبقية)</button>`;
-    document.getElementById("moreBtn").onclick=renderPage;
+    mw.innerHTML=`<button type="button" class="load-more-btn" id="loadMoreBtn">تحميل المزيد (${arNum(left)} متبقية)</button>`;
+    document.getElementById("loadMoreBtn").onclick=renderPage;
   }else mw.innerHTML="";
 }
 

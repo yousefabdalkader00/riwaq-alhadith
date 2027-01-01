@@ -10,19 +10,19 @@
 <meta name="description" content="رواق الحديث: ابحث في الحديث النبوي في الكتب التسعة (صحيح البخاري، صحيح مسلم، سنن أبي داود، الترمذي، النسائي، ابن ماجه، موطأ مالك، مسند أحمد، سنن الدارمي) بالكلمة أو الجملة، مع نسبة كل حديث إلى مصدره.">
 <meta name="robots" content="index, follow, max-snippet:-1">
 <meta name="keywords" content="رواق الحديث, رواق الحديث, رواق الحديث الكتب التسعة, البحث في الحديث, الكتب التسعة, صحيح البخاري, صحيح مسلم, سنن أبي داود, سنن الترمذي, سنن النسائي, سنن ابن ماجه, مسند أحمد, سنن الدارمي">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=89">
-<link rel="icon" href="favicon.ico?v=89" sizes="any">
-<link rel="icon" type="image/png" href="favicon-192.png?v=89" sizes="192x192">
-<link rel="icon" type="image/png" href="icon-512.png?v=89" sizes="512x512">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=89">
-<meta property="og:image" content="https://yousefabdalkader00.github.io/riwaq-alhadith/og-riwaq-2026.jpg?v=89">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=90">
+<link rel="icon" href="favicon.ico?v=90" sizes="any">
+<link rel="icon" type="image/png" href="favicon-192.png?v=90" sizes="192x192">
+<link rel="icon" type="image/png" href="icon-512.png?v=90" sizes="512x512">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=90">
+<meta property="og:image" content="https://yousefabdalkader00.github.io/riwaq-alhadith/og-riwaq-2026.jpg?v=90">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="رواق الحديث — البحث في الكتب التسعة">
-<meta name="twitter:image" content="https://yousefabdalkader00.github.io/riwaq-alhadith/og-riwaq-2026.jpg?v=89">
+<meta name="twitter:image" content="https://yousefabdalkader00.github.io/riwaq-alhadith/og-riwaq-2026.jpg?v=90">
 <meta name="twitter:image:alt" content="رواق الحديث — البحث في الكتب التسعة">
-<link rel="manifest" href="manifest.webmanifest?v=89">
+<link rel="manifest" href="manifest.webmanifest?v=90">
 <meta name="theme-color" content="#F8F5EE">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3232,7 +3232,7 @@ footer {
 <header class="topbar">
   <div class="topbar-inner">
     <button id="backBtn" class="back-btn hidden" aria-label="رجوع إلى الصفحة الرئيسية" title="رجوع">→</button>
-    <div class="app-title"><img class="brand-mark" src="logo.svg?v=89" alt="" width="38" height="38" decoding="async">رواق الحديث</div>
+    <div class="app-title"><img class="brand-mark" src="logo.svg?v=90" alt="" width="38" height="38" decoding="async">رواق الحديث</div>
     <div class="topbar-tools">
     <button id="themeBtn" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري"><span class="ico-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></span><span class="ico-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg></span></button>
     <button id="myToolsBtn" class="icon-btn" type="button" aria-label="أدواتي وبياناتي: المفضلة والعلامات وقوائم القراءة والهدف والسجل">أدواتي</button>
@@ -3306,7 +3306,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=89" defer></script>
+<script src="next-app.js?v=90" defer></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -5721,7 +5721,13 @@ html[data-theme="dark"]{background:#0B1220;color-scheme:dark}
 }
 
 /* لوجو نجمة الرواق: نسخة ذهبية ليلية في الرأس */
-html[data-theme="dark"] .brand-mark{content:url("logo-dark.svg?v=89")}
+html[data-theme="dark"] .brand-mark{content:url("logo-dark.svg?v=90")}
+
+/* زر تحميل المزيد: عرض كامل ونص في سطر واحد (لا يشارك كلاس زر أدوات الرأس) */
+#moreWrap{padding:14px 0 4px}
+.load-more-btn{display:block;width:100%;min-height:48px;padding:12px 16px;border:1px solid var(--gold,#C5A059);border-radius:14px;background:var(--card,#fff);color:var(--ink,#123C2E);font-family:var(--ui);font-size:15.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.load-more-btn:active{transform:scale(.99)}
+html[data-theme="dark"] .load-more-btn{background:#131C2E;color:#E8D9B0;border-color:#D4AF6A}
 
 </style>
 <style id="darkmode-v2">/* ===================== الوضع الليلي — لوحة ألوان 2027-01-01 =====================
