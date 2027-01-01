@@ -2170,7 +2170,21 @@ async function renderDaily(){
     <div class="dc-k">حديث اليوم</div>
     <p class="dc-t${long?" dc-long":""}">«${esc(it.t)}»</p>
     <div class="dc-s">${esc(it.b)} · حديث ${arNum(it.n)}${it.l?` · <a href="${staticHadithHref(it.l)}">اقرأ الحديث كاملًا</a>`:""}</div>
+    <div class="dc-acts">
+      <button type="button" class="mini-btn" id="dcImg">صورة</button>
+      <button type="button" class="mini-btn" id="dcCopy">نسخ</button>
+    </div>
   </section>`;
+  const dcBookId=(String(it.l||"").split(":")[0]||"").replace("ahmad","ahmed");
+  const dcBook=BOOKS.find(b=>b.id===dcBookId)||{id:dcBookId||"daily",name:it.b,src:""};
+  const dcImg=document.getElementById("dcImg");
+  if(dcImg)dcImg.onclick=()=>shareImage(dcBook,{t:it.t,n:it.n},dcImg);
+  const dcCopy=document.getElementById("dcCopy");
+  if(dcCopy)dcCopy.onclick=async()=>{
+    const txt=it.t+"\n\n"+it.b+" — حديث "+arNum(it.n);
+    try{await navigator.clipboard.writeText(txt);toast("تم النسخ");}
+    catch(e){toast("تعذّر النسخ — حدّد النص يدويًا");}
+  };
 
 }
 function renderLibSection(){
@@ -2379,9 +2393,8 @@ async function hadithImage(book,h){
     document.fonts.load("30px 'IBM Plex Sans Arabic'"),
     document.fonts.load("44px 'Noto Naskh Arabic'")]);}catch(e){}
   const full=h.t.trim();
-  const MAX=1200,cut=full.length>MAX;
-  const body=cut?full.slice(0,MAX)+" …":full;
-  const W=1080,pad=64,fontPx=44,lh=Math.round(fontPx*1.9);
+  const body=full; /* النص كامل دائماً: الصورة تتمدد طولياً ولا تقص المتن */
+  const W=1080,pad=64,fontPx=full.length>6000?30:(full.length>3000?34:44),lh=Math.round(fontPx*1.9);
   const cv=document.createElement("canvas");
   let ctx=cv.getContext("2d");
   ctx.direction="rtl";
@@ -2393,24 +2406,27 @@ async function hadithImage(book,h){
     if(line&&ctx.measureText(t).width>maxW){lines.push(line);line=w;}else line=t;
   }
   if(line)lines.push(line);
-  const headH=170,footLines=3,footH=60+footLines*44+(cut?44:0);
+  const headH=170,footLines=3,footH=60+footLines*44;
   const H=headH+lines.length*lh+footH+40;
   cv.width=W;cv.height=H;
   ctx=cv.getContext("2d");ctx.direction="rtl";
-  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle="#d5d9de";ctx.lineWidth=3;ctx.strokeRect(14,14,W-28,H-28);
-  ctx.fillStyle="#333a45";ctx.textAlign="center";
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";
+  ctx.fillStyle=dark?"#0B1220":"#F8F5EE";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=dark?"#131C2E":"#FFFFFF";ctx.fillRect(28,28,W-56,H-56);
+  ctx.strokeStyle=dark?"#D4AF6A":"#C5A059";ctx.lineWidth=3;ctx.strokeRect(14,14,W-28,H-28);
+  ctx.lineWidth=1;ctx.strokeRect(28,28,W-56,H-56);
+  ctx.fillStyle=dark?"#E5CE9C":"#123C2E";ctx.textAlign="center";
   ctx.font="700 46px 'IBM Plex Sans Arabic','Noto Naskh Arabic',sans-serif";
   ctx.fillText("رواق الحديث",W/2,86);
-  ctx.strokeStyle="#e6e8eb";ctx.lineWidth=2;
+  ctx.strokeStyle=dark?"#D4AF6A":"#C5A059";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(pad,116);ctx.lineTo(W-pad,116);ctx.stroke();
-  ctx.fillStyle="#1f2328";ctx.textAlign="right";
+  ctx.fillStyle=dark?"#F3F1EA":"#1D2321";ctx.textAlign="right";
   ctx.font=fontPx+"px 'Noto Naskh Arabic','Amiri','Traditional Arabic',serif";
   let y=headH+lh-20;
   for(const ln of lines){ctx.fillText(ln,W-pad,y);y+=lh;}
   y+=16;
-  ctx.strokeStyle="#e6e8eb";ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
-  ctx.fillStyle="#5f6670";ctx.font="30px 'IBM Plex Sans Arabic','Noto Naskh Arabic',sans-serif";
+  ctx.strokeStyle=dark?"#2A3A5C":"#E3D9C2";ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
+  ctx.fillStyle=dark?"#A9B6C9":"#4E5F56";ctx.font="30px 'IBM Plex Sans Arabic','Noto Naskh Arabic',sans-serif";
   y+=48;
   ctx.fillText("— "+book.name+"، حديث رقم "+arNum(h.n),W-pad,y);y+=44;
   if(h.g&&h.g.length){
@@ -2419,7 +2435,6 @@ async function hadithImage(book,h){
   }
   const sn=srcInfo(book)[0];
   ctx.fillText("المصدر: "+sn,W-pad,y);y+=44;
-  if(cut){ctx.fillText("(للنص الكامل: موقع رواق الحديث)",W-pad,y);y+=44;}
   return new Promise(res=>cv.toBlob(b=>res(b),"image/png"));
 }
 async function shareImage(book,h,btn){

@@ -48,7 +48,7 @@
   try { sharedTheme = localStorage.getItem("riwaq_theme"); } catch (e) {}
   if (sharedTheme === "dark" || sharedTheme === "light") cfg.theme = sharedTheme;
   else if (stored && (cfg.theme === "dark" || cfg.theme === "light")) { try { localStorage.setItem("riwaq_theme", cfg.theme); } catch (e) {} }
-  else if (!stored && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) cfg.theme = "dark";
+  /* أول زيارة نهاري دائماً: cfg.theme الافتراضي light */
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
@@ -180,45 +180,63 @@
     else if (navigator.clipboard) { navigator.clipboard.writeText(location.href); self.textContent = "تم نسخ الرابط ✓"; setTimeout(function () { self.textContent = "مشاركة"; }, 1400); }
   });
 
-  /* صورة الحديث: تُرسم من المتن بعد جاهزية خط أميري، لا قبله (P1-2) */
+  /* صورة الحديث: المتن كامل دائماً، والصورة تتمدد طولياً على قد النص
+     (لا قص ولا «…»)، بألوان الوضع الحالي وإطار ذهبي. */
   function drawCard() {
-    var t = matnText(), W = 1080, H = 1080, c = document.createElement("canvas");
-    c.width = W; c.height = H;
+    var t = matnText(), W = 1080, pad = 72;
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var fs = t.length > 6000 ? 30 : (t.length > 3000 ? 34 : (t.length > 1200 ? 40 : 50));
+    var lh = Math.round(fs * 1.95), max = W - 2 * pad;
+    var c = document.createElement("canvas");
     var x = c.getContext("2d");
-    x.fillStyle = "#F5F1E7"; x.fillRect(0, 0, W, H);
-    x.fillStyle = "#193D32"; x.fillRect(0, 0, W, 150);
-    x.fillStyle = "#B49A62"; x.fillRect(0, 150, W, 6);
-    x.textAlign = "center"; x.fillStyle = "#FFFDF8";
-    x.font = "bold 46px Amiri, serif"; x.fillText("\u0631\u064e\u0648\u0627\u0642 \u0627\u0644\u062d\u062f\u064a\u062b", W / 2, 96);
-    x.fillStyle = "#193D32"; x.font = "600 26px sans-serif";
-    x.fillText(bookName() + " \u00b7 \u062d\u062f\u064a\u062b \u0631\u0642\u0645 " + numAr(), W / 2, 214);
-    var top = 285, bottom = H - 130, max = W - 150;
-    function wrap(fs, lh) {
-      x.font = fs + "px Amiri, serif";
-      var words = t.split(/\s+/), lines = [], line = "";
-      for (var i = 0; i < words.length; i++) {
-        var test = line ? line + " " + words[i] : words[i];
-        if (x.measureText(test).width > max && line) { lines.push(line); line = words[i]; }
-        else line = test;
-        if (top + (lines.length + 1) * lh > bottom) { line += " \u2026"; break; }
-      }
-      if (line) lines.push(line);
-      return lines;
+    x.direction = "rtl";
+    x.font = fs + "px Amiri, 'Noto Naskh Arabic', serif";
+    var words = t.split(/\s+/), lines = [], line = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + " " + words[i] : words[i];
+      if (line && x.measureText(test).width > max) { lines.push(line); line = words[i]; }
+      else line = test;
     }
-    var sizes = [58, 54, 50, 46, 42, 38, 34, 30], lines = null, fs = 32, lh = 52;
-    for (var si = 0; si < sizes.length; si++) {
-      var cand = wrap(sizes[si], Math.round(sizes[si] * 1.95));
-      if (top + cand.length * Math.round(sizes[si] * 1.95) <= bottom) { lines = cand; fs = sizes[si]; lh = Math.round(sizes[si] * 1.95); break; }
-    }
-    if (!lines) { fs = 32; lh = 52; lines = wrap(fs, lh); }
-    x.font = fs + "px Amiri, serif";
-    var y = top + Math.max(0, (bottom - top - lines.length * lh) / 2) + Math.round(fs * 0.86);
-    x.textAlign = "right"; x.fillStyle = "#292D28";
-    for (var k = 0; k < lines.length; k++) { x.fillText(lines[k], W - 70, y + k * lh); }
-    x.textAlign = "center"; x.fillStyle = "#77796F"; x.font = "26px sans-serif";
-    x.fillText("yousefabdalkader00.github.io/riwaq-alhadith", W / 2, H - 46);
+    if (line) lines.push(line);
+    var headH = 250, footH = 110;
+    var H = Math.max(1080, headH + lines.length * lh + footH);
+    c.width = W; c.height = H;
+    x = c.getContext("2d"); x.direction = "rtl";
+    x.fillStyle = dark ? "#0B1220" : "#F8F5EE"; x.fillRect(0, 0, W, H);
+    x.fillStyle = dark ? "#131C2E" : "#FFFFFF"; x.fillRect(28, 28, W - 56, H - 56);
+    x.strokeStyle = dark ? "#D4AF6A" : "#C5A059"; x.lineWidth = 3;
+    x.strokeRect(14, 14, W - 28, H - 28);
+    x.lineWidth = 1; x.strokeRect(28, 28, W - 56, H - 56);
+    x.textAlign = "center";
+    x.fillStyle = dark ? "#E5CE9C" : "#123C2E";
+    x.font = "bold 48px Amiri, serif";
+    x.fillText("رَوَاق الحَدِيث", W / 2, 108);
+    x.fillStyle = dark ? "#A9B6C9" : "#4E5F56";
+    x.font = "600 28px sans-serif";
+    x.fillText(bookName() + " · حديث رقم " + numAr(), W / 2, 162);
+    x.strokeStyle = dark ? "#D4AF6A" : "#C5A059"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(pad, 196); x.lineTo(W - pad, 196); x.stroke();
+    x.font = fs + "px Amiri, 'Noto Naskh Arabic', serif";
+    x.textAlign = "right";
+    x.fillStyle = dark ? "#F3F1EA" : "#1D2321";
+    var y = headH + Math.round(fs * 0.86);
+    for (var k = 0; k < lines.length; k++) { x.fillText(lines[k], W - pad, y + k * lh); }
+    x.textAlign = "center";
+    x.fillStyle = dark ? "#A9B6C9" : "#4E5F56";
+    x.font = "26px sans-serif";
+    x.fillText("yousefabdalkader00.github.io/riwaq-alhadith", W / 2, H - 52);
     c.toBlob(function (b) {
-      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "hadith-" + numAr() + ".png"; a.click();
+      if (!b) return;
+      var fname = "hadith-" + numAr() + ".png";
+      var file = null;
+      try { file = new File([b], fname, { type: "image/png" }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: refLine() }).catch(function () {});
+        return;
+      }
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(b); a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     }, "image/png");
   }

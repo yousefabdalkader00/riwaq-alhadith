@@ -6,14 +6,14 @@
     var t = null;
     try { t = localStorage.getItem("riwaq_theme"); } catch (e) {}
     if (t !== "dark" && t !== "light") {
-      t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+      t = "light"; /* أول زيارة نهاري دائماً */
     }
     return t;
   }
   function set(t) {
     document.documentElement.setAttribute("data-theme", t);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", t === "dark" ? "#1B3A2F" : "#193D32");
+    if (m) m.setAttribute("content", t === "dark" ? "#0B1220" : "#123C2E");
   }
   set(current());
   function wire() {

@@ -1190,3 +1190,117 @@ html[data-theme="dark"] .fb-box .fb-text p{color:#ece5d3}
   min-height: var(--h-ctl);
   padding: 8px 16px;
 }
+/* أزرار بطاقة «لا توجد نتائج»: مكوّن الزر الثانوي في التطبيق نفسه */
+.empty-rich .er-acts .mini-btn {
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--blue);
+  border-radius: var(--r-sm);
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.empty-rich .er-acts .mini-btn:hover {
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .empty-rich .er-acts .mini-btn {
+  background: var(--tint);
+  color: var(--gold-soft);
+}
+
+/* ===== الهوية المعتمدة 2027-01-01: مخطوطات مذهبة، بطاقات fiche =====
+   نهاري عاجي/زمردي/ذهبي، ليلي كحلي/ذهبي. طبقة أخيرة تكسب على القديم. */
+:root{
+  --forest:#123C2E;--forest-2:#0E2F24;--forest-3:#1B5240;
+  --ivory:#F8F5EE;--cream:#FFFFFF;--paper:#F8F5EE;--panel:#FFFFFF;
+  --gold:#C5A059;--gold-soft:#D8BE85;--gold-ink:#755710;--accent:#C5A059;
+  --ink:#1D2321;--charcoal:#1D2321;--soft:#4E5F56;--line:#E3D9C2;
+  --blue:#123C2E;--blue2:#0E2F24;--tint:#EEF2EC;--field:#F3EDDC;
+  --shadow-1:0 1px 2px rgba(18,60,46,.05),0 6px 18px rgba(18,60,46,.07);
+  --shadow-2:0 2px 4px rgba(18,60,46,.06),0 14px 34px rgba(18,60,46,.13);
+  --ring:0 0 0 3px rgba(197,160,89,.55);
+}
+html[data-theme="dark"]{
+  --paper:#0B1220;--panel:#131C2E;--panel-2:#18253C;--field:#101A2C;--tint:#1A2740;
+  --line:#2A3A5C;--ink:#F3F1EA;--soft:#A9B6C9;--blue:#2E7D63;--blue2:#256B54;
+  --accent:#D4AF6A;--gold:#D4AF6A;--gold-soft:#E5CE9C;--gold-ink:#E5CE9C;
+  --forest:#123C2E;--forest-2:#0E2F24;--forest-3:#2E7D63;
+  --clampfade:linear-gradient(to top,var(--panel),rgba(19,28,46,0));
+  --shadow-1:0 1px 3px rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.35);
+  --shadow-2:0 2px 6px rgba(0,0,0,.5),0 16px 38px rgba(0,0,0,.5);
+  --ring:0 0 0 3px rgba(212,175,106,.55);
+}
+body{background:var(--paper);color:var(--ink)}
+/* بطاقات fiche: زوايا ناعمة، حد ذهبي رفيع، ظل طبقتين */
+.h-card,.book-card,.stats-card,.panel,.modal,.daily-card,.tp-card,.empty-rich,.load-note{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow-1);
+}
+.h-card,.daily-card{position:relative}
+.h-card::before,.daily-card::before{
+  content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--gold) 34%,transparent);
+  border-radius:13px;pointer-events:none;
+}
+.daily-card{border-inline-start:1px solid var(--line);padding:16px 18px}
+.dc-t.dc-long{display:block;-webkit-line-clamp:none;overflow:visible;font-size:16px}
+.dc-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dc-acts .mini-btn{min-height:44px;padding:8px 20px;border:1px solid var(--gold);
+  border-radius:999px;background:var(--field);color:var(--gold-ink);
+  font-family:var(--ui);font-size:14px;font-weight:700;cursor:pointer}
+html[data-theme="dark"] .dc-acts .mini-btn{color:var(--gold-soft);background:var(--tint)}
+/* فاصل ذهبي بنجمة بين عناوين الأقسام */
+.sec-head h2,.sec-h{display:flex;align-items:center;gap:10px}
+.sec-head h2::after,.sec-h::after{
+  content:"✦";color:var(--gold);font-size:12px;flex:1;
+  background:linear-gradient(to left,transparent,color-mix(in srgb,var(--gold) 55%,transparent),transparent);
+  background-size:100% 1px;background-repeat:no-repeat;background-position:center;
+  text-align:center;line-height:1;
+}
+/* أغلفة كتب ملونة: كعب جانبي لكل كتاب */
+.book-card{overflow:hidden}
+.book-card .b-open{position:relative;padding-inline-start:22px}
+.book-card .b-open::before{
+  content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:12px;
+  background:linear-gradient(180deg,#123C2E,#1B5240);border-inline-end:2px solid var(--gold);
+}
+.books-grid .book-card:nth-child(2) .b-open::before{background:linear-gradient(180deg,#1F4E8C,#2E6DB4)}
+.books-grid .book-card:nth-child(3) .b-open::before{background:linear-gradient(180deg,#8E2C3B,#B04A5A)}
+.books-grid .book-card:nth-child(4) .b-open::before{background:linear-gradient(180deg,#6B4E16,#97742A)}
+.books-grid .book-card:nth-child(5) .b-open::before{background:linear-gradient(180deg,#0F6B54,#1B8A6C)}
+.books-grid .book-card:nth-child(6) .b-open::before{background:linear-gradient(180deg,#3D2C6B,#5A4396)}
+.books-grid .book-card:nth-child(7) .b-open::before{background:linear-gradient(180deg,#7A3B12,#A85A24)}
+.books-grid .book-card:nth-child(8) .b-open::before{background:linear-gradient(180deg,#274156,#3E6A8A)}
+.books-grid .book-card:nth-child(9) .b-open::before{background:linear-gradient(180deg,#4A4A1F,#6E6E2E)}
+/* تنقل سفلي عائم زجاجي بمؤشر ذهبي */
+.tabbar{
+  inset:auto 12px calc(10px + env(safe-area-inset-bottom,0px)) 12px;
+  border:1px solid var(--line);border-radius:22px;padding-bottom:0;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:var(--shadow-2);
+}
+.tab{position:relative;color:var(--soft);min-height:58px;padding:7px 2px 8px}
+.tab.on{color:var(--gold-ink)}
+html[data-theme="dark"] .tab.on{color:var(--gold-soft)}
+.tab.on::after{
+  content:"";position:absolute;top:5px;inset-inline-start:50%;transform:translateX(50%);
+  width:22px;height:3px;border-radius:99px;background:var(--gold);
+}
+.wrap{padding-bottom:104px}
+#netBar{bottom:92px}
+@media(min-width:900px){
+  .tabbar{inset:auto 0 0 0;border-radius:0;border-inline:0;border-bottom:0}
+  .wrap{padding-bottom:26px}
+}
+/* روابط ونصوص ليلي: ذهبي بدل أخضر فاتح */
+html[data-theme="dark"] a,html[data-theme="dark"] .wrap a,
+html[data-theme="dark"] .mini-btn,html[data-theme="dark"] .act,
+html[data-theme="dark"] .sec-more,html[data-theme="dark"] .isnad-btn,
+html[data-theme="dark"] .more-btn,html[data-theme="dark"] .dc-s a,
+html[data-theme="dark"] .sharh-box h4,html[data-theme="dark"] .sharh-box a{color:var(--gold-soft)}
+html[data-theme="dark"] .h-num,html[data-theme="dark"] .grade-chip{
+  background:var(--tint);color:var(--gold-soft);border-color:var(--line)}
+html[data-theme="dark"] .sharh-box{background:var(--field);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .isnad-text{background:var(--field)}
+html[data-theme="dark"] .topbar{background:#0E1830;border-bottom-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
