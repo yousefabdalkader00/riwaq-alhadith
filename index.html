@@ -3304,7 +3304,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=74" defer></script>
+<script src="next-app.js?v=75" defer></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -5944,6 +5944,26 @@ html[data-theme="dark"] #topics button {
 }
 html[data-theme="dark"] .dc-s a {
   color: #9BD4B4;
+}
+
+/* ---------- نتائج البحث ---------- */
+html[data-theme="dark"] mark {
+  background: #4A3E22 !important;
+  color: #F7E4B6 !important;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+html[data-theme="dark"] .h-why {
+  color: var(--soft) !important;
+}
+html[data-theme="dark"] #filters h3,
+html[data-theme="dark"] #fsecT,
+html[data-theme="dark"] #filters span,
+html[data-theme="dark"] .fsec > h3 {
+  color: var(--gold-soft) !important;
+}
+html[data-theme="dark"] .fsec {
+  border-color: var(--line);
 }
 </style>
 
