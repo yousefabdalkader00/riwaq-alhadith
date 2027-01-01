@@ -1637,7 +1637,7 @@ function hadithCard(book,h,q,qudsiNum,rc){
   const sharh=!emptyRec&&hasSharh(book,h);
   const fbc=!emptyRec?fbOf(book,h):null,fbOK=!!fbc;
   const hdOK=!emptyRec&&(book.id==="ahmed"||book.id==="darimi");
-  const hdBtn=book.id==="ahmed"?"شرح الفتح الرباني ⌄":"شرح فتح المنان ⌄";
+  const hdBtn="شرح الحديث ⌄";
   const fav=isFav(book.id,h.n);
   el.innerHTML=`
     <div class="h-top">
@@ -1824,7 +1824,7 @@ function loadHdith(){
   if(hdithP)return hdithP;
   hdithP=new Promise((res,rej)=>{
     const sc=document.createElement("script");
-    sc.src="hdith-sharh.js?v=84";
+    sc.src="hdith-sharh.js?v=85";
     sc.onload=()=>res();
     sc.onerror=()=>{try{sc.remove();}catch(e){}hdithP=null;rej(new Error("hdith-sharh"));};
     document.head.appendChild(sc);

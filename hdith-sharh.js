@@ -1,16 +1,23 @@
 /* رواق الحديث — شرح أحمد والدارمي الحي من hdith.com عند الضغط فقط.
    شروط المصدر: نسبة hdith.com وربط رابط العنصر، وممنوع الجمع بالجملة؛
    لذلك لا تخزين ولا تضمين ثابت هنا: استدعاء حي لكل حديث يفتحه القارئ.
-   المطابقة صارمة: رقم الحديث عندهم = رقمنا + تسلسل كلمات من المتن
-   يظهر في مقتطف نتيجتهم، وإلا لا يُعرض شرح مشكوك فيه. */
+   الأولوية لشرح الكتاب نفسه، ولو غاب يُعرض أفضل شرح لنفس المتن عبر
+   التخريج باسمه ومؤلفه وجزئه وصفحته. المطابقة صارمة: رقم الحديث
+   عندهم = رقمنا + تسلسل كلمات من المتن في نتيجتهم وفي مقطع الشرح،
+   وإلا لا يُعرض شرح مشكوك فيه. */
 (function () {
   "use strict";
   var CFG = {
-    ahmed: { bookId: 8, sourceId: 124910, btn: "شرح الفتح الرباني", hide: "إخفاء شرح الفتح الرباني",
-             title: "الفتح الرباني لترتيب مسند الإمام أحمد", author: "أحمد البنا الساعاتي" },
-    darimi: { bookId: 9, sourceId: 9067138, btn: "شرح فتح المنان", hide: "إخفاء شرح فتح المنان",
-              title: "فتح المنان شرح وتحقيق كتاب الدارمي", author: "نبيل بن هاشم الغمري" }
+    ahmed: { bookId: 8, btn: "شرح الحديث", hide: "إخفاء شرح الحديث",
+             own: [{ id: 124910, title: "الفتح الرباني لترتيب مسند الإمام أحمد", author: "أحمد البنا الساعاتي" }] },
+    darimi: { bookId: 9, btn: "شرح الحديث", hide: "إخفاء شرح الحديث",
+              own: [{ id: 9067138, title: "فتح المنان شرح وتحقيق كتاب الدارمي", author: "نبيل بن هاشم الغمري" },
+                    { id: 912, title: "شرح مسند الدارمي", author: "مرزوق بن هياس الزهراني" }] }
   };
+  /* شروح معروفة تُقدَّم عند غياب شرح الكتاب، بترتيب التفضيل */
+  var PREF = ["فتح الباري", "المنهاج شرح صحيح مسلم", "شرح النووي", "عون المعبود",
+              "تحفة الأحوذي", "حاشية السندي", "شرح الزرقاني", "إرشاد الساري",
+              "فتح المنعم", "بذل المجهود", "ذخيرة العقبى", "مرشد ذوي الحجا"];
   var cache = {}; /* ذاكرة جلسة فقط، لا تخزين دائم للنصوص */
 
   function norm(s) {
@@ -22,11 +29,18 @@
       .replace(/\s+/g, " ").trim();
   }
   function words(s) { var n = norm(s); return n ? n.split(" ") : []; }
-  /* أطول تسلسل كلمات متتالٍ مشترك بين متننا ومقتطفهم */
+  /* أطول تسلسل كلمات متتالٍ مشترك بين متننا ونصهم */
   function longestRun(a, b) {
-    var set = {}, best = 0;
-    for (var i = 0; i + 4 <= b.length; i++) set[b.slice(i, i + 4).join(" ")] = 1;
-    for (var j = 0; j + 4 <= a.length; j++) if (set[a.slice(j, j + 4).join(" ")]) best = Math.max(best, 4);
+    var pos = {}, best = 0, i, j;
+    for (i = 0; i < b.length; i++) (pos[b[i]] = pos[b[i]] || []).push(i);
+    for (i = 0; i < a.length; i++) {
+      var starts = pos[a[i]] || [];
+      for (j = 0; j < starts.length; j++) {
+        var k = 0;
+        while (i + k < a.length && starts[j] + k < b.length && a[i + k] === b[starts[j] + k]) k++;
+        if (k > best) best = k;
+      }
+    }
     return best;
   }
   function phrase(matn, from) {
@@ -64,36 +78,96 @@
     }
     return attempt(0);
   }
-  function findPassages(cfg, hadithId) {
-    var found = [];
-    function page(p) {
-      var url = "https://hdith.com/api/v1/hadiths/" + hadithId +
-                "/passages?max_chars=100&per_page=50&page=" + p;
-      return getJSON(url).then(function (j) {
-        var rows = (j && j.data) || [];
-        rows.forEach(function (r) {
-          if (r && r.source && r.source.id === cfg.sourceId) found.push(r);
-        });
-        var last = j && j.meta && j.meta.last_page;
-        if (p < Math.min(last || 1, 8)) return page(p + 1);
-        return found;
-      });
-    }
-    return page(1);
+  function prefRank(title) {
+    for (var i = 0; i < PREF.length; i++) if (String(title || "").indexOf(PREF[i]) >= 0) return i;
+    return PREF.length;
   }
-  function fullPassage(id) {
-    var parts = [];
-    function chunk(off) {
-      var url = "https://hdith.com/api/v1/passages/" + id + "?max_chars=20000&offset=" + off;
-      return getJSON(url).then(function (j) {
-        var d = j && j.data;
-        if (!d) throw new Error("empty");
-        parts.push(String(d.text || ""));
-        if (d.truncated && d.next_offset != null && parts.length < 6) return chunk(d.next_offset);
-        return { meta: d, text: parts.join("") };
+  /* مرشحو الشرح من مقاطع الشرح وشروح التخريج، بلا تكرار */
+  function candidates(cfg, hadithId, matn) {
+    var mw = words(matn);
+    var p1 = getJSON("https://hdith.com/api/v1/hadiths/" + hadithId +
+                     "/passages?section=sharh&max_chars=600&per_page=50");
+    var p2 = getJSON("https://hdith.com/api/v1/hadiths/" + hadithId +
+                     "/commentaries?max_chars=600&per_page=50");
+    return Promise.all([p1, p2]).then(function (res) {
+      var out = [], seen = {};
+      function add(c) {
+        var key = c.sourceId + "|" + c.volume + "|" + c.page;
+        if (seen[key]) return;
+        seen[key] = 1;
+        c.run = longestRun(mw, words((c.heading || "") + " " + (c.text || "")));
+        c.own = cfg.own.some(function (o) { return o.id === c.sourceId; });
+        c.rank = prefRank(c.title);
+        out.push(c);
+      }
+      ((res[0] && res[0].data) || []).forEach(function (r) {
+        if (!r || !r.source) return;
+        add({ kind: "passage", id: r.id, sourceId: r.source.id, title: r.source.title,
+              author: r.source.author || "", volume: r.volume, page: r.page,
+              heading: r.heading || "", text: r.text || "" });
       });
+      ((res[1] && res[1].data) || []).forEach(function (r) {
+        if (!r || r.type_id !== 6 || !r.book) return; /* نوع «الشروح» فقط */
+        add({ kind: "commentary", id: r.id, sourceId: r.book.id, title: r.book.title,
+              author: "", volume: r.volume, page: r.page,
+              heading: r.chapter || "", text: r.text || "", url: r.url || "" });
+      });
+      return out;
+    });
+  }
+  /* اختيار: شرح الكتاب أولاً (أفضل مقطع لكل مصدر)، وإلا أفضل شرح تخريج
+     مطابق للمتن بتسلسل ثلاث كلمات على الأقل */
+  function choose(cfg, cands) {
+    var own = [];
+    cfg.own.forEach(function (o) {
+      var mine = cands.filter(function (c) { return c.sourceId === o.id; })
+                      .sort(function (a, b) { return b.run - a.run; });
+      if (mine.length) own.push(mine[0]);
+    });
+    if (own.length) return own;
+    var takhrij = cands.filter(function (c) { return !c.own && c.run >= 3; })
+      .sort(function (a, b) { return (a.rank - b.rank) || (b.run - a.run); });
+    return takhrij.length ? [takhrij[0]] : [];
+  }
+  function fullText(c, hadithId) {
+    if (c.kind === "passage") {
+      var parts = [];
+      var chunk = function (off) {
+        return getJSON("https://hdith.com/api/v1/passages/" + c.id +
+                       "?max_chars=20000&offset=" + off).then(function (j) {
+          var d = j && j.data;
+          if (!d) throw new Error("empty");
+          parts.push(String(d.text || ""));
+          if (d.truncated && d.next_offset != null && parts.length < 6) return chunk(d.next_offset);
+          c.text = parts.join("");
+          if (d.source) { c.title = d.source.title || c.title; c.author = d.source.author || c.author; }
+          if (d.volume) c.volume = d.volume;
+          if (d.page) c.page = d.page;
+          return c;
+        });
+      };
+      return chunk(0);
     }
-    return chunk(0);
+    /* شرح تخريج: نص أطول من نفس النقطة، ومؤلف الكتاب من صفحته */
+    var pText = getJSON("https://hdith.com/api/v1/hadiths/" + hadithId +
+                        "/commentaries?max_chars=20000&per_page=25").then(function (j) {
+      var rows = (j && j.data) || [];
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].id === c.id) {
+          c.text = String(rows[i].text || c.text);
+          c.truncated = !!rows[i].truncated;
+          break;
+        }
+      }
+      return c;
+    });
+    var pAuthor = getJSON("https://hdith.com/api/v1/books/" + c.sourceId).then(function (j) {
+      var d = j && j.data;
+      if (d && d.author && d.author.name) c.author = d.author.name;
+      if (d && d.title) c.title = d.title;
+      return c;
+    }, function () { return c; });
+    return Promise.all([pText, pAuthor]).then(function () { return c; });
   }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -103,20 +177,23 @@
   }
   function render(box, cfg, data) {
     box.innerHTML = "";
-    box.appendChild(el("h4", null, cfg.title + " — " + cfg.author));
-    if (!data.passages.length) {
+    if (!data.sections.length) {
       box.appendChild(el("div", null,
-        "لا يوجد مقطع من هذا الشرح مربوط بهذا الحديث عند المصدر، أو لم تثبت مطابقته برقمه ومتنه، فلا نعرض شرحًا مشكوكًا فيه."));
+        "لا يوجد شرح مربوط بهذا الحديث عند المصدر، أو لم تثبت مطابقته برقمه ومتنه، فلا نعرض شرحًا مشكوكًا فيه."));
     }
-    data.passages.forEach(function (p) {
+    data.sections.forEach(function (s) {
+      box.appendChild(el("h4", null, s.title + (s.author ? " — " + s.author : "")));
+      if (!s.own) box.appendChild(el("div", "src-line",
+        "شرح لنفس متن الحديث من كتاب آخر عبر التخريج، لا شرح هذا الكتاب نفسه."));
       var t = el("div", "fb-text");
-      String(p.text || "").split(/\n+/).forEach(function (para) {
+      String(s.text || "").split(/\n+/).forEach(function (para) {
         if (para.trim()) t.appendChild(el("p", null, para.trim()));
       });
       box.appendChild(t);
       var loc = [];
-      if (p.meta.volume) loc.push("ج " + p.meta.volume);
-      if (p.meta.page) loc.push("ص " + p.meta.page);
+      if (s.volume) loc.push("ج " + s.volume);
+      if (s.page) loc.push("ص " + s.page);
+      if (s.truncated) loc.push("النص مقتطف هنا ويكمل عند المصدر");
       if (loc.length) box.appendChild(el("div", "src-line", loc.join("، ")));
     });
     var note = el("div", "fb-note");
@@ -143,10 +220,11 @@
     load.setAttribute("role", "status");
     box.appendChild(load);
     findHadith(cfg, num, matn).then(function (hit) {
-      if (!hit) return { url: "https://hdith.com/encyclopedia/book/b-" + cfg.bookId, passages: [] };
-      return findPassages(cfg, hit.id).then(function (rows) {
-        return Promise.all(rows.slice(0, 4).map(function (r) { return fullPassage(r.id); }))
-          .then(function (ps) { return { url: hit.url, passages: ps }; });
+      if (!hit) return { url: "https://hdith.com/encyclopedia/book/b-" + cfg.bookId, sections: [] };
+      return candidates(cfg, hit.id, matn).then(function (cands) {
+        var chosen = choose(cfg, cands);
+        return Promise.all(chosen.map(function (c) { return fullText(c, hit.id); }))
+          .then(function (sections) { return { url: hit.url, sections: sections }; });
       });
     }).then(function (data) {
       cache[key] = data;
@@ -168,5 +246,6 @@
       }
     });
   }
-  window.RiwaqHdithSharh = { CFG: CFG, toggle: toggle };
+  window.RiwaqHdithSharh = { CFG: CFG, toggle: toggle,
+    _test: { norm: norm, words: words, longestRun: longestRun, choose: choose, prefRank: prefRank } };
 })();
