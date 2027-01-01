@@ -3304,7 +3304,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=72" defer></script>
+<script src="next-app.js?v=73" defer></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -5487,11 +5487,11 @@ html[data-theme="dark"] .empty-rich .er-acts .mini-btn {
 html[data-theme="dark"] {
   color-scheme: dark;
   --paper: #191D1B;
-  --panel: #232824;
+  --panel: #252B27;
   --panel-2: #2A302B;
   --field: #1E2421;
   --tint: #2C332E;
-  --line: #3B443D;
+  --line: #414A43;
   --ink: #EEEAE0;
   --soft: #AFB8AF;
   --blue: #2F6B52;
@@ -5506,6 +5506,9 @@ html[data-theme="dark"] {
   --shadow-2: 0 6px 18px rgba(0, 0, 0, .45);
   --shadow-3: 0 14px 34px rgba(0, 0, 0, .55);
   --ring: 0 0 0 3px rgba(217, 192, 141, .45);
+  --forest: #1B3A2F;
+  --forest-2: #162E26;
+  --forest-3: #235043;
 }
 
 /* ---------- الخلفية والنصوص ---------- */
@@ -5555,12 +5558,14 @@ html[data-theme="dark"] .icon-btn:active {
 /* ---------- الهيرو ---------- */
 html[data-theme="dark"] .home-hero,
 html[data-theme="dark"] .hero {
-  background-color: #1D3B30;
-  background-image:
-    radial-gradient(circle at 88% 112%, rgba(217, 192, 141, .18), transparent 62%),
-    linear-gradient(158deg, #235043 0%, #1B3B30 58%, #182E26 100%);
-  border: 1px solid rgba(217, 192, 141, .2);
+  background:
+    radial-gradient(circle at 88% 112%, rgba(217, 192, 141, .16), rgba(217, 192, 141, 0) 46%),
+    linear-gradient(155deg, #265243 0%, #1B3A2F 55%, #162E26 100%) !important;
+  border: 1px solid rgba(217, 192, 141, .22);
   box-shadow: var(--shadow-2);
+}
+html[data-theme="dark"] .home-hero::after {
+  display: none !important;
 }
 html[data-theme="dark"] .home-hero h1,
 html[data-theme="dark"] .hero h1 {
@@ -5655,10 +5660,22 @@ html[data-theme="dark"] .notif-btn {
   border-color: var(--line);
   color: var(--ink);
 }
-html[data-theme="dark"] .home-hero .sugg,
-html[data-theme="dark"] .home-hero .sugg .sugg-item:hover {
-  background: var(--panel-2);
-  color: var(--ink);
+html[data-theme="dark"] .home-hero .sugg {
+  background: var(--panel-2) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .55) !important;
+}
+html[data-theme="dark"] .home-hero .sugg .sugg-item:hover,
+html[data-theme="dark"] .home-hero .sugg .sugg-item:focus-visible {
+  background: #303832 !important;
+}
+html[data-theme="dark"] .home-hero .sugg .sugg-kind {
+  background: #303832 !important;
+  color: var(--gold-soft) !important;
+}
+html[data-theme="dark"] .home-hero .sugg .sugg-h {
+  color: var(--soft) !important;
 }
 html[data-theme="dark"] .tabbar {
   border-top: 1px solid var(--line);
@@ -5902,6 +5919,10 @@ html[data-theme="dark"] .modal-close {
 }
 html[data-theme="dark"] .tp-bar .tp-p {
   color: var(--soft);
+}
+html[data-theme="dark"] #seo-nav {
+  background: var(--panel) !important;
+  border-color: var(--line);
 }
 html[data-theme="dark"] #seo-nav a {
   color: #9BD4B4;

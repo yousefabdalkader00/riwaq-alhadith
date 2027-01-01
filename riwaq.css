@@ -517,11 +517,11 @@ html[data-theme="dark"] .icon-btn {
 html[data-theme="dark"] {
   color-scheme: dark;
   --paper: #191D1B;
-  --panel: #232824;
+  --panel: #252B27;
   --panel-2: #2A302B;
   --field: #1E2421;
   --tint: #2C332E;
-  --line: #3B443D;
+  --line: #414A43;
   --ink: #EEEAE0;
   --soft: #AFB8AF;
   --blue: #2F6B52;
