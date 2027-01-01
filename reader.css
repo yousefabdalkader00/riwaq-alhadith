@@ -622,3 +622,5 @@ html[data-theme="dark"] .topbar{background:#0E1830;border-bottom-color:color-mix
 html[data-theme="dark"] a{color:var(--gold-soft)}
 .sharh-sec .sharh,.sharh-box{background:var(--panel);border:1px solid var(--line);border-radius:16px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html{background:var(--paper);color-scheme:light}
+html[data-theme="dark"]{background:#0B1220;color-scheme:dark}

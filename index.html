@@ -3305,7 +3305,7 @@ footer {
   <div class="modal" id="modalBody"></div>
 </div>
 
-<script src="next-app.js?v=78" defer></script>
+<script src="next-app.js?v=79" defer></script>
 <script>
 (function(){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
@@ -5693,6 +5693,9 @@ html[data-theme="dark"] .quick-ico{color:var(--gold-soft)}
   .tools-menu .icon-btn{width:auto!important;min-width:0!important;padding:0 10px!important;white-space:nowrap}
   .more-btn{display:none!important}
 }
+/* خلفية الجذر تطابق الوضع: بلا شريط أخضر فوق/تحت في منطقة الأمان والتمرير الزائد */
+html{background:var(--paper);color-scheme:light}
+html[data-theme="dark"]{background:#0B1220;color-scheme:dark}
 
 </style>
 <style id="darkmode-v2">/* ===================== الوضع الليلي — لوحة ألوان 2027-01-01 =====================

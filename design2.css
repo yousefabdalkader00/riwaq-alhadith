@@ -1422,3 +1422,6 @@ html[data-theme="dark"] .quick-ico{color:var(--gold-soft)}
   .tools-menu .icon-btn{width:auto!important;min-width:0!important;padding:0 10px!important;white-space:nowrap}
   .more-btn{display:none!important}
 }
+/* خلفية الجذر تطابق الوضع: بلا شريط أخضر فوق/تحت في منطقة الأمان والتمرير الزائد */
+html{background:var(--paper);color-scheme:light}
+html[data-theme="dark"]{background:#0B1220;color-scheme:dark}
